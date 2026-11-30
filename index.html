@@ -36,6 +36,18 @@ dialog{color:var(--ink);width:min(465px,calc(100vw - 26px));max-height:88dvh;pad
 @media(max-width:370px){.format-grid {column-gap:4px}.format-grid small {font-size:11px}.export-resolution {gap:8px}}
 .data-fit {display:flex;align-items:center;gap:6px;margin:9px 0;font-size:13px;font-weight:500}
 .data-fit input {width:16px;height:16px;accent-color:var(--accent)}
+.data-source-picker {margin-bottom:12px;min-width:0}
+.data-source-picker .control-help-pair {gap:7px}
+.data-upload-button {width:100%;min-width:0;min-height:58px;justify-content:flex-start;gap:10px;padding:8px 10px;text-align:left;background:var(--tint);color:var(--accent);border:1px solid #b5d2c6;border-radius:12px}
+.data-upload-button:hover {background:#deece5;border-color:#92beae}
+.data-upload-icon {display:grid;place-items:center;flex:0 0 36px;width:36px;height:36px;border-radius:8px;background:#fff}
+.data-upload-icon .ico {width:22px;height:22px}
+.data-upload-copy {display:grid;min-width:0;gap:2px;line-height:1.35}
+.data-upload-copy strong {font-size:14px}
+.data-upload-copy small,.data-source-name,.data-plot-count {color:var(--muted);font-size:12px;line-height:1.45}
+.data-source-name {margin-top:6px;overflow-wrap:anywhere}
+.data-plot-count {margin-top:6px;color:var(--accent);font-variant-numeric:tabular-nums}
+.data-paste-label {margin-bottom:4px}
 #xy-data {display:block;font:13px/1.5 Consolas,"Yu Gothic UI",monospace;tab-size:4}
 .data-mapping {margin:10px 0;min-width:0}
 .data-mapping label {min-width:0;font-size:13px}
@@ -329,11 +341,18 @@ dialog{color:var(--ink);width:min(465px,calc(100vw - 26px));max-height:88dvh;pad
 <div id="keypad" class="keypad"><div class="key-grid" id="basic-keys"></div><details id="fn-details"><summary>関数キー<i data-i="chevron"></i></summary><div class="key-grid" id="function-keys"></div></details></div>
 <fieldset id="parameter-editor" class="parameter-editor" hidden><legend>係数の設定</legend><div id="parameter-fields" class="parameter-fields"></div><p id="parameter-hint" class="field-hint">2 や b/2 など、数値または式を指定できます。</p></fieldset></div>
 <div id="data-pane" hidden>
-  <div class="field-heading"><label for="xy-data">実験データ</label><button type="button" class="text-button small" id="load-data"><i data-i="folder"></i>CSV を開く</button></div>
-  <input type="file" accept=".csv,.tsv,.txt,text/plain,text/csv,text/tab-separated-values" id="data-file" hidden>
-  <textarea rows="3" id="xy-data" aria-describedby="data-guide" spellcheck="false" placeholder="Time (s),Sensor A,Sensor B&#10;0,1.2,0.8&#10;0.001,1.4,0.9"></textarea>
-  <p class="field-hint" id="data-guide">CSV・TSVを開くか、表のセルを貼り付けてください。</p>
-  <div class="data-mapping">
+  <div class="data-source-picker">
+    <button type="button" class="data-upload-button" id="load-data">
+      <span class="data-upload-icon" aria-hidden="true"><i data-i="folder"></i></span>
+      <span class="data-upload-copy"><strong>CSVファイルを開く</strong><small>.csv · 最大50 MB</small></span>
+    </button>
+    <input type="file" accept=".csv" id="data-file" hidden>
+    <p id="data-source-name" class="data-source-name" role="status" hidden></p>
+  </div>
+  <label class="data-paste-label" for="xy-data">表を貼り付ける</label>
+  <textarea rows="3" id="xy-data" spellcheck="false" placeholder="Time (s),Sensor A,Sensor B&#10;0,1.2,0.8&#10;0.001,1.4,0.9"></textarea>
+  <p id="data-inspect-error" class="form-error" role="status" hidden></p>
+  <div class="data-mapping" id="data-mapping" hidden>
     <label>横軸の指定<select id="data-mode"><option value="columns">データの列を使う</option><option value="sampled">サンプリングレートから時間を作る</option></select></label>
     <div class="data-columns">
       <label id="data-x-label">横軸の列<select id="x-column"></select></label>
@@ -342,10 +361,10 @@ dialog{color:var(--ink);width:min(465px,calc(100vw - 26px));max-height:88dvh;pad
     </div>
     <div class="data-preview-heading"><span class="data-table-summary" id="data-table-summary" aria-live="polite"></span><label for="header-mode">見出し<select id="header-mode"><option value="auto">自動判定</option><option value="yes">1 行目</option><option value="no">なし</option></select></label></div>
     <div id="data-preview" class="data-preview" role="region" aria-label="先頭4行のプレビュー" tabindex="0" hidden></div>
-    <p id="data-inspect-error" class="form-error" role="status" hidden></p>
+    <p id="data-plot-count" class="data-plot-count" role="status" hidden></p>
+    <label class="data-fit"><input type="checkbox" id="data-fit" checked> 横軸をデータの範囲に合わせる</label>
+    <button type="button" class="text-button small" id="new-data-channel" hidden><i data-i="plus"></i>同じ表の別の列を追加</button>
   </div>
-  <label class="data-fit"><input type="checkbox" id="data-fit" checked> 横軸をデータの範囲に合わせる</label>
-  <button type="button" class="text-button small" id="new-data-channel" hidden><i data-i="plus"></i>同じ表の別の列を追加</button>
 </div>
 <div class="series-appearance"><label for="series-name">凡例名</label><input type="text" id="series-name" maxlength="70" autocomplete="off" placeholder="系列名">
 <div class="field-heading"><label>線の色</label><span id="hex" class="numeric"></span></div><div class="swatches" id="swatches" role="group" aria-label="系列の色"></div>
@@ -835,35 +854,62 @@ function bindExpressionInput(field, toolbar, onPlot) {
   };
 }
 
+const MAX_TABLE_BYTES = 50_000_000;
+const MAX_TABLE_CHARS = 50_000_000;
+const MAX_PLOT_POINTS = 20_000;
+const MAX_COLUMNS = 4096;
+
 function findDelimiter(source) {
-  // Examine a few complete records. A one-channel CSV can have a heading such
-  // as "Force (N)" even though its numeric rows contain no separator at all.
-  const samples=[];
-  let outside='', quoted=false;
-  for (let i=0;i<source.length && samples.length<6;i++) {
+  // Look for separators outside quotes in the first six complete records.
+  const delimiters=['\t',';',','];
+  const counts=[0,0,0];
+  const whitespaceRows=[];
+  let present=[false,false,false], quoted=false, hasValue=false, spaceAfterValue=false, separated=false;
+  function finishRow() {
+    if (hasValue || present[0]) {
+      present.forEach((found,index)=>{if(found) counts[index]++;});
+      whitespaceRows.push(separated);
+    }
+    present=[false,false,false];
+    hasValue=false;
+    spaceAfterValue=false;
+    separated=false;
+  }
+  for (let i=0;i<source.length && whitespaceRows.length<6;i++) {
     const c=source[i];
     if (c==='"') {
       if (quoted && source[i+1]==='"') i++;
-      else { quoted=!quoted; outside+='"'; }
+      else {
+        quoted=!quoted;
+        separated ||= spaceAfterValue;
+        hasValue=true;
+        spaceAfterValue=false;
+      }
     } else if (!quoted) {
       if (c==='\r'||c==='\n') {
-        if (outside.trim() || outside.includes('\t')) samples.push(outside);
-        outside='';
-      } else outside+=c;
+        finishRow();
+        if (c==='\r' && source[i+1]==='\n') i++;
+      } else {
+        const delimiter=delimiters.indexOf(c);
+        if (delimiter>=0) present[delimiter]=true;
+        if (/\s/u.test(c)) spaceAfterValue ||= hasValue;
+        else {
+          separated ||= spaceAfterValue;
+          hasValue=true;
+          spaceAfterValue=false;
+        }
+      }
     }
   }
-  if (outside.trim() || outside.includes('\t')) samples.push(outside);
-  let best=null, bestCount=0;
-  for (const delimiter of ['\t',';',',']) {
-    const count=samples.filter(row=>row.includes(delimiter)).length;
-    if (count>bestCount) { best=delimiter;bestCount=count; }
-  }
-  if (best) return best;
-  const data=samples.length>1?samples.slice(1):samples;
-  return data.some(row=>/\S\s+\S/u.test(row))?' ':null;
+  finishRow();
+  const bestCount=Math.max(...counts);
+  if (bestCount) return delimiters[counts.indexOf(bestCount)];
+  // A one-channel CSV can have a heading such as "Force (N)" containing spaces.
+  return whitespaceRows.slice(whitespaceRows.length>1?1:0).some(Boolean)?' ':null;
 }
 
 async function readDataFile(file) {
+  if (file.size>MAX_TABLE_BYTES) throw Error('50 MB 以下の CSV ファイルを選んでください');
   const bytes=new Uint8Array(await file.arrayBuffer());
   if(bytes[0]===0xff && bytes[1]===0xfe)return new TextDecoder('utf-16le').decode(bytes);
   if(bytes[0]===0xfe && bytes[1]===0xff)return new TextDecoder('utf-16be').decode(bytes);
@@ -871,87 +917,104 @@ async function readDataFile(file) {
   catch{return new TextDecoder('shift_jis').decode(bytes);}
 }
 
-function readRecords(source,delimiter) {
-  const records=[];
-  let fields=[], value='', quoted=false, closed=false, touched=false;
+function scanRecords(source,delimiter,emit) {
+  let fields=[], fieldStart=0, quoteStart=-1, quoteEnd=-1;
   let line=1, recordLine=1;
   const whitespace=delimiter===' ';
-  const finishField=()=>{
+  const finishField=end=>{
+    if (fields.length>=MAX_COLUMNS) throw Error(`${recordLine} 行目は ${MAX_COLUMNS.toLocaleString()} 列以下にしてください`);
+    const value=quoteEnd<0?source.slice(fieldStart,end)
+      :source.slice(quoteStart,quoteEnd).replace(/""|\r\n?/g,match=>match==='""'?'"':'\n');
     fields.push(value.trim());
-    value='';closed=false;
+    quoteStart=-1;
+    quoteEnd=-1;
   };
-  const finishRecord=()=>{
-    if (touched || value.trim() || fields.length) {
-      if (!whitespace || value || closed) finishField();
-      records.push({line:recordLine,fields});
-      if (records.length>20001) throw Error('1系列のデータ点を 20,000 行以下にしてください。');
+  const finishRecord=end=>{
+    if (fields.length || quoteEnd>=0 || source.slice(fieldStart,end).trim()) {
+      if (!whitespace || fieldStart<end || quoteEnd>=0) finishField(end);
+      emit({line:recordLine,fields});
     }
-    fields=[];value='';quoted=false;closed=false;touched=false;
+    fields=[];
+    quoteStart=-1;
+    quoteEnd=-1;
   };
   for (let i=0;i<source.length;i++) {
     const c=source[i];
     const newline=c==='\r'||c==='\n';
-    if (quoted) {
+    if (quoteStart>=0 && quoteEnd<0) {
       if (c==='"') {
-        if (source[i+1]==='"') { value+='"';i++; }
-        else { quoted=false;closed=true; }
+        if (source[i+1]==='"') i++;
+        else quoteEnd=i;
       } else if (newline) {
         if (c==='\r'&&source[i+1]==='\n') i++;
-        value+='\n';line++;
-      } else value+=c;
+        line++;
+      }
     } else if (newline) {
-      finishRecord();
+      finishRecord(i);
       if (c==='\r'&&source[i+1]==='\n') i++;
+      fieldStart=i+1;
       recordLine=++line;
     } else if (c===delimiter || (whitespace && /\s/.test(c))) {
-      if (!whitespace || value || closed) { finishField();touched=true; }
-    } else if (c==='"' && !value.trim() && !closed) {
-      quoted=true;value='';touched=true;
-    } else if (c==='"' || (closed && c.trim())) {
+      if (!whitespace || fieldStart<i || quoteEnd>=0) finishField(i);
+      fieldStart=i+1;
+    } else if (c==='"' && quoteStart<0 && !source.slice(fieldStart,i).trim()) {
+      quoteStart=i+1;
+    } else if (c==='"' || (quoteEnd>=0 && c.trim())) {
       throw Error(line+' 行目の引用符または区切り文字を確認してください。');
-    } else if (!closed) {
-      value+=c;
     }
   }
-  if (quoted) throw Error(recordLine+' 行目から始まる引用符を閉じてください。');
-  finishRecord();
-  return records;
+  if (quoteStart>=0 && quoteEnd<0) throw Error(recordLine+' 行目から始まる引用符を閉じてください。');
+  finishRecord(source.length);
 }
 
+const numberPattern=/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i;
 function dataNumber(text, decimalComma) {
+  if (numberPattern.test(text)) return Number(text);
   const cleaned=text.normalize('NFKC').replace(/−/g,'-');
   const normalized=decimalComma ? cleaned.replace(',','.') : cleaned;
-  if (!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(normalized)) return NaN;
-  return Number(normalized);
+  return numberPattern.test(normalized)?Number(normalized):NaN;
 }
 
-function readDataTable(text, header) {
-  if (typeof text!=='string' || !text.trim()) throw Error('表データを入力してください。');
-  if (text.length>2_000_000) throw Error('データを 2 MB 以下にしてください。');
-  if (!['auto','yes','no'].includes(header)) throw Error('先頭行を見出しに使うか指定してください。');
-  const source=text.replace(/^\uFEFF/,'');
-  const delimiter=findDelimiter(source);
-  const records=readRecords(source,delimiter);
-  if (!records.length) throw Error('表データを入力してください。');
-  const first=records[0].fields;
-  const nonblank=first.filter(Boolean);
-  const named=nonblank.length>0 && nonblank.every(label=>{
+function looksLikeHeader(fields) {
+  const nonblank=fields.filter(Boolean);
+  return nonblank.length>0 && nonblank.every(label=>{
     const value=label.normalize('NFKC');
     return /\p{L}/u.test(value) && !/^(?:[+-]?infinity|nan|n\/a|na|null)$/i.test(value) &&
       !/^[−+-]?(?:\d|\.)/.test(value);
   });
-  const hasHeader=header==='yes' || (header==='auto' && named);
-  const rows=hasHeader?records.slice(1):records;
-  if (rows.length>20000) throw Error('1系列のデータ点を 20,000 行以下にしてください。');
-  const width=records.reduce((max,row)=>Math.max(max,row.fields.length),0);
-  const labels=hasHeader?first:[];
-  return {rows,width,labels,hasHeader,decimalComma:delimiter!==','};
+}
+
+let lastTable;
+function inspectTable(text,header) {
+  if (typeof text!=='string' || !/\S/u.test(text)) throw Error('表データを入力してください。');
+  if (text.length>MAX_TABLE_CHARS) throw Error('表データを 5,000 万文字以下にしてください');
+  if (!['auto','yes','no'].includes(header)) throw Error('先頭行を見出しに使うか指定してください。');
+  if (lastTable?.text===text && lastTable.header===header) return lastTable.metadata;
+  const source=text.charCodeAt(0)===0xfeff?text.slice(1):text;
+  const delimiter=findDelimiter(source);
+  let width=0, rowCount=0, hasHeader=false, labels=[];
+  const preview=[];
+  scanRecords(source,delimiter,({fields})=>{
+    const first=width===0;
+    width=Math.max(width,fields.length);
+    if (first && (header==='yes' || (header==='auto' && looksLikeHeader(fields)))) {
+      hasHeader=true;
+      labels=fields;
+    } else {
+      rowCount++;
+      if (preview.length<4) preview.push(fields);
+    }
+  });
+  if (!width) throw Error('表データを入力してください。');
+  const metadata={source,delimiter,labels,width,rowCount,hasHeader,preview};
+  lastTable={text,header,metadata};
+  return metadata;
 }
 
 function inspectDataTable(text,header='auto') {
-  const {rows,width,labels,hasHeader}=readDataTable(text,header);
+  const {preview,width,labels,hasHeader,rowCount}=inspectTable(text,header);
   const columns=Array.from({length:width},(_,i)=>labels[i]||'列 '+(i+1));
-  return {columns,preview:rows.slice(0,4).map(row=>row.fields),rowCount:rows.length,hasHeader};
+  return {columns,preview:preview.map(fields=>fields.slice()),rowCount,hasHeader};
 }
 
 function selectedColumn(index,width,axis) {
@@ -961,13 +1024,53 @@ function selectedColumn(index,width,axis) {
   return index;
 }
 
+function pointCollector(count,sampled) {
+  const points=[];
+  if (count<=MAX_PLOT_POINTS) return {points,add:(x,y)=>points.push({x,y})};
+
+  // Retain the endpoints and the extrema of contiguous groups in row order.
+  // Arbitrary X columns also need X extrema to preserve the plotted range.
+  const bucketCount=Math.floor((MAX_PLOT_POINTS-2)/(sampled?2:4));
+  let bucket=-1, minX,maxX,minY,maxY;
+  function flush() {
+    if (bucket<0) return;
+    const extrema=sampled?[minY,maxY]:[minX,maxX,minY,maxY];
+    let previous=-1;
+    for (const point of extrema.sort((a,b)=>a.index-b.index)) {
+      if (point.index!==previous) points.push({x:point.x,y:point.y});
+      previous=point.index;
+    }
+  }
+  function add(x,y,index) {
+    if (index===0 || index===count-1) {
+      flush();
+      points.push({x,y});
+      return;
+    }
+    const nextBucket=Math.floor((index-1)*bucketCount/(count-2));
+    const point={x,y,index};
+    if (bucket!==nextBucket) {
+      flush();
+      bucket=nextBucket;
+      minX=maxX=minY=maxY=point;
+      return;
+    }
+    if (x<minX.x) minX=point;
+    if (x>maxX.x) maxX=point;
+    if (y<minY.y) minY=point;
+    if (y>maxY.y) maxY=point;
+  }
+  return {points,add};
+}
+
 function parseXYData(text,options) {
   if (options===undefined) options={mode:'columns',header:'auto',xColumn:0,yColumn:1};
   if (!options || typeof options!=='object' || Array.isArray(options) ||
       !['columns','sampled'].includes(options.mode)) throw Error('横軸の指定方法を選んでください。');
   const {mode,header='auto'}=options;
-  const {rows,width,labels,decimalComma}=readDataTable(text,header);
-  if (!rows.length) throw Error('ヘッダーの後に数値データを1行以上入力してください。');
+  const {source,delimiter,width,labels,hasHeader,rowCount}=inspectTable(text,header);
+  if (!rowCount) throw Error('ヘッダーの後に数値データを1行以上入力してください。');
+  const decimalComma=delimiter!==',';
   const yColumn=selectedColumn(options.yColumn===undefined && mode==='sampled'?0:options.yColumn,width,'縦軸');
   const mapping={mode,header,yColumn};
   let xLabel;
@@ -988,16 +1091,20 @@ function parseXYData(text,options) {
     }
     return value;
   }
-  const points=rows.map((row,i)=>{
-    const x=mode==='columns'?readCell(row,mapping.xColumn):i/mapping.sampleRate;
+  const collector=pointCollector(rowCount,mode==='sampled');
+  let index=hasHeader?-1:0;
+  scanRecords(source,delimiter,row=>{
+    const sample=index++;
+    if (sample<0) return;
+    const x=mode==='columns'?readCell(row,mapping.xColumn):sample/mapping.sampleRate;
     if (!Number.isFinite(x)) throw Error('時刻を表現できません。サンプリングレートを確認してください。');
-    return {x,y:readCell(row,yColumn)};
+    collector.add(x,readCell(row,yColumn),sample);
   });
-  return {points,xLabel,yLabel:labels[yColumn]||'',mapping};
+  return {points:collector.points,xLabel,yLabel:labels[yColumn]||'',mapping,sourceCount:rowCount};
 }
 
 
-return {insertExpressionToken,bindExpressionInput,readDataFile,inspectDataTable,parseXYData};})();
+return {insertExpressionToken,bindExpressionInput,MAX_TABLE_BYTES,MAX_TABLE_CHARS,MAX_PLOT_POINTS,readDataFile,inspectDataTable,parseXYData};})();
 modules["emf"]=(()=>{
 // The plot renderer uses points; EMF logical coordinates and its physical frame use 0.01 mm.
 const unit = points => Math.round(points * 2540 / 72);
@@ -1622,8 +1729,11 @@ function renderFigure(curves,settings={}) {
   const legendTop=marginTop+titleHeight;
   const firstY=legendTop+(legendPos==='top'?legendBlock:0);
   const lastY=height-marginBottom-(legendPos==='bottom'?legendBlock:0);
-  const tickLength=Math.max(.32*font,1.6*strokeWidth);
-  const outside=o.tickDirection==='out'?tickLength:0;
+  const tickStroke=Math.min(strokeWidth,Math.max(.55,.1*font));
+  // Clear the visible edge of a thick axis before reserving space for ticks and labels.
+  const axisClearance=(strokeWidth-tickStroke)/2;
+  const tickLength=axisClearance+Math.max(.32*font,1.6*tickStroke);
+  const outside=o.tickDirection==='out'?tickLength:axisClearance;
   const lineHeight=font*1.22;
   const top=firstY+font*.58+strokeWidth/2;
   // Iteratively reserve text space: the available axis length determines wrapping at the other axis.
@@ -1655,7 +1765,7 @@ function renderFigure(curves,settings={}) {
   titleLines.forEach((s,i)=>parts.push(textAt((width+marginLeft-marginRight)/2,marginTop+font*.84+i*1.25*font,s)));
   if(rows.length)parts.push(drawFigureLegend(rows,marginLeft,width-marginRight,legendPos==='bottom'?height-marginBottom-legendHeight:legendTop,font,o.legendAlign));
   if(o.grid){
-    parts.push('<g class="plot-grid" fill="none" stroke="#cbd1cf" stroke-width="'+fixed(Math.max(.22,strokeWidth*.43))+'" stroke-dasharray="1.8 2.6">');
+    parts.push('<g class="plot-grid" fill="none" stroke="#cbd1cf" stroke-width="'+fixed(Math.max(.22,tickStroke*.43))+'" stroke-dasharray="1.8 2.6">');
     if(o.gridDirection!=='horizontal'){
       for(const t of x.ticks)if(t.value>x.min&&t.value<x.max)parts.push(line(tx(t.value),top,tx(t.value),bottom));
     }
@@ -1685,8 +1795,10 @@ function renderFigure(curves,settings={}) {
   if(!frame)parts.push(`<path d="M${fixed(left)} ${fixed(top)}V${fixed(bottom)}H${fixed(right)}"/>`);
   if(o.tickDirection!=='none'){
     const length=o.tickDirection==='out'?-tickLength:tickLength;
+    if(tickStroke!==strokeWidth)parts.push('<g class="plot-ticks" stroke-width="'+fixed(tickStroke)+'">');
     for(const t of x.ticks)parts.push(line(tx(t.value),bottom,tx(t.value),bottom-length));
     for(const t of y.ticks)parts.push(line(left,ty(t.value),left+length,ty(t.value)));
+    if(tickStroke!==strokeWidth)parts.push('</g>');
   }
   parts.push('</g><g class="tick-labels">');
   for(const t of spaceTickLabels(x,axisWidth,true,font,measure))parts.push(textAt(tx(t.value),bottom+outside+font*1.07,t.label));
@@ -2546,14 +2658,54 @@ function mountParameters(expressionField, variableKey) {
 return {mountParameters};})();
 modules["data-editor"]=(()=>{
 const { inspectDataTable,parseXYData } = modules["input"];
+// A large source still belongs to the series, but doesn't need a full textarea copy.
+const EDITABLE_SOURCE_CHARS = 100_000;
+
 function mountDataEditor(textarea) {
   const doc = textarea.ownerDocument;
   const get = id => doc.getElementById(id);
   const mode = get("data-mode"), header = get("header-mode"), rate = get("sample-rate");
   const xColumn = get("x-column"), yColumn = get("y-column");
   const summary = get("data-table-summary"), preview = get("data-preview"), error = get("data-inspect-error");
+  const fileStatus = get("data-source-name"), plotStatus = get("data-plot-count");
+  const samplePlaceholder = textarea.placeholder;
   let table = null, inspectedText = "", inspectedHeader = "auto";
+  let originalText = null, displayedText = "", fileName = "";
   let pinnedMode = false, committed = false;
+
+  function sourceText() {
+    const current = textarea.value;
+    return originalText !== null && current === displayedText ? originalText : current;
+  }
+
+  function renderSourceInfo(buffered) {
+    fileStatus.textContent = fileName || (buffered ? "読み込んだ表" : "");
+    fileStatus.hidden = !fileStatus.textContent;
+    textarea.placeholder = buffered ? "別の表を貼り付けて入れ替える" : samplePlaceholder;
+  }
+
+  function setSource(text, name) {
+    const buffered = text.length > EDITABLE_SOURCE_CHARS;
+    originalText = text;
+    fileName = name ?? "";
+    textarea.value = buffered ? "" : text;
+    displayedText = textarea.value;
+    renderSourceInfo(buffered);
+  }
+
+  function showPlotted(result) {
+    const plotted = result?.points.length ?? 0;
+    const original = result?.sourceCount ?? plotted;
+    plotStatus.textContent = original > plotted
+      ? `元の${original.toLocaleString()}点 → 描画${plotted.toLocaleString()}点`
+      : "";
+    plotStatus.hidden = !plotStatus.textContent;
+  }
+
+  function clearPlotted() {
+    committed = false;
+    showPlotted(null);
+  }
 
   function columnOptions(select, columns, selected) {
     const options = doc.createDocumentFragment();
@@ -2576,6 +2728,7 @@ function mountDataEditor(textarea) {
     const x = Number(xColumn.value), y = Number(yColumn.value);
     const otherChannel = columnCount > (sampled || x === y ? 1 : 2);
     get("new-data-channel").hidden = !committed || !otherChannel;
+    get("data-mapping").hidden = !columnCount;
     preview.hidden = !columnCount;
     preview.replaceChildren();
     summary.textContent = table ? table.rowCount.toLocaleString() + " 行 × " + columnCount + " 列" + (table.rowCount > 4 ? "（先頭4行）" : "") : "";
@@ -2634,7 +2787,7 @@ function mountDataEditor(textarea) {
   }
 
   function inspect(mapping) {
-    inspectedText = textarea.value;
+    inspectedText = sourceText();
     inspectedHeader = header.value;
     error.hidden = true;
     error.textContent = "";
@@ -2650,54 +2803,64 @@ function mountDataEditor(textarea) {
     applyTable(next, mapping);
   }
 
-  textarea.addEventListener("input", () => { committed = false; inspect(); });
-  header.addEventListener("change", () => { committed = false; inspect(); });
-  mode.addEventListener("change", () => { committed = false; pinnedMode = true; renderPreview(); });
+  textarea.addEventListener("input", () => {
+    const text = textarea.value;
+    originalText = null;
+    fileName = "";
+    if (text.length > EDITABLE_SOURCE_CHARS) setSource(text, "");
+    else renderSourceInfo(false);
+    clearPlotted();
+    inspect();
+  });
+  header.addEventListener("change", () => { clearPlotted(); inspect(); });
+  mode.addEventListener("change", () => { clearPlotted(); pinnedMode = true; renderPreview(); });
   for (const select of [xColumn, yColumn]) {
-    select.addEventListener("change", () => { committed = false; renderPreview(); });
+    select.addEventListener("change", () => { clearPlotted(); renderPreview(); });
   }
-  rate.addEventListener("input", () => { committed = false; renderPreview(); });
+  rate.addEventListener("input", () => { clearPlotted(); renderPreview(); });
 
-  function load(text = "", mapping, isCommitted = true) {
-    textarea.value = text;
+  function load(text = "", mapping, isCommitted = true, {fileName = "", plot = null} = {}) {
+    setSource(text,fileName);
     header.value = mapping?.header ?? "auto";
     mode.value = mapping?.mode ?? "columns";
     pinnedMode = !!mapping?.mode;
     committed = !!text && isCommitted;
     rate.value = mapping?.sampleRate ?? "";
     inspect({xColumn:mapping?.xColumn ?? 0, yColumn:mapping?.yColumn ?? 1});
+    showPlotted(plot);
   }
 
-  function setSourceText(text) {
+  function setSourceText(text, name = "") {
     const next = inspectDataTable(text, header.value);
-    textarea.value = text;
-    inspectedText = textarea.value;
+    setSource(text,name);
+    inspectedText = sourceText();
     inspectedHeader = header.value;
     error.hidden = true;
     error.textContent = "";
-    committed = false;
+    clearPlotted();
     applyTable(next, {xColumn:0, yColumn:1});
     return next;
   }
 
   function read() {
-    if (textarea.value !== inspectedText || header.value !== inspectedHeader) inspect();
+    const text = sourceText();
+    if (text !== inspectedText || header.value !== inspectedHeader) inspect();
     if (!error.hidden) throw Error(error.textContent);
     const mapping = {mode:mode.value, header:header.value, yColumn:Number(yColumn.value)};
     if (mode.value === "sampled") mapping.sampleRate = rate.valueAsNumber;
     else mapping.xColumn = Number(xColumn.value);
-    return parseXYData(textarea.value, mapping);
+    return parseXYData(text, mapping);
   }
 
   load();
-  return {load, read, setSourceText};
+  return {load, read, setSourceText, sourceText, showPlotted};
 }
 
 return {mountDataEditor};})();
 modules["project"]=(()=>{
 const { defaultFigureSettings,renderFigure } = modules["figure"];
 const { sampleFunction,validateFormula } = modules["math"];
-const { parseXYData } = modules["input"];
+const { parseXYData,MAX_TABLE_CHARS } = modules["input"];
 function model(){
  const settings={...defaultFigureSettings,xMin:-4,xMax:4,xLabel:"x",yLabel:"f(x)",widthMm:120,heightMm:78,legendPosition:"top",legendAlign:"center",grid:false};
  const palette=["#236C60","#BC5939","#4F6489","#936183","#B58927","#343C37"];
@@ -2753,7 +2916,7 @@ function model(){
          if(!Number.isInteger(ref)||ref<0||ref>=i||p.series[ref]?.source!=="data"||data!==undefined)throw Error("表データの参照先を読み込めません。");
          data=p.series[ref].data;
        }
-       if(typeof data!=="string"||data.length>2000000)throw Error("表データを読み込めません。");
+       if(typeof data!=="string"||data.length>MAX_TABLE_CHARS)throw Error("表データを読み込めません。");
      }
      const record={id:i+1,name:c.name,source:c.source,expression:c.source==="formula"?c.expression:"",data,kind:c.kind,color:c.color.toUpperCase(),style:c.style,visible:c.visible};
      if(c.source==="formula"){
@@ -2765,6 +2928,7 @@ function model(){
        const parsed=parseXYData(data,c.mapping);
        record.mapping=parsed.mapping;
        record.autoLegend=c.autoLegend===true;
+       if(typeof c.dataFileName==="string" && c.dataFileName.length<=255)record.dataFileName=c.dataFileName;
        tableFor(record,parsed);
      }
      return record;
@@ -2919,7 +3083,7 @@ const pageHelp = [
   ["#clear-editor", "新しい系列", "入力欄を空にして次の系列を追加する", "pair"],
   [".input-switch", "系列の入力方法", "数式を入力するか、CSVなどの表データを使うか選ぶ", "inside"],
   ["#formula-pane .formula-heading > label:first-child", "数式の入力と関数キー", "例 ax^2 + b。横軸の変数は x から変更でき、係数の値は式の下で指定する。記号や関数はキーから入力できる"],
-  ["#load-data", "CSVを開く", "CSV・TSVのファイルを選ぶ。表をそのまま貼り付けても使える", "pair"],
+  ["#load-data", "CSVファイルを開く", "実験データの.csvファイルを選ぶ。表計算ソフトのセルも貼り付けられる", "pair full"],
   [".data-preview-heading", "列と見出し", "X・Yの列を選ぶ。時刻列がない等間隔データは測定時の周波数をHzで指定する", "inside"],
   ["#new-data-channel", "同じ表の別の列", "同じ横軸で、別のセンサー列を系列として追加する", "pair"],
   ["#hex", "線の色", "色見本で選ぶ。＋で任意の色を指定する", "pair"],
@@ -3113,7 +3277,7 @@ function start(){
  let selection=project.series[0]?.id??null,source="formula",color=palette[0],lastView=compute(project),inspector,zoom=1,format="svg",toastTimer;
  let past=[],future=[],lastGroup="",lastEdit=0,lastRows=null;
  let exportDpi=600;
- let parameterEditor,dataEditor,dataRevision=0,dataFileStem="",kindChosen=false,mayRefit=false;
+ let parameterEditor,dataEditor,dataRevision=0,dataFileName="",kindChosen=false,mayRefit=false;
  let controlHelp;
  const dialog=$("dialog");
  const previewPan=mountPreviewPan($("artboard"));
@@ -3123,7 +3287,7 @@ function start(){
    $("toast").querySelector("span").textContent=text;$("toast").classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>$("toast").classList.remove("show"),2600);
  }
  function persist(){
-   try{localStorage.setItem(KEY,JSON.stringify(encode(project)));$("save-status").querySelector("span").textContent="この端末に保存済み";}
+   try{localStorage.setItem(KEY,JSON.stringify(encode(project)));$("save-status").querySelector("span").textContent="この端末に保存済み";$("save-status").removeAttribute("title");}
    catch{$("save-status").querySelector("span").textContent="ファイルに保存してください";$("save-status").title="ブラウザーの保存容量を超えました。「ファイル」からプロジェクトを保存できます。";}
  }
  function openDialog(title,html,wide=false){
@@ -3134,7 +3298,7 @@ function start(){
    openDialog("使い方",`<p class="quick-guide-intro">「系列を追加」で入力方法を選ぶ</p>
    <ul class="quick-guide">
      <li><strong>数式</strong>　<code>sin(x)</code> などを入力</li>
-     <li><strong>表データ</strong>　CSV・TSVを開くか、表を貼り付け</li>
+     <li><strong>表データ</strong>　CSVを開くか、表を貼り付け</li>
    </ul>
    <p class="quick-guide-note">数式と測定データは同じ図に重ねられます</p>
    <p class="quick-guide-note">「図の体裁」で整えたら「図を出力」</p>
@@ -3204,7 +3368,13 @@ function start(){
      row.classList.toggle("active",c.id===selection);row.classList.toggle("off",!c.visible);
      const stroke=row.querySelector(".swatch-line");stroke.style.borderColor=c.color;stroke.style.borderTopStyle=c.style;
      const name=row.querySelector(".row-name");name.textContent=c.name;
-     const desc=row.querySelector(".row-expression");desc.textContent=c.source==="data"?`${projectModel.pointsFor(c,project.settings).length} 点`:[c.expression,assignments(c.parameters)].filter(Boolean).join(" · ");desc.title=desc.textContent;
+     const desc=row.querySelector(".row-expression");
+     if(c.source==="data"){
+       const {points,sourceCount}=projectModel.tableFor(c);
+       const drawn=points.length.toLocaleString("ja-JP");
+       desc.textContent=sourceCount>points.length?`${sourceCount.toLocaleString("ja-JP")} → ${drawn} 点`:`${drawn} 点`;
+     }else desc.textContent=[c.expression,assignments(c.parameters)].filter(Boolean).join(" · ");
+     desc.title=desc.textContent;
      for(const el of row.querySelectorAll("[data-op]")){
        const op=el.dataset.op;el.setAttribute("aria-label",c.name+({eye:"の表示",edit:"を編集",delete:"を削除"})[op]);
        el.title=c.name+({eye:c.visible?"を非表示":"を表示",edit:"を編集",delete:"を削除"})[op];
@@ -3253,18 +3423,19 @@ function start(){
  }
  function loadEditor(id){
    const c=project.series.find(s=>s.id===id);
-   dataRevision++;dataFileStem="";kindChosen=!!c;mayRefit=false;
+   dataRevision++;dataFileName=c?.dataFileName??"";kindChosen=!!c;mayRefit=false;
    selection=c?.id??null;selectSource(c?.source??"formula");selectColor(c?.color??palette[project.series.length%palette.length]);
    $("edit-title").textContent=c?"系列を編集":"系列を追加";
    $("plot-submit").innerHTML=icon(c?"check":"plus")+`<span>${c?"変更を反映":"図に追加"}</span>`;
    $("expression").value=c?.expression||"";
    parameterEditor.load(c?.independent,c?.parameters);
    $("series-name").value=c?.autoLegend?"":c?.name||"";
-   dataEditor.load(c?.source==="data"?c.data:"",c?.mapping);
+   const table=c?.source==="data"?projectModel.tableFor(c):null;
+   dataEditor.load(table?c.data:"",c?.mapping,true,{fileName:dataFileName,plot:table});
    $("series-name").placeholder=c?.autoLegend?c.name:"系列名";
    $("line-style").value=c?.style||"solid";$("line-kind").value=c?.kind||"line";$("data-fit").checked=!c;
-   if(c?.source==="data"){
-     const range=dataRange(projectModel.pointsFor(c,project.settings));
+   if(table){
+     const range=dataRange(table.points);
      mayRefit=range.xMin===project.settings.xMin && range.xMax===project.settings.xMax;
    }
    refreshRows();
@@ -3277,20 +3448,22 @@ function start(){
    e?.preventDefault();
    try{
      if(selection===null&&project.series.length>=80)throw Error("1 つの図には最大 80 系列まで追加できます。");
-     const expression=$("expression").value.trim(),data=$("xy-data").value;
+     const expression=$("expression").value.trim();
      const old=project.series.find(c=>c.id===selection);
      let settings=project.settings,name=$("series-name").value.trim();
-     let details={},parsed;
+     let details={},parsed,data="";
      if(source==="formula"){
        if(!expression)throw Error("数式を入力してください。");
        details={...parameterEditor.read(),autoLegend:!name};
        name=name||formulaCaption(expression,details.parameters);
      }else{
        parsed=dataEditor.read();
+       data=dataEditor.sourceText();
        details={mapping:parsed.mapping,autoLegend:!name};
+       if(dataFileName)details.dataFileName=dataFileName;
        const columnName="列 "+(parsed.mapping.yColumn+1);
        const previousName=old?.source==="data" && old.data===data && old.mapping?.yColumn===parsed.mapping.yColumn?old.name:"";
-       name=(name||parsed.yLabel||previousName||dataFileStem||columnName).slice(0,70);
+       name=(name||parsed.yLabel||previousName||dataFileName.replace(/\.csv$/i,"")||columnName).slice(0,70);
        if($("data-fit").checked){
          const prior=old?.source==="data"?projectModel.tableFor(old):null;
          settings={...settings,...dataRange(parsed.points),xStep:null};
@@ -3320,7 +3493,7 @@ function start(){
    const current=project.series.find(c=>c.id===selection && c.source==="data");
    if(!current)return;
    try{
-     const {mapping}=dataEditor.read();
+     const {mapping}=current;
      const used=new Set(project.series.filter(c=>c.source==="data" && c.data===current.data &&
        c.mapping?.mode===mapping.mode && c.mapping?.header===mapping.header &&
        c.mapping?.xColumn===mapping.xColumn && c.mapping?.sampleRate===mapping.sampleRate).map(c=>c.mapping.yColumn));
@@ -3330,7 +3503,8 @@ function start(){
      if(next===undefined)return;
      loadEditor(null);
      selectSource("data",true);
-     dataEditor.load(current.data,{...mapping,yColumn:next},false);
+     dataFileName=current.dataFileName??"";
+     dataEditor.load(current.data,{...mapping,yColumn:next},false,{fileName:dataFileName});
      $("line-kind").value=current.kind;
      $("data-fit").checked=false;
      $("y-column").focus();
@@ -3352,7 +3526,7 @@ function start(){
    }
    for(const field of ["data-mode","x-column","y-column","header-mode"])$(field).addEventListener("change",updateDataDefaults);
    $("sample-rate").addEventListener("input",updateDataDefaults);
-   $("xy-data").addEventListener("input",()=>{dataRevision++;dataFileStem="";updateDataDefaults();});
+   $("xy-data").addEventListener("input",()=>{dataRevision++;dataFileName="";updateDataDefaults();});
    const colorNames=["深緑","朱","藍","紫","黄土","墨"];
    $("swatches").innerHTML=palette.map((c,i)=>`<button type="button" class="swatch" data-color="${c}" style="--swatch:${c}" aria-label="${colorNames[i]}" title="${colorNames[i]}"></button>`).join("")+`<label class="custom-color" title="色を指定">${icon("plus")}<input type="color" id="custom-color" aria-label="任意の色"></label>`;
    $("custom-color").oninput=e=>selectColor(e.target.value);
@@ -3374,11 +3548,11 @@ function start(){
      e.target.value="";
      const revision=++dataRevision;
      try{
-       if(file.size>4e6)throw Error("4 MB 以下のファイルを選んでください。");
+       if(!/\.csv$/i.test(file.name))throw Error("拡張子が .csv のファイルを選んでください。");
        const data=await readDataFile(file);
        if(revision!==dataRevision)return;
-       const table=dataEditor.setSourceText(data);
-       dataFileStem=file.name.replace(/\.[^.]+$/,"").slice(0,70);
+       const table=dataEditor.setSourceText(data,file.name);
+       dataFileName=file.name.slice(0,255);
        updateDataDefaults();
        notify(`${table.rowCount.toLocaleString()} 行を読み込みました`);showError();
      }catch(error){if(revision===dataRevision)showError(error);}
@@ -3410,7 +3584,7 @@ function start(){
  }
  function setupFiles(){
    $("file-open").onclick=()=>{const opened=$("file-menu").hidden;$("file-menu").hidden=!opened;$("file-open").setAttribute("aria-expanded",String(opened));if(opened){let available=false;try{available=!!localStorage.getItem(STYLE_KEY);}catch{}document.querySelector('[data-file="apply-format"]').disabled=!available;}};
-   $("project-file").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{if(f.size>12e6)throw Error("12 MB 以下のファイルを選んでください。");const p=decode(JSON.parse(await f.text()));updateProject(p);notify("プロジェクトを開きました");}catch(err){notify(err instanceof SyntaxError?"JSON ファイルを読み込めません。":err.message);}finally{e.target.value="";}};
+   $("project-file").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const p=decode(JSON.parse(await f.text()));updateProject(p);notify("プロジェクトを開きました");}catch(err){notify(err instanceof SyntaxError?"JSON ファイルを読み込めません。":err.message);}finally{e.target.value="";}};
    $("undo").onclick=()=>historyMove(false);$("redo").onclick=()=>historyMove(true);
    $("rename").onclick=()=>{openDialog("プロジェクト名",`<form id="name-form"><label>名前<input id="name-field" maxlength="100" required value="${esc(project.name)}"></label><div class="dialog-actions"><button class="action-primary" type="submit">変更する</button></div></form>`);$("name-field").select();$("name-form").onsubmit=e=>{e.preventDefault();const n=$("name-field").value.trim();if(!n)return;commit({...project,name:n});dialog.close();};};
  }
