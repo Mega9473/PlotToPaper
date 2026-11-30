@@ -1,0 +1,3021 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f7f8f5"><meta name="description" content="数式やCSVから論文用のグラフを作成。原稿の段幅、書体、解像度を指定して、SVG・EMF・TIFF・PNG・JPEG・PDFで出力できます。"><title>Plotpress | 論文グラフ作成</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='8' fill='%23205e52'/%3E%3Cpath d='M7 29h26M8 27c7 0 7-17 13-17s6 17 12 17M8 22c7 0 8-8 13-8s7 8 12 8' fill='none' stroke='%23fff' stroke-width='2'/%3E%3C/svg%3E"><style>@charset "UTF-8";
+:root{--bg:#f5f6f2;--paper:#fff;--ink:#202b27;--muted:#606d65;--hair:#d6dcd5;--soft:#eff2ed;--accent:#205f53;--tint:#e1eee6;--ease:cubic-bezier(.2,.78,.2,1);--spring:linear(0,.13 8%,.41 17%,.69 26%,.88 35%,1 45%,1.035 53%,1.02 65%,1 90%);color-scheme:light;font-family:"Inter","Yu Gothic UI","Hiragino Kaku Gothic ProN",Meiryo,Arial,sans-serif;color:var(--ink);background:var(--bg);font-synthesis:none}
+*{box-sizing:border-box}body{margin:0}button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer;touch-action:manipulation;border:0;background:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;position:relative;transition:background-color .16s,color .16s,transform .29s var(--spring);-webkit-tap-highlight-color:transparent}button:active:not(:disabled){transform:scale(.965)}button:disabled{opacity:.4;cursor:default}button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid #367b6d;outline-offset:3px}[hidden]{display:none!important}h1,h2,h3,p{margin:0}h2{font-size:17px;line-height:1.45;letter-spacing:.005em}i[data-i]{display:inline-flex;font-style:normal}.ico{width:18px;height:18px;display:block;flex-shrink:0}a{color:var(--accent)}.numeric,.zoom-level{font-family:"IBM Plex Mono",Consolas,"Courier New",monospace;font-variant-numeric:tabular-nums}.skip{position:fixed;top:-60px;z-index:100;background:white;padding:10px}.skip:focus{top:4px}
+.global{height:65px;position:relative;z-index:5;display:flex;align-items:center;padding-inline:clamp(18px,4vw,68px);gap:18px;background:#fcfdfb;border-bottom:1px solid var(--hair)}
+.wordmark{display:flex;align-items:center;gap:10px;user-select:none}.wordmark svg{width:35px;height:35px}.wordmark span{font:600 29px/1 Georgia,"Times New Roman",serif;letter-spacing:-1.6px;color:#233c32}.divider{height:20px;width:1px;background:var(--hair);flex:none}.top-text,.text-button{font-size:14px;font-weight:600;border-radius:8px;padding:8px 11px}.top-text:hover,.text-button:hover,.icon-button:hover:not(:disabled),.font-info:hover,.zoom-level:hover{background:var(--soft)}.top-text .ico{width:14px}.global-right,.history,.head-tools,.head-title,.panel-head,.preview-foot,.field-heading,.dialog-head,.editor-head,.project-head,.project-name{display:flex;align-items:center}.global-right{gap:13px;margin-left:auto}.history{gap:2px}.icon-button{width:36px;height:36px;padding:0;border-radius:50%;color:#526159}.export-btn,.action-primary{background:var(--accent);color:white;min-height:41px;padding:0 19px;border-radius:13px;font-size:14px;font-weight:700}.export-btn:hover,.action-primary:hover{background:#174d42}.export-btn:active,.action-primary:active{border-radius:9px}.file-menu{position:absolute;top:53px;left:clamp(151px,calc(4vw + 146px),214px);min-width:215px;padding:6px;background:#fff;border:1px solid var(--hair);box-shadow:0 10px 28px #23382d22;border-radius:13px}.file-menu button{width:100%;justify-content:flex-start;font-size:14px;padding:11px;border-radius:7px}.file-menu button:hover{background:var(--soft)}
+main{max-width:1570px;padding:0 clamp(18px,4vw,68px) 48px;margin:0 auto}.project-head{justify-content:space-between;gap:10px;padding:24px 0 22px}.doc-type{font-size:12px;font-weight:600;color:var(--muted);display:flex;align-items:center;gap:6px;margin-bottom:5px}.doc-type .ico{height:14px;width:14px}.project-name{gap:10px}h1{font-size:clamp(24px,2.25vw,36px);font-weight:680;line-height:1.4;letter-spacing:-.045em;overflow-wrap:anywhere}.project-name .icon-button{width:30px;height:30px}.project-name .ico{width:16px}.save-status{display:flex;align-items:center;gap:7px;color:var(--muted);font-size:12px}.save-status .ico{width:16px}
+.workspace{display:grid;grid-template-columns:minmax(0,1fr) clamp(330px,27.5vw,403px);align-items:start;gap:18px}.output-column{display:grid;gap:15px;min-width:0}.surface{border:1px solid var(--hair);background:var(--paper);border-radius:16px;min-width:0;overflow:hidden}.panel-head,.preview-foot,.editor-head,.dialog-head,.field-heading{justify-content:space-between}.panel-head{padding:12px 19px;border-bottom:1px solid var(--hair);gap:10px;min-height:55px}.head-title{gap:9px}.head-title>.ico,.head-title>i{color:#486154}.head-tools{gap:6px}.head-tools .numeric{font-size:12px;color:var(--muted)}.head-tools .icon-button{width:30px;height:30px}.artboard{display:flex;overflow:auto;align-items:safe center;justify-content:safe center;background-color:#eef0eb;background-image:radial-gradient(#cbd2c9 .65px,transparent .8px);background-size:8px 8px;height:clamp(328px,33vw,502px);padding:25px 27px 25px 33px;position:relative;overscroll-behavior:contain;scrollbar-width:thin}.sheet{position:relative;flex:none;background:white;line-height:0;box-shadow:0 0 0 1px #c9d0c7,0 2px 4px #263e2814,0 8px 20px #263e2809}.sheet>svg{display:block;width:100%;height:100%}.sheet-ruler{position:absolute;pointer-events:none;color:#68776c;line-height:1;font:9px/1 Consolas,monospace;opacity:.92}.sheet-ruler.x{top:-16px;left:0;width:100%;height:11px;border-bottom:1px solid #c5cec4}.sheet-ruler.y{top:0;left:-15px;width:10px;height:100%;border-right:1px solid #c5cec4}.sheet-ruler em{position:absolute;font-style:normal}.sheet-ruler.x em{bottom:2px;transform:translateX(-50%)}.sheet-ruler.y em{right:2px;transform:translateY(-50%) rotate(-90deg);font-size:8px}
+.preview-foot{padding:5px 15px;border-top:1px solid var(--hair);min-height:42px;gap:8px}.font-info{font-size:12px;padding:5px 8px;min-height:30px;border-radius:7px;color:var(--muted);gap:7px}.font-info .ico{width:16px}.zoom{display:flex;align-items:center;gap:2px}.zoom .icon-button{width:29px;height:29px}.zoom .ico{width:14px}.zoom-level{font-size:12px;min-width:48px;border-radius:6px;height:27px}.small{font-size:12px;color:var(--accent);min-height:32px;padding-inline:7px}.series-count{font:600 12px/1.6 Consolas,monospace;background:#edf1eb;color:#4d6052;border-radius:6px;padding:0 7px}
+.series-row{display:grid;grid-template-columns:35px minmax(80px,.75fr) minmax(85px,1.2fr) auto;align-items:center;gap:10px;min-height:48px;padding:5px 15px;border-bottom:1px solid #e8ebe6;position:relative}.series-row.active{background:#f1f6ef}.series-row.active::before{content:"";position:absolute;left:0;inset-block:0;width:3px;background:var(--accent)}.series-row .swatch-line{width:24px;border-top:2.5px solid;margin:auto}.row-name{font-size:14px;font-weight:640;justify-content:flex-start;min-width:0;text-align:left;overflow-wrap:anywhere;padding:4px 0}.row-expression{font:14px/1.4 Cambria,"Times New Roman",serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#506155}.row-tools{display:flex;align-items:center;gap:1px}.row-tools .icon-button{width:32px;height:32px}.row-tools .ico{width:16px}.series-row.off .row-name,.series-row.off .row-expression{color:#77837c}.new-series{width:100%;padding:11px;text-align:center;color:var(--accent);font-size:13px;font-weight:650}.new-series:hover{background:#f1f5ee}.new-series .ico{width:16px}.series-panel .empty{font-size:14px;color:var(--muted);padding:18px;text-align:center}
+.control-tabs{display:flex;background:#eff2ed;padding:5px;gap:3px;border-bottom:1px solid var(--hair)}.control-tabs button{flex:1;border-radius:10px;height:39px;font-size:14px;font-weight:650;color:#657168}.control-tabs button[aria-pressed=true]{color:#214d3d;background:white;box-shadow:0 1px 3px #25362c1a}.control-tabs .ico{width:17px}.editor-body{padding:15px 19px 18px}.editor-head{margin-bottom:12px}.editor-head .icon-button{width:30px;height:30px}.input-switch{display:flex;gap:4px;margin:0 0 14px;padding:3px;border-radius:11px;border:1px solid #d3dcd4;background:#f6f8f4}.input-switch button{flex:1;height:31px;border-radius:8px;color:var(--muted);font-size:13px;font-weight:650}.input-switch [aria-pressed=true]{background:var(--tint);color:#214f42}
+label,.field-heading>label{display:block;font-size:13px;font-weight:650;line-height:1.5}input[type=text],input:not([type]),textarea,select,input[type=number]{min-width:0;border:1px solid #c7d0c7;background:#fff;color:var(--ink);border-radius:8px;font-size:14px;padding:9px 10px;width:100%;line-height:1.45}select{appearance:none;padding-right:24px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' width='14' height='14'%3E%3Cpath d='m4 6 4 4 4-4' fill='none' stroke='%2357665d' stroke-width='1.65'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 8px center}textarea{resize:vertical}.expr-line{margin:5px 0 8px;display:flex;align-items:center;background:#f6f9f4;border:1px solid #aebfae;border-radius:9px;color:#254e41;padding:1px 10px;gap:7px}.expr-line:focus-within{border-color:#477c69;box-shadow:0 0 0 2px #56856928}.expr-line span{font:italic 21px/1.5 Cambria,Georgia,serif;white-space:nowrap}.expr-line #expression{border:0;background:transparent;padding:8px 0;font:15px/1.6 Consolas,"Courier New",monospace;color:#253c31;outline:none}
+.key-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}.key-grid button{background:#f6f7f3;border:1px solid #dce1d8;font:16px/1.3 Cambria,Georgia,serif;height:32px;border-radius:7px;box-shadow:0 1px 0 #d9dfd6}.key-grid button:hover{background:#e8efe5;border-color:#c5d3c4}.key-grid button:active{box-shadow:none;background:#d9e6d6}.keypad details{margin-top:6px}.keypad summary{display:flex;align-items:center;justify-content:space-between;font-size:12px;font-weight:600;color:var(--muted);padding:5px 1px;cursor:pointer}.keypad summary::-webkit-details-marker{display:none}.keypad summary .ico{width:13px;height:13px;transition:transform .2s}.keypad details[open] summary .ico{transform:rotate(180deg)}.keypad details[open] .key-grid{margin:2px 0 7px}.keypad details[open] button{font-size:14px}.series-appearance{margin-top:13px;padding-top:13px;border-top:1px solid #e1e5dd}.series-appearance>input{margin-top:4px}.field-heading{margin:11px 0 3px}.field-heading .numeric{font-size:11px;color:var(--muted)}.field-hint{font-size:12px;color:var(--muted);line-height:1.65;margin-top:4px}.swatches{display:flex;align-items:center;flex-wrap:wrap;gap:4px}.swatch,.custom-color{width:31px;height:31px;border-radius:50%;background:transparent;position:relative;display:grid;place-items:center;isolation:isolate}.swatch::before{content:"";position:absolute;z-index:-1;inset:4px;background:var(--swatch);border-radius:50%}.swatch[aria-pressed=true]{box-shadow:inset 0 0 0 1.5px var(--swatch)}.swatch .ico{width:14px;color:white;stroke-width:2.5}.custom-color{width:25px;height:25px;border:1px dashed #9ca99e;cursor:pointer;margin-inline:2px;color:#5f7164}.custom-color svg{width:13px}.custom-color input{position:absolute;opacity:0;width:100%;height:100%;inset:0;cursor:pointer}.custom-color:focus-within{outline:2px solid var(--accent)}.two-fields{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:10px}.two-fields select{margin-top:4px}.action-primary{width:100%;margin-top:15px;min-height:42px}.form-error{color:#9c372e;background:#fff1ee;padding:8px 10px;border-radius:8px;font-size:13px;line-height:1.55;margin-top:7px}
+dialog{color:var(--ink);width:min(465px,calc(100vw - 26px));max-height:88dvh;padding:22px;border:1px solid #d4dcd3;border-radius:18px;background:#fcfdfa;box-shadow:0 18px 80px #162b232e}dialog[open]{animation:panel-in .3s var(--spring)}dialog::backdrop{background:#23362959;backdrop-filter:blur(2px)}.dialog-head{margin-bottom:14px}.dialog-head h2{font-size:21px}.dialog-copy,.help-body p{font-size:14px;color:#5d6c60;line-height:1.8}.dialog-actions{display:flex;justify-content:flex-end;align-items:center;gap:8px;margin-top:18px}.dialog-actions .action-primary{width:auto;min-width:110px;margin:0}.dialog-section{display:block;margin-block:12px}.dialog-section input,.dialog-section select{margin-top:5px}.format-grid{display:flex;gap:6px;margin-block:14px}.format-grid button{display:grid;gap:3px;flex:1;padding:12px 4px;background:#fff;border:1px solid var(--hair);border-radius:11px;font-size:17px;font-weight:650}.format-grid button[aria-pressed=true]{background:var(--tint);border-color:#82a58e;color:#22513b}.format-grid small{font-size:11px;font-weight:500}.large-dialog{width:min(920px,calc(100vw - 30px))}.expanded{line-height:0}.expanded svg{width:100%;height:65dvh}.help-body h3{font-size:15px;margin-top:14px}.help-body code{font:13px Consolas,monospace;background:var(--soft);padding:1px 3px}.sample-list{display:grid;gap:6px;margin-top:12px}.sample-list button{justify-content:flex-start;font-size:14px;padding:12px;border:1px solid var(--hair);background:white;border-radius:8px}.sample-list button:hover{background:var(--tint)}#toast{position:fixed;left:50%;bottom:20px;z-index:25;display:flex;align-items:center;gap:8px;max-width:90vw;border-radius:10px;background:#223b30;color:white;padding:10px 16px;font-size:13px;opacity:0;pointer-events:none;transform:translate(-50%,12px);transition:opacity .18s,transform .25s var(--spring)}#toast.show{opacity:1;transform:translate(-50%,0)}.eye-slash{stroke-dasharray:1 1;stroke-dashoffset:1;opacity:0;transition:stroke-dashoffset .24s var(--ease),opacity .15s}.eye-fill{transition:fill-opacity .16s}.eye[aria-pressed=false] .eye-fill{fill-opacity:0}.eye[aria-pressed=false] .eye-slash{stroke-dashoffset:0;opacity:1}.ripple{position:absolute;inset:auto;pointer-events:none;border-radius:50%;animation:pulse .36s ease-out;width:14px;height:14px;background:currentColor}.key-grid button,.action-primary,.export-btn,.control-tabs button,.input-switch button{overflow:hidden}@keyframes pulse{from{opacity:.16;transform:translate(-50%,-50%) scale(.1)}to{opacity:0;transform:translate(-50%,-50%) scale(16)}}@keyframes panel-in{from{opacity:.3;transform:translateY(12px) scale(.985)}to{opacity:1;transform:none}}
+@media(min-width:1700px){.global{padding-inline:max(60px,calc((100vw - 1450px)/2))}}@media(max-width:1060px){main{padding-inline:20px}.global{padding-inline:20px}.workspace{grid-template-columns:minmax(0,1fr) 324px;gap:12px}.editor-body{padding:13px 15px 16px}.series-row{gap:6px;padding-inline:10px;grid-template-columns:26px minmax(60px,.8fr) minmax(50px,1fr) auto}.panel-head{padding-inline:15px}}
+@media(max-width:760px){.global{height:56px;padding-inline:14px;gap:6px}.global>.divider{display:none}.global-right{gap:4px}.global-right .divider{display:none}.history .icon-button,.global-right>#help{width:30px}.wordmark{gap:6px}.wordmark svg{width:30px;height:30px}.wordmark span{font-size:23px}.top-text{font-size:12px;padding:6px}.export-btn{min-height:35px;font-size:12px;padding-inline:12px;gap:5px}.export-btn .ico{width:15px}.file-menu{left:110px;top:47px}main{padding:0 12px 25px}.project-head{padding:17px 1px}.save-status span{display:none}.workspace{display:flex;flex-direction:column;gap:12px}.output-column{display:contents}.controls,.preview,.series-panel{width:100%}.preview{order:0}.controls{order:1}.series-panel{order:2}.artboard{height:clamp(270px,66vw,440px);padding:20px 17px 18px 22px}.head-tools{gap:4px}.head-tools .numeric{font-size:11px}.panel-head{min-height:46px;padding:8px 12px}.preview-foot{padding:3px 8px}.editor-body{padding:14px 16px 16px}.save-status{margin-left:auto}.editor-head{margin-bottom:10px}.surface{border-radius:13px}.series-row{grid-template-columns:21px minmax(65px,.85fr) minmax(40px,1fr) auto}.row-tools .icon-button{width:28px}.control-tabs button{height:36px}dialog:not(.large-dialog){margin:auto 0 0;width:100%;max-width:none;border-radius:20px 20px 0 0;padding:20px 18px max(22px,env(safe-area-inset-bottom))}}
+@media(max-width:375px){.global-right>#help{display:none}.history{gap:0}.top-text .ico{display:none}.global{padding-inline:9px}.head-tools .numeric{font-size:10px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+.file-menu hr {border:0;border-top:1px solid var(--hair);margin:5px 7px}
+.format-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.format-grid button {min-height:60px;align-content:center}
+.format-grid button:hover {border-color:#739080}
+.format-grid small {font-size:12px;line-height:1.4}
+.export-resolution {display:grid;grid-template-columns:minmax(104px,1fr) auto;gap:16px;align-items:end;margin:12px 0}
+.export-resolution select {margin-top:5px}
+.export-resolution output {align-self:end;color:var(--muted);font-size:13px;line-height:40px;white-space:nowrap}
+.export-resolution[hidden] {display:none}
+@media(max-width:370px){.format-grid {column-gap:4px}.format-grid small {font-size:11px}.export-resolution {gap:8px}}
+.data-fit {display:flex;align-items:center;gap:6px;margin:9px 0;font-size:13px;font-weight:500}
+.data-fit input {width:16px;height:16px;accent-color:var(--accent)}
+#xy-data {display:block;font:13px/1.5 Consolas,"Yu Gothic UI",monospace;tab-size:4}
+.data-mapping {margin:10px 0;min-width:0}
+.data-mapping label {min-width:0;font-size:13px}
+.data-mapping select,.rate-entry {margin-top:4px}
+.data-columns {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px;align-items:end}
+.data-columns select,.rate-entry {min-height:39px}
+.rate-entry {display:flex;align-items:center;gap:4px;border:1px solid #c7d0c7;border-radius:8px;padding-right:8px;font-size:12px;color:var(--muted)}
+.rate-entry:focus-within {outline:2px solid #367b6d;outline-offset:2px}
+.rate-entry #sample-rate {border:0;background:transparent;outline:0;padding-right:0;min-width:0}
+.data-preview-heading {display:flex;align-items:center;justify-content:space-between;gap:7px;flex-wrap:wrap;margin:10px 0 5px}
+.data-preview-heading>label {display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)}
+.data-preview-heading select {width:auto;margin:0;padding:4px 25px 4px 7px;font-size:12px}
+.data-table-summary {font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.data-preview {border:1px solid var(--hair);border-radius:8px;overflow:auto;max-width:100%;scrollbar-width:thin}
+.data-preview table {border-collapse:collapse;min-width:100%;font-size:12px;font-variant-numeric:tabular-nums}
+.data-preview th,.data-preview td {min-width:55px;max-width:160px;text-align:left;padding:4px 7px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;border-bottom:1px solid #e6ebe5;border-right:1px solid #e6ebe5}
+.data-preview tr>:last-child {border-right:0}
+.data-preview tbody tr:last-child td {border-bottom:0}
+.data-preview th {font-weight:650;background:#f3f5f1;color:#506057}
+.data-preview td.mapped {background:#f4f8f5}
+.data-preview th.mapped {background:#e6f0e9;color:#264d3d}
+.preview-axis {display:inline-block;margin-right:4px;font:700 10px/1.5 Consolas,monospace;color:#205f53}
+#new-data-channel {min-height:36px;margin-top:2px;border:1px solid var(--hair)}
+#new-data-channel .ico {width:15px}
+.formula-heading,.axis-variable {display:flex;align-items:center}
+.formula-heading {justify-content:space-between;gap:8px}
+.axis-variable {gap:7px;color:var(--muted);font-weight:500}
+.axis-variable #independent {width:58px;padding:3px 6px;text-align:center;font:italic 16px/1.4 Cambria,Georgia,serif}
+.parameter-editor {margin:8px 0 0;padding:0;border:0;min-width:0}
+.parameter-editor legend {padding:0;margin:0 0 5px;font-size:14px;font-weight:650}
+.parameter-fields {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(125px,100%),1fr));gap:6px 8px}
+.parameter-field {min-width:0;display:flex;align-items:center;gap:6px;padding-left:8px;border:1px solid var(--hair);border-radius:8px;overflow:hidden}
+.parameter-field:focus-within {border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.parameter-field .parameter-name {flex:none;max-width:50%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:italic 16px/1.4 Cambria,Georgia,serif;color:#315044}
+.parameter-field .parameter-value {border:none;outline:none;background:var(--paper);border-radius:0;padding:6px 5px 6px 2px;font:14px/1.6 Consolas,monospace}
+.parameter-field .parameter-value:focus-visible {outline:none}
+#figure-editor {padding:14px 18px 16px}
+.global .top-text,.global .export-btn {white-space:nowrap}
+@media(min-width:761px){.output-column{position:sticky;top:10px}}
+@media(max-width:470px){
+  .global{gap:6px;padding-inline:11px}.global-right{gap:2px}
+  .global .export-btn{width:37px;height:36px;padding:0;flex:none}.global .export-btn span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .global .export-btn .ico{width:18px;height:18px}.global .top-text{flex:none}.global .history .icon-button{width:28px}
+  .global-right>#help{width:27px}#figure-editor{padding-inline:15px}
+}
+
+.pf-inspector {
+  --fi-ink: #263831;
+  --fi-muted: #5b6861;
+  --fi-accent: #236556;
+  --fi-tint: #e0eee7;
+  --fi-stroke: #cbd3cc;
+  --fi-soft: #f3f5f1;
+  color: var(--fi-ink);
+  font: inherit;
+  min-width: 0;
+}
+.pf-inspector *, .pf-inspector *::before, .pf-inspector *::after { box-sizing: border-box; }
+.pf-inspector [hidden] { display: none !important; }
+.pf-inspector button, .pf-inspector input, .pf-inspector select { font: inherit; }
+.pf-inspector button { cursor: pointer; color: inherit; }
+.pf-inspector :is(button, input, select):focus-visible { outline: 2px solid var(--fi-accent); outline-offset: 2px; }
+.pf-inspector .fi-style {
+  display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center;
+  gap: 5px 12px; margin-bottom: 12px;
+}
+.pf-inspector .fi-style > label { font-size: 13px; font-weight: 650; }
+.pf-inspector .fi-style-hint { grid-column: 1 / -1; margin: 0; font-size: 12px; line-height: 1.45; color: var(--fi-muted); }
+.pf-inspector .fi-style-error { color: #863624; }
+.pf-inspector .fi-tabs, .pf-inspector .fi-segment { display: flex; }
+.pf-inspector .fi-tabs {
+  gap: 2px;
+  padding: 3px;
+  background: #edf0eb;
+  border-radius: 14px;
+}
+.pf-inspector .fi-tabs button, .pf-inspector .fi-segment button {
+  flex: 1 1 0;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+  transition: color 140ms, background-color 160ms, border-radius 180ms, transform 160ms;
+}
+.pf-inspector .fi-tabs button { min-height: 34px; border-radius: 11px; color: var(--fi-muted); }
+.pf-inspector .fi-tabs [aria-selected=true] { color: var(--fi-ink); background: #fff; box-shadow: 0 1px 3px #243f331a; }
+.pf-inspector .fi-segment { gap: 3px; }
+.pf-inspector .fi-segment button { min-height: 35px; border-radius: 5px; background: var(--fi-soft); }
+.pf-inspector .fi-segment button:first-child { border-radius: 12px 5px 5px 12px; }
+.pf-inspector .fi-segment button:last-child { border-radius: 5px 12px 12px 5px; }
+.pf-inspector .fi-segment [aria-pressed=true] { color: #174e42; background: var(--fi-tint); }
+.pf-inspector .fi-tabs button:active, .pf-inspector .fi-segment button:active, .pf-inspector .fi-presets button:active { transform: scale(.96); }
+.pf-inspector .fi-section { margin: 0; padding: 18px 0; border: 0; border-bottom: 1px solid #dfe5de; }
+.pf-inspector .fi-section h3 {
+  margin: 0 0 12px;
+  font-family: inherit; font-size: 14px; font-weight: 700; line-height: 1.4;
+  color: var(--fi-ink); letter-spacing: .015em;
+}
+.pf-inspector .fi-field, .pf-inspector .fi-slider { display: grid; min-width: 0; gap: 5px; }
+.pf-inspector .fi-field { grid-template-columns: minmax(0, 1fr); }
+.pf-inspector .fi-field > span:first-child, .pf-inspector .fi-slider > label, .pf-inspector .fi-tick-row > label:first-child {
+  color: var(--fi-muted);
+  font-size: 12px; font-weight: 550; line-height: 1.45;
+}
+.pf-inspector .fi-pair, .pf-inspector .fi-margins { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
+.pf-inspector .fi-section > * + :is(.fi-field,.fi-slider,.fi-switch,.fi-subhead) { margin-top: 12px; }
+.pf-inspector .fi-section > h3 + :is(.fi-field,.fi-slider,.fi-switch,.fi-subhead) { margin-top: 0; }
+.pf-inspector .fi-subhead, .pf-inspector .fi-tick-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.pf-inspector .fi-subhead { min-height: 23px; margin-bottom: 5px; font-size: 12px; font-weight: 650; }
+.pf-inspector input[type=text], .pf-inspector input[type=number], .pf-inspector select {
+  min-width: 0; width: 100%; min-height: 36px; margin: 0;
+  padding: 6px 9px;
+  border: 1px solid var(--fi-stroke); border-radius: 8px;
+  color: var(--fi-ink); background-color: #fff;
+  font-size: 14px; font-weight: 450; line-height: 1.4;
+}
+.pf-inspector input[type=number] { font-variant-numeric: tabular-nums; }
+.pf-inspector select { padding-right: 25px; appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 16 16'%3E%3Cpath d='m4 6 4 4 4-4' fill='none' stroke='%235c6a62' stroke-width='1.6'/%3E%3C/svg%3E"); background-position: right 9px center; background-repeat: no-repeat; }
+.pf-inspector :is(input,select):disabled { color: #727b74; background-color: #f2f4ef; border-color: #dce2dc; }
+.pf-inspector input[aria-invalid=true] { border-color: #a13f33; }
+.pf-inspector .fi-tick-row { display: grid; grid-template-columns: 2.4em minmax(0,1fr) auto; min-width: 0; }
+.pf-inspector .fi-tick-row + .fi-tick-row { margin-top: 7px; }
+.pf-inspector .fi-switch {
+  display: inline-flex; position: relative; align-items: center; gap: 6px; width: fit-content; min-height: 28px;
+  font-size: 12px; font-weight: 550; color: var(--fi-muted); cursor: pointer;
+}
+.pf-inspector .fi-switch > input { position: absolute; left: 0; width: 30px; height: 18px; opacity: 0; margin: 0; }
+.pf-inspector .fi-switch-track { pointer-events:none; position:relative; width:29px; height:17px; flex:0 0 29px; border-radius:10px; background:#d8ded8; border:1px solid #a2afa5; transition:background 160ms,border-color 160ms; }
+.pf-inspector .fi-switch-track::after { content:""; position:absolute; left:3px; top:3px; width:9px; height:9px; border-radius:50%; background:#67756c; transition:transform 200ms cubic-bezier(.23,.86,.3,1.08),background 140ms; }
+.pf-inspector .fi-switch input:checked + .fi-switch-track { background:var(--fi-accent); border-color:var(--fi-accent); }
+.pf-inspector .fi-switch input:checked + .fi-switch-track::after { transform:translateX(12px) scale(1.15); background:white; }
+.pf-inspector .fi-switch input:focus-visible + .fi-switch-track { outline:2px solid var(--fi-accent); outline-offset:2px; }
+.pf-inspector .fi-slider { grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:3px 6px; }
+.pf-inspector .fi-readout { background: white; border:1px solid var(--fi-stroke); border-radius:7px; display:flex; align-items:center; padding:0 6px 0 0; gap:2px; color:var(--fi-muted); font-size:11px; line-height:1.2; }
+.pf-inspector .fi-readout > input { width:4.6em; min-height:28px; border:0; padding:3px 2px 3px 6px; text-align:right; border-radius:7px; font-size:13px; }
+.pf-inspector .fi-readout > input::-webkit-inner-spin-button { margin:0; }
+.pf-inspector input[type=range] { display:block; grid-column:1/-1; appearance:none; width:100%; height:25px; padding:0; margin:0; cursor:pointer; background:transparent; border:0; accent-color:var(--fi-accent); }
+.pf-inspector input[type=range]::-webkit-slider-runnable-track { height:5px; border-radius:4px; background:linear-gradient(to right,var(--fi-accent) var(--fi-fill,0%),#dde6dd var(--fi-fill,0%)); }
+.pf-inspector input[type=range]::-webkit-slider-thumb { appearance:none; margin-top:-6px; width:6px; height:17px; background:var(--fi-accent); border:0; border-radius:3px; box-shadow:0 0 0 2px white; }
+.pf-inspector input[type=range]::-moz-range-track { height:5px; border-radius:4px; background:#dde6dd; }
+.pf-inspector input[type=range]::-moz-range-progress { height:5px; background:var(--fi-accent); }
+.pf-inspector input[type=range]::-moz-range-thumb { width:6px; height:17px; border:0; border-radius:3px; background:var(--fi-accent); }
+.pf-inspector .fi-presets { display:flex; flex-wrap:wrap; gap:6px; }
+.pf-inspector .fi-presets button { padding:5px 10px; min-height:31px; border:1px solid var(--fi-stroke); border-radius:16px; background:#fff; color:var(--fi-muted); font-size:12px; transition:background 150ms,transform 150ms; }
+.pf-inspector .fi-presets button[aria-pressed=true] { background:var(--fi-tint); color:var(--fi-accent); border-color:#abc8b9; }
+.pf-inspector .fi-margins { gap:10px 14px; }
+.pf-inspector .fi-margins .fi-readout > input { width:3.5em; }
+.pf-inspector .fi-reset { display:inline-flex; align-items:center; gap:6px; padding:7px 4px; min-height:35px; margin-top:8px; border:0; background:transparent; font-size:12px; color:var(--fi-muted); }
+.pf-inspector .fi-reset:hover { color:var(--fi-accent); }
+.pf-inspector .fi-reset svg { width:15px; height:15px; fill:none; stroke:currentColor; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; }
+.pf-inspector .fi-feedback { color:#863624; font-size:13px; line-height:1.5; margin-top:10px; padding:9px 10px; border-radius:8px; background:#fff0e8; }
+@media (prefers-reduced-motion: reduce) {
+  .pf-inspector *, .pf-inspector *::after { transition-duration: 0s !important; animation-duration: 0s !important; }
+}
+
+</style></head>
+<body><a class="skip" href="#main">編集画面へ</a>
+<header class="global"><div class="wordmark"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="9" fill="#215f53"/><g fill="none" stroke="white" stroke-width="1.9" stroke-linecap="round"><path d="M7 29h26M7 26c7 0 8-17 14-17s6 17 12 17"/><path d="M7 22c7 0 8-8 14-8s6 8 12 8" opacity=".72"/></g></svg><span>Plotpress</span></div>
+<div class="divider"></div><button type="button" class="top-text" id="file-open" aria-expanded="false" aria-controls="file-menu">ファイル <i data-i="chevron"></i></button>
+<div id="file-menu" class="file-menu" hidden><button data-file="new"><i data-i="filePlus"></i>新しい図</button><button data-file="load"><i data-i="folder"></i>プロジェクトを開く</button><button data-file="save"><i data-i="save"></i>プロジェクトを保存</button><hr><button data-file="save-format"><i data-i="sliders"></i>この図の体裁を記憶</button><button data-file="apply-format"><i data-i="type"></i>記憶した体裁を適用</button></div><input id="project-file" type="file" accept=".json,application/json" hidden>
+<div class="global-right"><div class="history"><button class="icon-button" id="undo" title="元に戻す (Ctrl+Z)" aria-label="元に戻す"><i data-i="undo"></i></button><button class="icon-button" id="redo" title="やり直す (Ctrl+Shift+Z)" aria-label="やり直す"><i data-i="redo"></i></button></div><span class="divider"></span><button class="icon-button" id="help" title="使い方" aria-label="使い方"><i data-i="help"></i></button><button class="export-btn" id="export"><i data-i="download"></i><span>図を出力</span></button></div></header>
+<main id="main"><section class="project-head"><div class="project-titles"><div class="doc-type"><i data-i="document"></i> 作図プロジェクト</div><div class="project-name"><h1 id="pname"></h1><button class="icon-button" id="rename" title="プロジェクト名を変更" aria-label="プロジェクト名を変更"><i data-i="edit"></i></button></div></div><span id="save-status" class="save-status"><i data-i="saved"></i><span>この端末に保存</span></span></section>
+<div class="workspace"><div class="output-column">
+<section class="surface preview" aria-labelledby="preview-title"><div class="panel-head"><div class="head-title"><i data-i="preview"></i><h2 id="preview-title">プレビュー</h2></div><div class="head-tools"><span id="sheet-size" class="numeric"></span><button class="icon-button" id="expand" title="拡大表示" aria-label="プレビューを拡大"><i data-i="expand"></i></button></div></div>
+<div class="artboard" id="artboard"><div id="sheet" class="sheet"></div></div>
+<div class="preview-foot"><button type="button" id="font-shortcut" class="font-info" title="書体・文字サイズを変更"><i data-i="type"></i><span id="font-summary"></span></button><div class="zoom"><button id="zoom-out" class="icon-button" title="縮小" aria-label="プレビューを縮小"><i data-i="minus"></i></button><button id="zoom-fit" title="表示サイズをフィット" class="zoom-level">100%</button><button id="zoom-in" class="icon-button" title="拡大" aria-label="プレビューを拡大表示"><i data-i="plus"></i></button></div></div></section>
+<section class="surface series-panel" aria-labelledby="series-title"><div class="panel-head"><div class="head-title"><i data-i="layers"></i><h2 id="series-title">系列</h2><span class="series-count" id="count"></span></div><button class="text-button small" id="bulk"></button></div><div class="series-list" id="series-list"></div><button type="button" id="new-series" class="new-series"><i data-i="plus"></i>系列を追加</button></section>
+</div>
+<aside class="surface controls" aria-label="グラフの編集"><div class="control-tabs" role="group" aria-label="編集パネル"><button type="button" data-tool="series" aria-pressed="true"><i data-i="function"></i>系列の編集</button><button type="button" data-tool="figure" aria-pressed="false"><i data-i="sliders"></i>図の体裁</button></div>
+<section id="series-editor" class="editor-body"><div class="editor-head"><h2 id="edit-title">系列を追加</h2><button class="icon-button" id="clear-editor" title="新しい系列" aria-label="新しい系列を入力"><i data-i="filePlus"></i></button></div>
+<form id="series-form" novalidate><div class="input-switch" role="group" aria-label="系列の入力方法"><button type="button" data-source="formula" aria-pressed="true">数式</button><button type="button" data-source="data" aria-pressed="false">表データ</button></div>
+<div id="formula-pane"><div class="formula-heading"><label for="expression">数式</label><label class="axis-variable" for="independent">横軸の変数<input id="independent" list="axis-symbols" type="text" value="x" autocomplete="off" spellcheck="false" autocapitalize="off" maxlength="16" title="横軸に使う英字またはギリシャ文字"></label><datalist id="axis-symbols"><option value="x"><option value="t"><option value="r"><option value="θ"><option value="ω"></datalist></div><div class="expr-line"><span aria-hidden="true">y =</span><input id="expression" spellcheck="false" autocomplete="off" autocapitalize="off" maxlength="500" placeholder="ax^2 + b"></div>
+<div id="keypad" class="keypad"><div class="key-grid" id="basic-keys"></div><details id="fn-details"><summary>関数キー<i data-i="chevron"></i></summary><div class="key-grid" id="function-keys"></div></details></div>
+<fieldset id="parameter-editor" class="parameter-editor" hidden><legend>係数の設定</legend><div id="parameter-fields" class="parameter-fields"></div><p id="parameter-hint" class="field-hint">2 や b/2 など、数値または式を指定できます。</p></fieldset></div>
+<div id="data-pane" hidden>
+  <div class="field-heading"><label for="xy-data">実験データ</label><button type="button" class="text-button small" id="load-data"><i data-i="folder"></i>CSV を開く</button></div>
+  <input type="file" accept=".csv,.tsv,.txt,text/plain,text/csv,text/tab-separated-values" id="data-file" hidden>
+  <textarea rows="3" id="xy-data" aria-describedby="data-guide" spellcheck="false" placeholder="Time (s),Sensor A,Sensor B&#10;0,1.2,0.8&#10;0.001,1.4,0.9"></textarea>
+  <p class="field-hint" id="data-guide">CSV・TSVを開くか、表のセルを貼り付けてください。</p>
+  <div class="data-mapping">
+    <label>横軸の指定<select id="data-mode"><option value="columns">データの列を使う</option><option value="sampled">サンプリングレートから時間を作る</option></select></label>
+    <div class="data-columns">
+      <label id="data-x-label">横軸の列<select id="x-column"></select></label>
+      <label id="data-rate-label" hidden>サンプリングレート<span class="rate-entry"><input type="number" id="sample-rate" inputmode="decimal" min="0" step="any" placeholder="例 1000" aria-label="サンプリングレート (Hz)"><span aria-hidden="true">Hz</span></span></label>
+      <label>縦軸の列<select id="y-column"></select></label>
+    </div>
+    <div class="data-preview-heading"><span class="data-table-summary" id="data-table-summary" aria-live="polite"></span><label for="header-mode">見出し<select id="header-mode"><option value="auto">自動判定</option><option value="yes">1 行目</option><option value="no">なし</option></select></label></div>
+    <div id="data-preview" class="data-preview" role="region" aria-label="先頭4行のプレビュー" tabindex="0" hidden></div>
+    <p id="data-inspect-error" class="form-error" role="status" hidden></p>
+  </div>
+  <label class="data-fit"><input type="checkbox" id="data-fit" checked> 横軸をデータの範囲に合わせる</label>
+  <button type="button" class="text-button small" id="new-data-channel" hidden><i data-i="plus"></i>同じ表の別の列を追加</button>
+</div>
+<div class="series-appearance"><label for="series-name">凡例名</label><input type="text" id="series-name" maxlength="70" autocomplete="off" placeholder="系列名">
+<div class="field-heading"><label>線の色</label><span id="hex" class="numeric"></span></div><div class="swatches" id="swatches" role="group" aria-label="系列の色"></div>
+<div class="two-fields"><label>線種<select id="line-style"><option value="solid">実線</option><option value="dashed">破線</option><option value="dotted">点線</option></select></label><label>表示形式<select id="line-kind"><option value="line">線</option><option value="scatter">点</option><option value="line-scatter">線と点</option></select></label></div></div>
+<p class="form-error" id="series-error" role="alert" hidden></p><button type="submit" id="plot-submit" class="action-primary"><i data-i="check"></i><span>系列を更新</span></button></form></section>
+<div id="figure-editor" hidden></div></aside></div></main>
+<dialog id="dialog" aria-labelledby="dialog-title"><div class="dialog-head"><h2 id="dialog-title"></h2><button class="icon-button" data-close title="閉じる" aria-label="閉じる"><i data-i="close"></i></button></div><div id="dialog-content"></div></dialog>
+<div id="toast" role="status"><i data-i="check"></i><span></span></div><script>'use strict';
+(()=>{const modules=Object.create(null);
+modules["math"]=(()=>{
+const functions = new Map([
+  ...['sin', 'cos', 'tan', 'asin', 'acos', 'atan', 'sinh', 'cosh', 'tanh',
+    'abs', 'sqrt', 'cbrt', 'exp', 'log', 'log10', 'log2', 'floor', 'ceil',
+    'round', 'sign'].map(name => [name, [Math[name], 1]]),
+  ['ln', [Math.log, 1]], ['min', [Math.min, 2]], ['max', [Math.max, 2]],
+  ['pow', [Math.pow, 2]], ['atan2', [Math.atan2, 2]],
+]);
+const aliases = new Map([
+  ['alpha','α'], ['beta','β'], ['gamma','γ'], ['delta','δ'], ['epsilon','ε'],
+  ['zeta','ζ'], ['eta','η'], ['theta','θ'], ['iota','ι'], ['kappa','κ'],
+  ['λ','lambda'], ['mu','μ'], ['nu','ν'], ['xi','ξ'], ['omicron','ο'],
+  ['π','pi'], ['rho','ρ'], ['sigma','σ'], ['tau','τ'], ['upsilon','υ'],
+  ['phi','φ'], ['chi','χ'], ['psi','ψ'], ['omega','ω'], ['ς','σ'],
+  ['x_min','xmin'], ['x_max','xmax']
+]);
+const words = [...functions.keys(), ...aliases.keys(), 'lambda', 'xmin', 'xmax', 'pi']
+  .sort((a,b) => b.length-a.length).join('|');
+const letter = /^[a-zα-ω]/u;
+
+function normalized(text) {
+  return text.replace(/²/g,'^2').replace(/³/g,'^3').normalize('NFKC').toLowerCase()
+    .replace(/√/g,'sqrt').replace(/−/g,'-').replace(/[×·⋅]/g,'*').replace(/÷/g,'/').replace(/\*\*/g,'^');
+}
+
+function tokenize(expression) {
+  if (typeof expression !== 'string' || !expression.trim()) throw new Error('式を入力してください。');
+  if (expression.length > 512) throw new Error('式は512文字以内で入力してください。');
+  const input = normalized(expression);
+  // Known names stay intact; adjacent single letters are separate factors (ax²).
+  const pattern = new RegExp('\\s+|(?:\\d+(?:\\.\\d*)?|\\.\\d+)(?:e[+-]?\\d+)?|'
+    + words + '|[a-zα-ω]|[+\\-*/^(),]', 'guy');
+  const tokens = [];
+  for (let pos = 0; pos < input.length;) {
+    pattern.lastIndex = pos;
+    const match = pattern.exec(input);
+    if (!match) throw new Error('式の「' + input[pos] + '」は使用できません。');
+    pos = pattern.lastIndex;
+    let token = aliases.get(match[0]) ?? match[0];
+    if (letter.test(token) && !functions.has(token)) {
+      const suffix = input.slice(pos).match(/^(?:_[a-zα-ω0-9]+|\d+)/u)?.[0];
+      if (suffix) { token += suffix; pos += suffix.length; }
+    }
+    if (token.trim()) tokens.push(token);
+  }
+  return tokens;
+}
+
+// Parse arithmetic only; the symbol list comes from exactly the tokens used for evaluation.
+function parseMath(expression) {
+  const tokens = tokenize(expression);
+  const symbols = new Set();
+  let pos = 0;
+  const peek = () => tokens[pos];
+  function expect(token) {
+    if (peek() !== token) throw new Error('式に「' + token + '」が必要です。');
+    pos++;
+  }
+  function atom() {
+    const token = tokens[pos++];
+    if (token === '(') {
+      const body = sum();
+      expect(')');
+      return body;
+    }
+    if (token && /^[\d.]/.test(token)) {
+      const n = Number(token);
+      if (!Number.isFinite(n)) throw new Error('式の数値が大きすぎます。');
+      return () => n;
+    }
+    if (functions.has(token)) {
+      const [fn, arity] = functions.get(token);
+      expect('(');
+      const first = sum();
+      if (arity === 1) {
+        expect(')');
+        return env => fn(first(env));
+      }
+      expect(',');
+      const second = sum();
+      expect(')');
+      return env => fn(first(env), second(env));
+    }
+    if (token && letter.test(token)) {
+      symbols.add(token);
+      return env => env[token];
+    }
+    throw new Error('数値、変数、または括弧で囲った式を入力してください。');
+  }
+  function power() {
+    const base = atom();
+    if (peek() !== '^') return base;
+    pos++;
+    const exponent = unary();
+    return env => base(env) ** exponent(env);
+  }
+  function unary() {
+    if (peek() === '+') { pos++; return unary(); }
+    if (peek() === '-') {
+      pos++;
+      const value = unary();
+      return env => -value(env);
+    }
+    return power();
+  }
+  function product() {
+    let value = unary();
+    while (peek()) {
+      const op = peek();
+      // Multiplication covers conventional notation such as 2x and 2(pi*x).
+      if (op === '*' || op === '/') pos++;
+      else if (op !== '(' && !letter.test(op)) break;
+      const left = value;
+      const right = unary();
+      value = op === '/' ? env => left(env) / right(env) : env => left(env) * right(env);
+    }
+    return value;
+  }
+  function sum() {
+    let value = product();
+    while (peek() === '+' || peek() === '-') {
+      const op = tokens[pos++];
+      const left = value;
+      const right = product();
+      value = op === '+' ? env => left(env) + right(env) : env => left(env) - right(env);
+    }
+    return value;
+  }
+  const evaluate = sum();
+  if (pos !== tokens.length) throw new Error('式の「' + peek() + '」の前後を確認してください。');
+  return {evaluate, symbols: [...symbols]};
+}
+
+function compileExpression(expression) {
+  return parseMath(expression).evaluate;
+}
+
+function symbolName(input) {
+  if (typeof input !== 'string') return '';
+  const [name, ...rest] = tokenize(input);
+  return name && letter.test(name) && !functions.has(name) && !rest.length ? name : '';
+}
+
+function axisName(raw) {
+  const name = symbolName(raw);
+  if (name === 'lambda' || (/^[a-zα-ω]$/u.test(name) && name !== 'e')) return name;
+  throw new Error('横軸の変数には英字またはギリシャ文字を1文字指定してください（e と π は定数です）。');
+}
+
+function formulaBody(expression, independent) {
+  if (typeof expression !== 'string' || !expression.includes('=') && !expression.includes('＝')) return expression;
+  if (expression.length > 512) throw new Error('式は512文字以内で入力してください。');
+  const text = normalized(expression);
+  const [lhs, ...rhs] = text.split('=');
+  const prefix = lhs.trim();
+  if (rhs.length !== 1) throw new Error('等号の右側に描画する式を入力してください。');
+  const signature = /^([a-zα-ω])\s*\(\s*([a-zα-ω]+)\s*\)$/u.exec(prefix);
+  if (signature) {
+    if (axisName(signature[2]) !== independent) throw new Error('左辺の変数と「横軸の変数」を揃えてください。');
+  } else if (prefix && !/^[a-zα-ω]$/u.test(prefix)) {
+    throw new Error('等号の左側には y または f(' + independent + ') の形を指定してください。');
+  }
+  return rhs[0];
+}
+
+function defaultParameterValue(name) {
+  return name === 'lambda' || name === 'λ' ? 0 : 1;
+}
+
+function formulaGraph(expression, rawIndependent, rawParameters, editing) {
+  const independent = axisName(rawIndependent);
+  const reserved = new Set([independent, 'u', 'xmin', 'xmax', 'pi', 'e']);
+  const values = new Map();
+  if (!rawParameters || typeof rawParameters !== 'object' || Array.isArray(rawParameters) ||
+      ![null,Object.prototype].includes(Object.getPrototypeOf(rawParameters))) {
+    throw new Error('変数の割り当てを確認してください。');
+  }
+  for (const [rawName,value] of Object.entries(rawParameters)) {
+    let name = '';
+    try { name = symbolName(rawName); } catch { /* Invalid names are diagnosed below. */ }
+    if (!name || reserved.has(name) || values.has(name)) {
+      if (editing) continue;
+      throw new Error('変数「' + rawName + '」は割り当てできない名前か、重複した名前です。');
+    }
+    if (!editing && !(typeof value === 'number' && Number.isFinite(value)) &&
+        !(typeof value === 'string' && value.trim() && value.length <= 512)) {
+      throw new Error('変数「' + name + '」に数値または式を入力してください。');
+    }
+    values.set(name,value);
+  }
+  const root = parseMath(formulaBody(expression,independent));
+  const names = new Set(root.symbols.filter(name => !reserved.has(name)));
+  const parameters = Object.create(null);
+  const definitions = new Map();
+  // Set iteration visits names appended by another definition. A shared or cyclic
+  // reference only creates one editor field, even while a definition is incomplete.
+  for (const name of names) {
+    const value = values.has(name) ? values.get(name) : defaultParameterValue(name);
+    parameters[name] = value;
+    try {
+      const definition = parseMath(typeof value === 'number' ? String(value) : value);
+      definitions.set(name,definition);
+      for (const symbol of definition.symbols) if (!reserved.has(symbol)) names.add(symbol);
+    } catch (error) {
+      if (!editing) throw new Error('変数「' + name + '」の式を確認してください。' + error.message);
+    }
+  }
+  return {root, definitions, names:[...names], independent, parameters:{...parameters}};
+}
+
+function analyzeFormula(expression, independent='x', parameters={}) {
+  const graph = formulaGraph(expression,independent,parameters,true);
+  return {names:graph.names,independent:graph.independent};
+}
+
+function prepareFormula(expression, independent, parameters, bounds) {
+  const graph = formulaGraph(expression,independent,parameters,false);
+  const env = Object.assign(Object.create(null),{pi:Math.PI,e:Math.E},bounds);
+  const dynamic = new Set([graph.independent,'u']);
+  // Bounds become fixed when we sample a range. File validation can check
+  // constant bindings without assuming that the active range is their domain.
+  if (!bounds) { dynamic.add('xmin'); dynamic.add('xmax'); }
+  const visiting = new Set(), ready = new Set(), steps = [];
+  function prepare(name) {
+    if (ready.has(name)) return;
+    if (visiting.has(name)) throw new Error('変数の割り当てが循環しています（' + [...visiting,name].join(' → ') + '）。');
+    visiting.add(name);
+    const {symbols,evaluate} = graph.definitions.get(name);
+    for (const symbol of symbols) if (graph.definitions.has(symbol)) prepare(symbol);
+    if (symbols.some(symbol => dynamic.has(symbol))) {
+      dynamic.add(name);
+      steps.push({name,evaluate});
+    } else {
+      env[name] = evaluate(env);
+      if (!Number.isFinite(env[name])) throw new Error('変数「' + name + '」の値が有限になりません。');
+    }
+    visiting.delete(name);
+    ready.add(name);
+  }
+  for (const name of graph.names) prepare(name);
+  return {graph, env, steps};
+}
+
+function validateFormula(expression, independent='x', parameters={}) {
+  const {graph} = prepareFormula(expression,independent,parameters);
+  return {names:graph.names,independent:graph.independent,parameters:graph.parameters};
+}
+
+function finite(value, name) {
+  if (value === '' || value === null || !Number.isFinite(Number(value))) {
+    throw new Error(name + 'には有限の数値を指定してください。');
+  }
+  return Number(value);
+}
+
+function sampleFunction(spec = {}, settings = {}) {
+  const xMin = finite(settings.xMin ?? -5, 'xの下限');
+  const xMax = finite(settings.xMax ?? 5, 'xの上限');
+  if (xMin >= xMax) throw new Error('xの上限は下限より大きくしてください。');
+  const segments = finite(settings.segments ?? 600, '描画区間数');
+  if (!Number.isInteger(segments) || segments < 2 || segments > 65536) {
+    throw new Error('描画区間数は2〜65536の整数にしてください。');
+  }
+  const independent = spec.independent === undefined ? 'x' : spec.independent;
+  let parameters = spec.parameters;
+  if (parameters === undefined) {
+    parameters = {};
+    for (const name of ['a','lambda','p']) {
+      if (spec[name] != null && name !== axisName(independent)) parameters[name] = finite(spec[name],name);
+    }
+  }
+  const {graph,env,steps} = prepareFormula(spec.expression,independent,parameters,{xmin:xMin,xmax:xMax});
+  function xAt(u) {
+    if (u === 0) return xMin;
+    if (u === 1) return xMax;
+    const span = xMax - xMin;
+    return Number.isFinite(span) ? xMin + u * span : (1 - u) * xMin + u * xMax;
+  }
+  let evaluated = 0;
+  function point(u) {
+    if (++evaluated > 350000) throw new Error('式が細かく変化しています。描画するxの区間を短くしてください。');
+    const x = xAt(u);
+    env.u = u;
+    env[graph.independent] = x;
+    for (const step of steps) {
+      const value = step.evaluate(env);
+      if (!Number.isFinite(value)) return {u, x, y:null};
+      env[step.name] = value;
+    }
+    const y = graph.root.evaluate(env);
+    return { u, x, y: Number.isFinite(y) ? y : null };
+  }
+
+  const grid = Array.from({ length: segments + 1 }, (_, i) => point(i / segments));
+  // Use a typical change in y for the absolute tolerance. A single huge value
+  // beside an asymptote should not erase detail in the rest of the graph.
+  const probes = Array.from({ length: segments }, (_, i) => point((i + 0.381966011250105) / segments));
+  const sorted = [...grid, ...probes].map(p => p.y).filter(Number.isFinite).sort((a, b) => a - b);
+  const lower = sorted[Math.floor((sorted.length - 1) * 0.1)] ?? 0;
+  const upper = sorted[Math.ceil((sorted.length - 1) * 0.9)] ?? 0;
+  const range = upper - lower;
+  const absoluteTolerance = Number.isFinite(range) ? 0.0015 * range : 0.0015 * upper - 0.0015 * lower;
+  const points = [];
+  function add(p) {
+    if (p.y === null && (!points.length || points[points.length - 1].y === null)) return;
+    if (points.length > 100000) throw new Error('式が細かく変化しています。描画するxの区間を短くしてください。');
+    points.push(p);
+  }
+  function gap(u) { return { u, x: xAt(u), y: null }; }
+
+  // Return false on persistent interpolation error (e.g. a pole or a jump).
+  // The caller then discards the divergent refinement in that coarse interval.
+  function trace(left, right, depth, lastLogError = Infinity, shrinking = 0, initialProbe) {
+    const width = right.u - left.u;
+    const mid = point(left.u + 0.5 * width);
+    const t = 0.381966011250105;
+    const inner = initialProbe ?? point(left.u + t * width);
+    if ([left, right, mid, inner].some(p => p.y === null)) {
+      if (left.y === null && mid.y === null && inner.y === null && right.y === null) {
+        add(mid);
+        return true;
+      }
+      if (left.y !== null && right.y !== null && (inner.y === null || mid.y === null)) return false;
+      if (depth >= 12) {
+        add(gap(mid.u));
+        add(right);
+        return true;
+      }
+      return trace(left, mid, depth + 1) && trace(mid, right, depth + 1);
+    }
+    const extent = Math.max(Math.abs(left.y), Math.abs(right.y), Math.abs(inner.y), Math.abs(mid.y));
+    // Compare in local units to handle opposite-sign values near floating-point limits.
+    const scale = extent || 1;
+    const ly = left.y / scale;
+    const ry = right.y / scale;
+    const middleError = Math.abs(mid.y / scale - (ly * 0.5 + ry * 0.5));
+    const innerError = Math.abs(inner.y / scale - (ly * (1 - t) + ry * t));
+    const normalized = [ly, ry, mid.y / scale, inner.y / scale];
+    const localRange = Math.max(...normalized) - Math.min(...normalized);
+    const error = Math.max(middleError, innerError);
+    if (error <= 0.0015 * localRange + absoluteTolerance / scale + 8 * Number.EPSILON) {
+      add(right);
+      return true;
+    }
+    const logError = Math.log(error) + Math.log(scale);
+    const shrinkingCount = logError < lastLogError - 0.02 ? shrinking + 1 : 0;
+    if (depth >= 12 || mid.x === left.x || mid.x === right.x) {
+      // A continuous cusp such as sqrt(x) has a shrinking interpolation
+      // error near its steep endpoint, unlike the divergent error at a pole.
+      if (shrinkingCount < 3) return false;
+      add(right);
+      return true;
+    }
+    return trace(left, mid, depth + 1, logError, shrinkingCount)
+      && trace(mid, right, depth + 1, logError, shrinkingCount);
+  }
+  add(grid[0]);
+  for (let i = 0; i < segments; i++) {
+    const left = grid[i];
+    const right = grid[i + 1];
+    const isolatedInvalid = (left.y === null && i > 0 && grid[i - 1].y !== null && right.y !== null)
+      || (right.y === null && i + 2 < grid.length && grid[i + 2].y !== null && left.y !== null);
+    const mark = points.length;
+    if (isolatedInvalid || !trace(left, right, 0, Infinity, 0, probes[i])) {
+      points.length = mark;
+      add(gap((left.u + right.u) / 2));
+      add(right);
+    }
+  }
+  // Math.tan(pi/2) can be a huge finite approximation exactly between two
+  // breaks. An isolated such sample belongs to neither continuous branch.
+  const cleaned = points.filter((p, i) => p.y === null
+    || !(points.length > 1 && (i === 0 || points[i - 1].y === null) && (i === points.length - 1 || points[i + 1].y === null)));
+  const compact = cleaned.filter((p, i) => p.y !== null || (i > 0 && i + 1 < cleaned.length && cleaned[i - 1].y !== null));
+  if (!compact.some(p => p.y !== null)) throw new Error('指定したxの区間では式の有限な値を描画できません。');
+  return { points: compact };
+}
+
+return {compileExpression,defaultParameterValue,analyzeFormula,validateFormula,sampleFunction};})();
+modules["input"]=(()=>{
+const unaryFunctions = new Set([
+  'sin','cos','tan','asin','acos','atan','sinh','cosh','tanh',
+  'exp','ln','log','log2','log10','sqrt','cbrt','abs','sign','floor','ceil','round'
+]);
+const binaryFunctions = new Set(['pow', 'atan2', 'min', 'max']);
+const insertionAliases = new Map([
+  ['π', 'pi'], ['√', 'sqrt'], ['×', '*'], ['÷', '/'], ['−', '-'],
+  ['²', '^2'], ['x²', '^2'], ['xⁿ', '^'], ['( )', '()']
+]);
+
+// Build the replacement before changing the DOM, so button edits and keyboard edits
+// share the same selection and undo history.
+function tokenEdit(text, start, end, token, independent) {
+  const selected = text.slice(start, end);
+  const left = text.slice(0, start).trimEnd();
+  const right = text.slice(end).trimStart();
+  const leftIsValue = /[\w\p{L}.)²³]$/u.test(left);
+  const rightIsValue = /^[\w\p{L}.(√]/u.test(right);
+  const arg = selected.trim();
+  const atom = /^(?:\p{L}|(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?)$/iu.test(arg);
+  let replacement = '';
+  let caret = 0;
+  let isOperand = false;
+  if (token === '()' || unaryFunctions.has(token) || binaryFunctions.has(token)) {
+    const prefix = token === '()' ? '(' : token + '(';
+    const binary = binaryFunctions.has(token);
+    replacement = prefix + selected + (binary ? ', ' : '') + ')';
+    caret = !selected ? prefix.length : binary ? replacement.length-1 : replacement.length;
+    isOperand = true;
+  } else if (token === '^2' || token === '^3' || token === '^') {
+    const base = arg ? (atom ? arg : '('+arg+')') : leftIsValue ? '' : independent;
+    replacement = base + (token === '^' ? '^()' : token);
+    caret = replacement.length - (token === '^' ? 1 : 0);
+    isOperand = Boolean(base);
+  } else {
+    replacement = token;
+    caret = token.length;
+    isOperand = /^[\p{L}][\p{L}\d_]*$/u.test(token);
+  }
+  if (isOperand && leftIsValue) { replacement = '*' + replacement; caret++; }
+  if (rightIsValue && (isOperand || token.startsWith('^'))) replacement += '*';
+  return {replacement, caret:start + caret};
+}
+
+function insertExpressionToken(field, requested) {
+  let token = insertionAliases.get(requested) ?? requested;
+  if (token !== '()' && token.endsWith('()')) token = token.slice(0,-2);
+  const start = field.selectionStart ?? field.value.length;
+  const end = field.selectionEnd ?? start;
+  const {replacement,caret} = tokenEdit(field.value,start,end,token,field.dataset?.independent || 'x');
+  if (field.maxLength >= 0 && field.value.length - (end-start) + replacement.length > field.maxLength) {
+    field.focus({preventScroll:true});
+    return;
+  }
+  field.focus({preventScroll:true});
+  field.setSelectionRange(start,end);
+  // The native text editing command adds a single undo step where supported.
+  if (!field.ownerDocument.execCommand?.('insertText', false, replacement)) {
+    field.setRangeText(replacement,start,end,'end');
+    field.dispatchEvent(new Event('input',{bubbles:true}));
+  }
+  field.setSelectionRange(caret,caret);
+}
+
+function bindExpressionInput(field, toolbar, onPlot) {
+  const buttonFor = event => event.target.closest?.('[data-insert]');
+  const pointerDown = event => {
+    if (event.button === 0 && buttonFor(event)) event.preventDefault();
+  };
+  const click = event => {
+    const button = buttonFor(event);
+    if (button && !button.disabled) insertExpressionToken(field, button.dataset.insert);
+  };
+  const keydown = event => {
+    if (event.isComposing || event.keyCode === 229) return;
+    if (event.key === 'Enter' && !event.shiftKey) {
+      event.preventDefault();
+      if (!event.repeat) onPlot();
+    }
+  };
+  const beforeInput = event => {
+    if (!event.isComposing && event.inputType === 'insertText' && event.data === ')' &&
+        field.selectionStart === field.selectionEnd && field.value[field.selectionStart] === ')') {
+      event.preventDefault();
+      const next=field.selectionStart+1;
+      field.setSelectionRange(next,next);
+    }
+  };
+  toolbar.addEventListener('pointerdown',pointerDown);
+  toolbar.addEventListener('click',click);
+  field.addEventListener('keydown',keydown);
+  field.addEventListener('beforeinput',beforeInput);
+  return () => {
+    toolbar.removeEventListener('pointerdown',pointerDown);
+    toolbar.removeEventListener('click',click);
+    field.removeEventListener('keydown',keydown);
+    field.removeEventListener('beforeinput',beforeInput);
+  };
+}
+
+function findDelimiter(source) {
+  // Examine a few complete records. A one-channel CSV can have a heading such
+  // as "Force (N)" even though its numeric rows contain no separator at all.
+  const samples=[];
+  let outside='', quoted=false;
+  for (let i=0;i<source.length && samples.length<6;i++) {
+    const c=source[i];
+    if (c==='"') {
+      if (quoted && source[i+1]==='"') i++;
+      else { quoted=!quoted; outside+='"'; }
+    } else if (!quoted) {
+      if (c==='\r'||c==='\n') {
+        if (outside.trim() || outside.includes('\t')) samples.push(outside);
+        outside='';
+      } else outside+=c;
+    }
+  }
+  if (outside.trim() || outside.includes('\t')) samples.push(outside);
+  let best=null, bestCount=0;
+  for (const delimiter of ['\t',';',',']) {
+    const count=samples.filter(row=>row.includes(delimiter)).length;
+    if (count>bestCount) { best=delimiter;bestCount=count; }
+  }
+  if (best) return best;
+  const data=samples.length>1?samples.slice(1):samples;
+  return data.some(row=>/\S\s+\S/u.test(row))?' ':null;
+}
+
+async function readDataFile(file) {
+  const bytes=new Uint8Array(await file.arrayBuffer());
+  if(bytes[0]===0xff && bytes[1]===0xfe)return new TextDecoder('utf-16le').decode(bytes);
+  if(bytes[0]===0xfe && bytes[1]===0xff)return new TextDecoder('utf-16be').decode(bytes);
+  try{return new TextDecoder('utf-8',{fatal:true}).decode(bytes);}
+  catch{return new TextDecoder('shift_jis').decode(bytes);}
+}
+
+function readRecords(source,delimiter) {
+  const records=[];
+  let fields=[], value='', quoted=false, closed=false, touched=false;
+  let line=1, recordLine=1;
+  const whitespace=delimiter===' ';
+  const finishField=()=>{
+    fields.push(value.trim());
+    value='';closed=false;
+  };
+  const finishRecord=()=>{
+    if (touched || value.trim() || fields.length) {
+      if (!whitespace || value || closed) finishField();
+      records.push({line:recordLine,fields});
+      if (records.length>20001) throw Error('1系列のデータ点を 20,000 行以下にしてください。');
+    }
+    fields=[];value='';quoted=false;closed=false;touched=false;
+  };
+  for (let i=0;i<source.length;i++) {
+    const c=source[i];
+    const newline=c==='\r'||c==='\n';
+    if (quoted) {
+      if (c==='"') {
+        if (source[i+1]==='"') { value+='"';i++; }
+        else { quoted=false;closed=true; }
+      } else if (newline) {
+        if (c==='\r'&&source[i+1]==='\n') i++;
+        value+='\n';line++;
+      } else value+=c;
+    } else if (newline) {
+      finishRecord();
+      if (c==='\r'&&source[i+1]==='\n') i++;
+      recordLine=++line;
+    } else if (c===delimiter || (whitespace && /\s/.test(c))) {
+      if (!whitespace || value || closed) { finishField();touched=true; }
+    } else if (c==='"' && !value.trim() && !closed) {
+      quoted=true;value='';touched=true;
+    } else if (c==='"' || (closed && c.trim())) {
+      throw Error(line+' 行目の引用符または区切り文字を確認してください。');
+    } else if (!closed) {
+      value+=c;
+    }
+  }
+  if (quoted) throw Error(recordLine+' 行目から始まる引用符を閉じてください。');
+  finishRecord();
+  return records;
+}
+
+function dataNumber(text, decimalComma) {
+  const cleaned=text.normalize('NFKC').replace(/−/g,'-');
+  const normalized=decimalComma ? cleaned.replace(',','.') : cleaned;
+  if (!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(normalized)) return NaN;
+  return Number(normalized);
+}
+
+function readDataTable(text, header) {
+  if (typeof text!=='string' || !text.trim()) throw Error('表データを入力してください。');
+  if (text.length>2_000_000) throw Error('データを 2 MB 以下にしてください。');
+  if (!['auto','yes','no'].includes(header)) throw Error('先頭行を見出しに使うか指定してください。');
+  const source=text.replace(/^\uFEFF/,'');
+  const delimiter=findDelimiter(source);
+  const records=readRecords(source,delimiter);
+  if (!records.length) throw Error('表データを入力してください。');
+  const first=records[0].fields;
+  const nonblank=first.filter(Boolean);
+  const named=nonblank.length>0 && nonblank.every(label=>{
+    const value=label.normalize('NFKC');
+    return /\p{L}/u.test(value) && !/^(?:[+-]?infinity|nan|n\/a|na|null)$/i.test(value) &&
+      !/^[−+-]?(?:\d|\.)/.test(value);
+  });
+  const hasHeader=header==='yes' || (header==='auto' && named);
+  const rows=hasHeader?records.slice(1):records;
+  if (rows.length>20000) throw Error('1系列のデータ点を 20,000 行以下にしてください。');
+  const width=records.reduce((max,row)=>Math.max(max,row.fields.length),0);
+  const labels=hasHeader?first:[];
+  return {rows,width,labels,hasHeader,decimalComma:delimiter!==','};
+}
+
+function inspectDataTable(text,header='auto') {
+  const {rows,width,labels,hasHeader}=readDataTable(text,header);
+  const columns=Array.from({length:width},(_,i)=>labels[i]||'列 '+(i+1));
+  return {columns,preview:rows.slice(0,4).map(row=>row.fields),rowCount:rows.length,hasHeader};
+}
+
+function selectedColumn(index,width,axis) {
+  if (!Number.isInteger(index) || index<0 || index>=width) {
+    throw Error(axis+'に使う列を選んでください。');
+  }
+  return index;
+}
+
+function parseXYData(text,options) {
+  if (options===undefined) options={mode:'columns',header:'auto',xColumn:0,yColumn:1};
+  if (!options || typeof options!=='object' || Array.isArray(options) ||
+      !['columns','sampled'].includes(options.mode)) throw Error('横軸の指定方法を選んでください。');
+  const {mode,header='auto'}=options;
+  const {rows,width,labels,decimalComma}=readDataTable(text,header);
+  if (!rows.length) throw Error('ヘッダーの後に数値データを1行以上入力してください。');
+  const yColumn=selectedColumn(options.yColumn===undefined && mode==='sampled'?0:options.yColumn,width,'縦軸');
+  const mapping={mode,header,yColumn};
+  let xLabel;
+  if (mode==='sampled') {
+    if (!Number.isFinite(options.sampleRate) || options.sampleRate<=0) {
+      throw Error('サンプリングレートには 0 より大きい数値を Hz で指定してください。');
+    }
+    mapping.sampleRate=options.sampleRate;
+    xLabel='Time (s)';
+  } else {
+    mapping.xColumn=selectedColumn(options.xColumn,width,'横軸');
+    xLabel=labels[mapping.xColumn]||'';
+  }
+  function readCell(row,index) {
+    const value=dataNumber(row.fields[index]??'',decimalComma);
+    if (!Number.isFinite(value)) {
+      throw Error(row.line+' 行目の '+(index+1)+' 列目を数値で入力してください。');
+    }
+    return value;
+  }
+  const points=rows.map((row,i)=>{
+    const x=mode==='columns'?readCell(row,mapping.xColumn):i/mapping.sampleRate;
+    if (!Number.isFinite(x)) throw Error('時刻を表現できません。サンプリングレートを確認してください。');
+    return {x,y:readCell(row,yColumn)};
+  });
+  return {points,xLabel,yLabel:labels[yColumn]||'',mapping};
+}
+
+
+return {insertExpressionToken,bindExpressionInput,readDataFile,inspectDataTable,parseXYData};})();
+modules["emf"]=(()=>{
+// The plot renderer uses points; EMF logical coordinates and its physical frame use 0.01 mm.
+const unit = points => Math.round(points * 2540 / 72);
+const align4 = bytes => Math.ceil(bytes / 4) * 4;
+const EMR = {
+  HEADER: 1, POLYLINE: 4, SETWINDOWEXTEX: 9, SETVIEWPORTEXTEX: 11,
+  EOF: 14, SETMAPMODE: 17, SETBKMODE: 18, SETTEXTALIGN: 22,
+  SETTEXTCOLOR: 24, INTERSECTCLIPRECT: 30, SAVEDC: 33, RESTOREDC: 34,
+  SELECTOBJECT: 37, CREATEBRUSHINDIRECT: 39, ELLIPSE: 42, RECTANGLE: 43,
+  EXTCREATEFONTINDIRECTW: 82, EXTTEXTOUTW: 84, EXTCREATEPEN: 95
+};
+const NULL_BRUSH = 0x80000005;
+const NULL_PEN = 0x80000008;
+
+function writeWords(view, offset, numbers) {
+  for (const n of numbers) {
+    view.setInt32(offset, n, true);
+    offset += 4;
+  }
+}
+
+function writeUtf16(view, offset, string) {
+  for (let i = 0; i < string.length; i++) view.setUint16(offset + i * 2, string.charCodeAt(i), true);
+}
+
+function colorRef(hex) {
+  let rgb = hex.slice(1);
+  if (rgb.length === 3) rgb = Array.from(rgb, c => c + c).join('');
+  return parseInt(rgb.slice(4) + rgb.slice(2, 4) + rgb.slice(0, 2), 16);
+}
+
+class EmfWriter {
+  constructor(widthMm, heightMm) {
+    this.width = Math.round(widthMm * 100);
+    this.height = Math.round(heightMm * 100);
+    this.parts = [];
+    this.length = 0;
+    this.objects = new Map();
+    this.selected = {};
+    this.header = this.record(EMR.HEADER, 108);
+    const pixelWidth = Math.round(widthMm * 96 / 25.4);
+    const pixelHeight = Math.round(heightMm * 96 / 25.4);
+    writeWords(this.header, 8, [0, 0, pixelWidth - 1, pixelHeight - 1]);
+    writeWords(this.header, 24, [0, 0, this.width, this.height, 0x464d4520, 0x10000]);
+    // Word also uses the pixel bounds for its initial insertion size. Declare a 96 dpi
+    // reference device while retaining high precision for curves, strokes and text.
+    writeWords(this.header, 72, [960, 960, 254, 254]);
+    writeWords(this.header, 100, [254000, 254000]);
+    this.words(EMR.SETMAPMODE, [8]); // MM_ANISOTROPIC
+    this.words(EMR.SETWINDOWEXTEX, [25400, 25400]);
+    this.words(EMR.SETVIEWPORTEXTEX, [960, 960]);
+    this.words(EMR.SETBKMODE, [1]); // TRANSPARENT background for text and dashed strokes
+  }
+
+  record(type, size) {
+    const buffer = new ArrayBuffer(align4(size));
+    const view = new DataView(buffer);
+    writeWords(view, 0, [type, buffer.byteLength]);
+    this.parts.push(buffer);
+    this.length += buffer.byteLength;
+    return view;
+  }
+
+  words(type, values) {
+    writeWords(this.record(type, 8 + values.length * 4), 8, values);
+  }
+
+  object(key, create) {
+    if (!this.objects.has(key)) {
+      const id = this.objects.size + 1;
+      create(id);
+      this.objects.set(key, id);
+    }
+    return this.objects.get(key);
+  }
+
+  select(type, id) {
+    if (this.selected[type] === id) return;
+    this.words(EMR.SELECTOBJECT, [id]);
+    this.selected[type] = id;
+  }
+
+  pen(style) {
+    if (style.stroke === 'none') return NULL_PEN;
+    const width = Math.max(1, unit(style['stroke-width']));
+    const dashArray = style['stroke-dasharray'];
+    const dashes = dashArray ? dashArray.split(/[ ,]+/).map(n => Math.max(1, unit(n))) : [];
+    // PS_GEOMETRIC, PS_USERSTYLE, PS_ENDCAP_FLAT and PS_JOIN_MITER.
+    const flags = 0x10000 | (dashes.length ? 7 : 0) |
+      (style['stroke-linecap'] === 'round' ? 0 : 0x200) |
+      (style['stroke-linejoin'] === 'round' ? 0 : 0x2000);
+    const color = colorRef(style.stroke);
+    return this.object('pen/' + [width, flags, color, ...dashes].join('/'), id => {
+      this.words(EMR.EXTCREATEPEN, [id, 0, 0, 0, 0, flags, width, 0, color, 0, dashes.length, ...dashes]);
+    });
+  }
+
+  brush(color) {
+    if (color === 'none') return NULL_BRUSH;
+    return this.object('brush/' + color, id => {
+      this.words(EMR.CREATEBRUSHINDIRECT, [id, 0, colorRef(color), 0]);
+    });
+  }
+
+  font(face, size, angle) {
+    const generic = { 'serif': 'Times New Roman', 'sans-serif': 'Arial', 'monospace': 'Courier New' };
+    face = generic[face] || face;
+    return this.object('font/' + [face, size, angle].join('/'), id => {
+      const rec = this.record(EMR.EXTCREATEFONTINDIRECTW, 332);
+      writeWords(rec, 8, [id, -unit(size), 0, angle, angle, 400]);
+      rec.setUint8(35, 1); // DEFAULT_CHARSET
+      writeUtf16(rec, 40, face.slice(0, 31));
+    });
+  }
+
+  polyline(points, penWidth) {
+    if (points.length < 4) return;
+    const view = this.record(EMR.POLYLINE, 28 + points.length * 4);
+    let left = Infinity, top = Infinity, right = -Infinity, bottom = -Infinity;
+    for (let i = 0; i < points.length; i += 2) {
+      const x = points[i], y = points[i + 1];
+      left = Math.min(left, x); right = Math.max(right, x);
+      top = Math.min(top, y); bottom = Math.max(bottom, y);
+      view.setInt32(28 + i * 4, x, true);
+      view.setInt32(32 + i * 4, y, true);
+    }
+    const pad = Math.ceil(penWidth / 2);
+    writeWords(view, 8, [left - pad, top - pad, right + pad, bottom + pad, points.length / 2]);
+  }
+
+  text(element, style) {
+    const value = element.textContent;
+    if (!value) return;
+    let x = Number(element.getAttribute('x')), y = Number(element.getAttribute('y'));
+    // The only transformed element in renderFigure is a translated, rotated y label.
+    const transform = element.getAttribute('transform');
+    let angle = 0;
+    if (transform) {
+      const [tx, ty, degrees] = transform.match(/[-+\d.eE]+(?=[ ,)])/g).map(Number);
+      x += tx; y += ty;
+      angle = Math.round(-degrees * 10);
+    }
+    const face = style['font-family'].split(',')[0].trim().replace(/^["']|["']$/g, '');
+    this.select('font', this.font(face, style['font-size'], angle));
+    this.words(EMR.SETTEXTCOLOR, [colorRef(style.fill)]);
+    const anchor = element.getAttribute('text-anchor');
+    this.words(EMR.SETTEXTALIGN, [24 | (anchor === 'end' ? 2 : anchor === 'middle' ? 6 : 0)]);
+    const view = this.record(EMR.EXTTEXTOUTW, 76 + 2 * value.length);
+    writeWords(view, 8, [0, 0, -1, -1, 1]); // GM_COMPATIBLE, with natural GDI text advances
+    view.setFloat32(28, 1, true);
+    view.setFloat32(32, 1, true);
+    writeWords(view, 36, [unit(x), unit(y), value.length, 76]);
+    writeUtf16(view, 76, value);
+  }
+
+  finish() {
+    this.words(EMR.EOF, [0, 0, 20]);
+    writeWords(this.header, 48, [this.length, this.parts.length]);
+    this.header.setUint16(56, this.objects.size + 1, true);
+    return new Blob(this.parts, { type: 'image/emf' });
+  }
+}
+
+function rectangle(element, writer) {
+  const x = unit(element.getAttribute('x')), y = unit(element.getAttribute('y'));
+  const width = element.getAttribute('width'), height = element.getAttribute('height');
+  return [x, y, x + (width === '100%' ? writer.width : unit(width)),
+    y + (height === '100%' ? writer.height : unit(height))];
+}
+
+function drawPath(element, writer, width) {
+  // renderFigure emits absolute M/L for samples and H/V for the two-axis frame.
+  const commands = /([MLHV])([-+\d.eE]+)(?:\s+([-+\d.eE]+))?/g;
+  const path = element.getAttribute('d');
+  let points = [], x = 0, y = 0;
+  for (const [, command, first, second] of path.matchAll(commands)) {
+    if (command === 'M') { writer.polyline(points, width); points = []; }
+    if (command === 'V') y = unit(first);
+    else {
+      x = unit(first);
+      if (command !== 'H') y = unit(second);
+    }
+    points.push(x, y);
+  }
+  writer.polyline(points, width);
+}
+
+// Accepts only the SVG vocabulary generated by renderFigure.
+function svgToEmf(svgString) {
+  const svg = new DOMParser().parseFromString(svgString, 'image/svg+xml').documentElement;
+  const writer = new EmfWriter(parseFloat(svg.getAttribute('width')), parseFloat(svg.getAttribute('height')));
+  const initialStyle = {
+    fill: '#000000', stroke: 'none', 'stroke-width': '1', 'stroke-dasharray': '',
+    'stroke-linecap': 'butt', 'stroke-linejoin': 'miter', 'font-family': 'serif', 'font-size': '10'
+  };
+
+  function draw(element, inherited) {
+    const tag = element.localName;
+    if (tag === 'defs' || tag === 'title' || tag === 'desc') return;
+    const style = { ...inherited };
+    for (const attr of element.attributes) {
+      if (Object.hasOwn(style, attr.name)) style[attr.name] = attr.value;
+    }
+    if (tag === 'svg' || tag === 'g') {
+      const clip = element.getAttribute('clip-path')?.match(/^url\(#([^)]+)\)$/);
+      const saved = writer.selected;
+      if (clip) {
+        writer.words(EMR.SAVEDC, []);
+        writer.selected = { ...saved };
+        const box = svg.ownerDocument.getElementById(clip[1]).firstElementChild;
+        writer.words(EMR.INTERSECTCLIPRECT, rectangle(box, writer));
+      }
+      for (const child of element.children) draw(child, style);
+      if (clip) {
+        writer.words(EMR.RESTOREDC, [-1]);
+        writer.selected = saved;
+      }
+      return;
+    }
+    if (tag === 'text') { writer.text(element, style); return; }
+    const pen = writer.pen(style);
+    writer.select('pen', pen);
+    const width = unit(style['stroke-width']);
+    if (tag === 'line') {
+      writer.polyline(['x1', 'y1', 'x2', 'y2'].map(key => unit(element.getAttribute(key))), width);
+    } else if (tag === 'path') {
+      drawPath(element, writer, width);
+    } else {
+      const brush = writer.brush(style.fill);
+      if (pen === NULL_PEN && brush === NULL_BRUSH) return;
+      writer.select('brush', brush);
+      if (tag === 'rect') writer.words(EMR.RECTANGLE, rectangle(element, writer));
+      if (tag === 'circle') {
+        const cx = Number(element.getAttribute('cx')), cy = Number(element.getAttribute('cy'));
+        const r = Number(element.getAttribute('r'));
+        writer.words(EMR.ELLIPSE, [unit(cx - r), unit(cy - r), unit(cx + r), unit(cy + r)]);
+      }
+    }
+  }
+  draw(svg, initialStyle);
+  return writer.finish();
+}
+
+return {svgToEmf};})();
+modules["figure"]=(()=>{
+const { svgToEmf } = modules["emf"];
+const PT_PER_MM = 72 / 25.4;
+const INK = '#212726';
+const SERIES_COLORS = ['#225952', '#ae613e', '#456c99', '#8d4f68', '#776336', '#494e6a'];
+const FONT_STACKS = {
+  'Times New Roman': '"Times New Roman", "Yu Mincho", "MS Mincho", serif',
+  'MS Mincho': '"MS Mincho", "ＭＳ 明朝", "Hiragino Mincho ProN", "Noto Serif CJK JP", serif',
+  'ＭＳ 明朝': '"ＭＳ 明朝", "MS Mincho", "Hiragino Mincho ProN", "Noto Serif CJK JP", serif',
+  'Arial': 'Arial, Helvetica, "Yu Gothic", sans-serif',
+  'Helvetica': 'Helvetica, Arial, "Yu Gothic", sans-serif',
+  'Yu Mincho': '"Yu Mincho", "游明朝", "Hiragino Mincho ProN", serif',
+  'Yu Gothic': '"Yu Gothic", "游ゴシック", "Hiragino Sans", sans-serif',
+  'MS Gothic': '"MS Gothic", "ＭＳ ゴシック", "Hiragino Sans", sans-serif',
+  'Georgia': 'Georgia, "Yu Mincho", serif',
+  'Cambria': 'Cambria, "Times New Roman", "Yu Mincho", serif',
+  'Courier New': '"Courier New", "MS Gothic", monospace',
+  'serif': 'serif', 'sans-serif': 'sans-serif', 'monospace': 'monospace'
+};
+
+const defaultFigureSettings = Object.freeze({
+  widthMm: 120, heightMm: 82, fontFamily: 'Times New Roman', fontSizePt: 10,
+  axisWidthPt: 0.75, lineWidthPt: 1.25, frame: 'axes', tickDirection: 'in',
+  grid: false, gridDirection: 'both', legendPosition: 'top', legendColumns: 0,
+  marginLeftMm: 3, marginRightMm: 3, marginTopMm: 3, marginBottomMm: 3,
+  xMin: 0, xMax: 10, yMin: null, yMax: null, xStep: null, yStep: null,
+  xLabel: 'x', yLabel: 'y', xLabelGapMm: 2, yLabelGapMm: 2, legendAlign: 'center', title: '', dpi: 600
+});
+
+let measurementContext;
+function textMetrics(fontFamily, fontSize) {
+  if (typeof document !== 'undefined') {
+    measurementContext ??= document.createElement('canvas').getContext('2d');
+    if (measurementContext) {
+      measurementContext.font = fontSize + 'px ' + fontFamily;
+      return s => measurementContext.measureText(s).width;
+    }
+  }
+  return text => Array.from(text).reduce((w, c) => w + (c.codePointAt(0) > 255 ? 1 : 0.57) * fontSize, 0);
+}
+
+function wrapLabel(value, width, measure) {
+  if (!value) return [];
+  const lines = [];
+  for (const paragraph of String(value).split(/\r?\n/)) {
+    if (measure(paragraph) <= width) { lines.push(paragraph); continue; }
+    let lineText = '';
+    // Wrap whole words where possible; split long unspaced names and Japanese labels by character.
+    for (const token of paragraph.match(/\S+|\s+/gu) || []) {
+      if (lineText && measure(lineText + token) > width) {
+        lines.push(lineText.trimEnd()); lineText = '';
+      }
+      if (!lineText && !token.trim()) continue;
+      for (const letter of token) {
+        if (lineText && measure(lineText + letter) > width) { lines.push(lineText.trimEnd()); lineText = ''; }
+        lineText += letter;
+      }
+    }
+    if (lineText) lines.push(lineText.trimEnd());
+  }
+  return lines;
+}
+
+
+let figureSerial = 0;
+
+function escapeXml(value) {
+  return String(value).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&apos;' })[c]);
+}
+
+
+
+function niceStep(span, count) {
+  const raw = span / Math.max(1, count);
+  const power = 10 ** Math.floor(Math.log10(raw));
+  if (!power || !Number.isFinite(power)) return span;
+  const f = raw / power;
+  return (f <= 1.35 ? 1 : f <= 2.2 ? 2 : f <= 3.6 ? 2.5 : f <= 7.2 ? 5 : 10) * power;
+}
+
+function formatTick(value, precision) {
+  if (value === 0) return '0';
+  const rounded = Number(value.toPrecision(precision));
+  if (Math.abs(value) >= 1e4 || Math.abs(value) < 1e-3) {
+    const [coefficient, exponent] = value.toExponential(precision - 1).split('e');
+    return (String(Number(coefficient)) + 'e' + Number(exponent)).replace(/-/g, '−');
+  }
+  return String(rounded).replace('-', '−');
+}
+
+function labelTicks(values) {
+  let labels;
+  for (let precision = 4; precision <= 17; precision++) {
+    labels = values.map(value => formatTick(value, precision));
+    if (new Set(labels).size === labels.length) break;
+  }
+  return values.map((value, i) => ({ value, label: labels[i] }));
+}
+
+function decimalUnit(min, max) {
+  const peak = Math.max(Math.abs(min), Math.abs(max));
+  return 10 ** Math.floor(Math.log10(peak)) || peak || 1;
+}
+
+// The half-scaled fallback also handles ranges from -MAX_VALUE to +MAX_VALUE.
+function fraction(value, low, high) {
+  const span = high - low;
+  if (Number.isFinite(span)) return (value - low) / span;
+  return (value / 2 - low / 2) / (high / 2 - low / 2);
+}
+
+function axisTicks(min, max, count, auto = false) {
+  const unit = decimalUnit(min, max);
+  const low = min / unit;
+  const high = max / unit;
+  const step = niceStep(high - low, count);
+  let lowTick = Math.floor(low / step);
+  let highTick = Math.ceil(high / step);
+  if (!(step > 0) || !Number.isSafeInteger(lowTick) || !Number.isSafeInteger(highTick)) {
+    return { min, max, ticks: labelTicks([min, max]) };
+  }
+  if (auto) {
+    const lower = lowTick * step * unit;
+    const upper = highTick * step * unit;
+    if (Number.isFinite(lower)) min = Math.min(min, lower);
+    if (Number.isFinite(upper)) max = Math.max(max, upper);
+  }
+  const values = [min];
+  for (let i = lowTick + 1; i < highTick; i++) {
+    const v = Number((i * step * unit).toPrecision(14));
+    if (!Number.isFinite(v)) continue;
+    const rel = fraction(v, min, max);
+    if (rel > 0.45 / count && rel < 1 - 0.45 / count && v > values.at(-1)) values.push(v);
+  }
+  values.push(max);
+  return { min, max, ticks: labelTicks(values) };
+}
+
+
+
+function validPoint(p) {
+  return p && Number.isFinite(p.x) && Number.isFinite(p.y);
+}
+
+function intersect(a, b, key, boundary) {
+  const t = fraction(boundary, a[key], b[key]);
+  const other = key === 'x' ? 'y' : 'x';
+  const first = a[other];
+  const last = b[other];
+  // Weighted interpolation avoids the overflowing difference between opposite extremes.
+  const value = Math.sign(first) === Math.sign(last)
+    ? first + (last - first) * t
+    : first * (1 - t) + last * t;
+  return { [key]: boundary, [other]: value };
+}
+
+function clipAxis(pair, key, min, max) {
+  if (!pair) return null;
+  let [a, b] = pair;
+  if ((a[key] < min && b[key] < min) || (a[key] > max && b[key] > max)) return null;
+  if (a[key] < min) a = intersect(a, b, key, min);
+  else if (a[key] > max) a = intersect(a, b, key, max);
+  if (b[key] < min) b = intersect(a, b, key, min);
+  else if (b[key] > max) b = intersect(a, b, key, max);
+  return [a, b];
+}
+
+
+
+const fixed = n => String(Number(n.toFixed(4)));
+
+function line(x1, y1, x2, y2, attrs = '') {
+  return '<line x1="' + fixed(x1) + '" y1="' + fixed(y1) + '" x2="' + fixed(x2) + '" y2="' + fixed(y2) + '" ' + attrs + '/>';
+}
+
+function textAt(x, y, text, anchor = 'middle', attrs = '') {
+  return '<text x="' + fixed(x) + '" y="' + fixed(y) + '" text-anchor="' + anchor + '" ' + attrs + '>' + escapeXml(text) + '</text>';
+}
+
+
+
+function seriesPath(curve, x, y, tx, ty) {
+  let path = '';
+  let previous = null;
+  let previousEnd = '';
+  for (const point of curve.points || []) {
+    if (!validPoint(point)) {
+      previous = null;
+      previousEnd = '';
+      continue;
+    }
+    if (previous) {
+      const pair = clipAxis(clipAxis([previous, point], 'x', x.min, x.max), 'y', y.min, y.max);
+      if (pair) {
+        const start = fixed(tx(pair[0].x)) + ' ' + fixed(ty(pair[0].y));
+        const end = fixed(tx(pair[1].x)) + ' ' + fixed(ty(pair[1].y));
+        if (previousEnd !== start) path += 'M' + start;
+        path += 'L' + end;
+        previousEnd = end;
+      } else {
+        previousEnd = '';
+      }
+    }
+    previous = point;
+  }
+  return path;
+}
+
+
+
+function withStep(min,max,target,explicit,auto=false) {
+  if (explicit==null || explicit==='' || Number(explicit)===0) return axisTicks(min,max,target,auto);
+  const step=Number(explicit);
+  if(!Number.isFinite(step)||step<=0) throw new Error('目盛り間隔は正の数で指定してください。');
+  const lower=min/step, upper=max/step;
+  if(!Number.isSafeInteger(Math.trunc(lower)) || !Number.isSafeInteger(Math.trunc(upper)) || upper-lower>250) {
+    throw new Error('目盛りが多すぎます。間隔を広げるか、自動を選んでください。');
+  }
+  const epsilon=8*Number.EPSILON*Math.max(1,Math.abs(lower),Math.abs(upper));
+  const first=auto?Math.floor(lower+epsilon):Math.ceil(lower-epsilon);
+  const last=auto?Math.ceil(upper-epsilon):Math.floor(upper+epsilon);
+  if(auto && Number.isFinite(first*step)) min=Math.min(min,first*step);
+  if(auto && Number.isFinite(last*step)) max=Math.max(max,last*step);
+  const values=[];
+  for(let i=first;i<=last;i++){
+    const value=i*step;
+    if(!Number.isFinite(value)) continue;
+    const rel=fraction(value,min,max);
+    if(rel>=-1e-12&&rel<=1+1e-12) values.push(Math.min(max,Math.max(min,value)));
+  }
+  return { min,max,ticks:labelTicks(values) };
+}
+
+function yBounds(series, xmin, xmax) {
+  let low=Infinity, high=-Infinity;
+  for (const curve of series) {
+    let prev=null;
+    for(const p of curve.points) {
+      if(!validPoint(p)){prev=null;continue;}
+      if(p.x>=xmin && p.x<=xmax){low=Math.min(low,p.y);high=Math.max(high,p.y);}
+      if(prev && curve.kind!=='scatter' && (p.x<xmin||p.x>xmax||prev.x<xmin||prev.x>xmax)) {
+        const pair=clipAxis([prev,p],'x',xmin,xmax);
+        if(pair){low=Math.min(low,pair[0].y,pair[1].y);high=Math.max(high,pair[0].y,pair[1].y);}
+      }
+      prev=p;
+    }
+  }
+  if(low===Infinity) return [0,1];
+  if(low===high) {
+    const delta=Math.abs(low)*0.05 || 1;
+    return [Number.isFinite(low-delta)?low-delta:low,Number.isFinite(high+delta)?high+delta:high];
+  }
+  return [low,high];
+}
+
+function arrangedLegend(curves,width,columns,font,measure) {
+  if(!curves.length)return [];
+  const marker=font*1.75, gap=font*1.35, leading=font*1.25;
+  if(width < marker+font)throw new Error('凡例に必要な幅を確保してください。');
+  const natural=curves.map(c=>marker+measure(c.name));
+  let widths=[];
+  if(columns){
+    const n=Math.min(columns,curves.length), available=width-gap*(n-1);
+    if(available < n*(marker+font))throw new Error('凡例の列数を減らすか、図の幅を広げてください。');
+    widths=Array(n).fill(0);
+    natural.forEach((w,i)=>{widths[i%n]=Math.max(widths[i%n],w);});
+    let left=available;
+    const order=widths.map((w,i)=>({w,i})).sort((a,b)=>a.w-b.w);
+    order.forEach(({w,i},j)=>{widths[i]=Math.min(w,left/(n-j));left-=widths[i];});
+  }
+  const rows=[];
+  for(let i=0;i<curves.length;i++){
+    const itemWidth=widths.length?widths[i%widths.length]:Math.min(width,natural[i]);
+    let row=rows.at(-1);
+    if(!row || (widths.length?i%widths.length===0:row.used+gap+itemWidth>width)){
+      row={used:0,items:[],height:leading};rows.push(row);
+    }
+    const offset=row.items.length?row.used+gap:0;
+    const lines=wrapLabel(curves[i].name,itemWidth-marker,measure);
+    row.items.push({curve:curves[i],offset,lines});row.used=offset+itemWidth;
+    row.height=Math.max(row.height,lines.length*leading);
+  }
+  if(widths.length){
+    const block=widths.reduce((a,b)=>a+b,0)+(widths.length-1)*gap;
+    rows.forEach(row=>row.used=block);
+  }
+  return rows;
+}
+
+function strokeFor(curve) {
+  const width=curve.widthPt;
+  const dashes=({dashed:[4,2.8],dotted:[0.12,2.5],dashdot:[4,2,0.12,2]})[curve.style];
+  return `stroke="${curve.color}" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round"${dashes?' stroke-dasharray="'+dashes.map(d=>fixed(d*width)).join(' ')+'"':''}`;
+}
+
+function circleAt(x,y,r,color) {
+  return `<circle cx="${fixed(x)}" cy="${fixed(y)}" r="${fixed(r)}" fill="${color}"/>`;
+}
+
+function drawFigureLegend(rows,left,right,startY,font,alignment) {
+  const parts=['<g class="plot-legend">'];
+  let rowTop=startY;
+  for(const row of rows){
+    const x0=alignment==='left'?left:alignment==='right'?right-row.used:(left+right-row.used)/2;
+    for(const {curve,offset,lines} of row.items){
+      const x=x0+offset, y=rowTop+font*.81;
+      if(curve.kind!=='scatter')parts.push(line(x,y-.31*font,x+font*1.25,y-.31*font,strokeFor(curve)));
+      if(curve.kind!=='line')parts.push(circleAt(x+font*.625,y-.31*font,curve.markerRadius,curve.color));
+      lines.forEach((s,i)=>parts.push(textAt(x+font*1.75,y+font*1.25*i,s,'start')));
+    }
+    rowTop+=row.height;
+  }
+  return parts.join('')+'</g>';
+}
+
+function spaceTickLabels(axis,length,horizontal,font,measure) {
+  // Thin only text; explicit tick marks and gridlines remain at the selected interval.
+  if(axis.ticks.length<=1)return axis.ticks;
+  const extent=t=>horizontal?measure(t.label)/2:font*.51;
+  const position=t=>fraction(t.value,axis.min,axis.max)*length;
+  const first=axis.ticks[0], last=axis.ticks.at(-1);
+  const selected=[first];let occupied=position(first)+extent(first);
+  const gap=.32*font,limit=position(last)-extent(last)-gap;
+  for(const tick of axis.ticks.slice(1,-1)){
+    const place=position(tick), half=extent(tick);
+    if(place-half>=occupied+gap && place+half<limit){selected.push(tick);occupied=place+half;}
+  }
+  if(position(last)-extent(last)>=position(first)+extent(first)+gap)selected.push(last);
+  return selected;
+}
+
+function checkedNumber(value,min,max,label) {
+  const n=Number(value);
+  if(!Number.isFinite(n)||n<min||n>max)throw new Error(label+'の設定値を確認してください。');
+  return n;
+}
+
+function renderFigure(curves,settings={}) {
+  const o={...defaultFigureSettings,...settings};
+  const widthMm=checkedNumber(o.widthMm,1,1200,'図の幅'), heightMm=checkedNumber(o.heightMm,1,1200,'図の高さ');
+  const width=widthMm*PT_PER_MM,height=heightMm*PT_PER_MM;
+  const font=checkedNumber(o.fontSizePt,1,140,'フォントサイズ');
+  const strokeWidth=checkedNumber(o.axisWidthPt,0.05,30,'軸線の太さ');
+  const seriesWidth=checkedNumber(o.lineWidthPt,0.05,30,'曲線の太さ');
+  const fontName=String(o.fontFamily||'Times New Roman');
+  const family=Object.hasOwn(FONT_STACKS,fontName)?FONT_STACKS[fontName]:'"'+fontName.replace(/["\\\u0000-\u001F]/g,'').slice(0,120)+'", "Yu Mincho", serif';
+  const measure=textMetrics(family,font);
+  const marginLeft=checkedNumber(o.marginLeftMm,0,widthMm,'左余白')*PT_PER_MM;
+  const marginRight=checkedNumber(o.marginRightMm,0,widthMm,'右余白')*PT_PER_MM;
+  const marginTop=checkedNumber(o.marginTopMm,0,heightMm,'上余白')*PT_PER_MM;
+  const marginBottom=checkedNumber(o.marginBottomMm,0,heightMm,'下余白')*PT_PER_MM;
+  const labelGapX=checkedNumber(o.xLabelGapMm,0,200,'横軸ラベルの距離')*PT_PER_MM;
+  const labelGapY=checkedNumber(o.yLabelGapMm,0,200,'縦軸ラベルの距離')*PT_PER_MM;
+  const innerWidth=width-marginLeft-marginRight,innerHeight=height-marginTop-marginBottom;
+  if(innerWidth<font*4 || innerHeight<font*4)throw new Error('用紙に描画領域が収まりません。図の寸法または余白を調整してください。');
+  const xMin=Number(o.xMin),xMax=Number(o.xMax);
+  if(!Number.isFinite(xMin)||!Number.isFinite(xMax)||xMin>=xMax)throw new Error('横軸の上限を下限より大きくしてください。');
+  const series=curves.filter(c=>c.visible!==false&&!c.hidden).map((c,i)=>{
+    const lineWidth=c.widthPt==null?seriesWidth:checkedNumber(c.widthPt,.05,30,'曲線の太さ');
+    return {...c,name:String(c.name||('Series '+(i+1))),points:Array.isArray(c.points)?c.points:[],
+      color:/^#(?:[a-f\d]{3}|[a-f\d]{6})$/i.test(c.color)?c.color:SERIES_COLORS[i%SERIES_COLORS.length],
+      kind:['scatter','line-scatter'].includes(c.kind)?c.kind:'line',widthPt:lineWidth,
+      markerRadius:c.markerSizePt==null?Math.max(1.5,lineWidth*1.4):checkedNumber(c.markerSizePt,.25,40,'点の大きさ')/2};
+  });
+  const rangeAuto=o.yMin==null||o.yMin==='';
+  if(rangeAuto!==(o.yMax==null||o.yMax===''))throw new Error('縦軸の上限と下限を両方指定してください。');
+  const [minY,maxY]=rangeAuto?yBounds(series,xMin,xMax):[Number(o.yMin),Number(o.yMax)];
+  if(!Number.isFinite(minY)||!Number.isFinite(maxY)||minY>=maxY)throw new Error('縦軸の上限を下限より大きくしてください。');
+  const plotTitle=String(o.title||'').trim();
+  const titleLines=wrapLabel(plotTitle,innerWidth,measure);
+  const titleHeight=titleLines.length?font*(titleLines.length*1.25+.38):0;
+  const legendPos=o.legendPosition;
+  const columns=checkedNumber(o.legendColumns,0,6,'凡例の列数');
+  if(!Number.isInteger(columns))throw new Error('凡例の列数を整数で指定してください。');
+  const rows=legendPos==='none'?[]:arrangedLegend(series,innerWidth,columns,font,measure);
+  const legendHeight=rows.reduce((sum,row)=>sum+row.height,0);
+  const legendBlock=rows.length?legendHeight+.48*font:0;
+  const legendTop=marginTop+titleHeight;
+  const firstY=legendTop+(legendPos==='top'?legendBlock:0);
+  const lastY=height-marginBottom-(legendPos==='bottom'?legendBlock:0);
+  const tickLength=Math.max(.32*font,1.6*strokeWidth);
+  const outside=o.tickDirection==='out'?tickLength:0;
+  const lineHeight=font*1.22;
+  const top=firstY+font*.58+strokeWidth/2;
+  // Iteratively reserve text space: the available axis length determines wrapping at the other axis.
+  let left=marginLeft, right=width-marginRight, bottom=lastY;
+  let x,y,xLines,yLines,yTickWidth;
+  for(let iteration=0;iteration<8;iteration++){
+    const axisWidth=right-left,axisHeight=bottom-top;
+    if(axisWidth<font*2.1||axisHeight<font*1.95)throw new Error('ラベルと凡例が図に収まりません。図を大きくするか文字・余白を小さくしてください。');
+    x=withStep(xMin,xMax,Math.max(2,Math.min(10,Math.floor(axisWidth/(font*3.2)))),o.xStep);
+    y=withStep(minY,maxY,Math.max(2,Math.min(8,Math.floor(axisHeight/(font*2.25)))),o.yStep,rangeAuto);
+    yTickWidth=Math.max(0,...y.ticks.map(t=>measure(t.label)));
+    xLines=wrapLabel(String(o.xLabel||''),axisWidth,measure);
+    yLines=wrapLabel(String(o.yLabel||''),axisHeight,measure);
+    const firstTick=x.ticks[0],lastTick=x.ticks.at(-1);
+    const leftNeed=outside+(y.ticks.length?font*.35+yTickWidth:0)+(yLines.length?labelGapY+yLines.length*lineHeight:0);
+    const nextLeft=Math.max(left,marginLeft+Math.max(leftNeed,firstTick?measure(firstTick.label)/2:0)+strokeWidth/2);
+    const nextRight=Math.min(right,width-marginRight-Math.max(lastTick?measure(lastTick.label)/2:0,strokeWidth/2));
+    const xTextSpace=outside+(x.ticks.length?font*1.3:0)+(xLines.length?labelGapX+xLines.length*lineHeight:0);
+    const nextBottom=Math.min(bottom,lastY-xTextSpace-strokeWidth/2);
+    const changed=nextLeft-left+right-nextRight+bottom-nextBottom;
+    left=nextLeft;right=nextRight;bottom=nextBottom;
+    if(changed<.02)break;
+  }
+  const axisWidth=right-left,axisHeight=bottom-top;
+  if(axisWidth<font*2.1||axisHeight<font*1.95)throw new Error('描画領域が小さすぎます。用紙の寸法か文字サイズを調整してください。');
+  const tx=v=>left+fraction(v,x.min,x.max)*axisWidth;
+  const ty=v=>bottom-fraction(v,y.min,y.max)*axisHeight;
+  const parts=['<rect width="100%" height="100%" fill="#ffffff"/>'];
+  titleLines.forEach((s,i)=>parts.push(textAt((width+marginLeft-marginRight)/2,marginTop+font*.84+i*1.25*font,s)));
+  if(rows.length)parts.push(drawFigureLegend(rows,marginLeft,width-marginRight,legendPos==='bottom'?height-marginBottom-legendHeight:legendTop,font,o.legendAlign));
+  if(o.grid){
+    parts.push('<g class="plot-grid" fill="none" stroke="#cbd1cf" stroke-width="'+fixed(Math.max(.22,strokeWidth*.43))+'" stroke-dasharray="1.8 2.6">');
+    if(o.gridDirection!=='horizontal'){
+      for(const t of x.ticks)if(t.value>x.min&&t.value<x.max)parts.push(line(tx(t.value),top,tx(t.value),bottom));
+    }
+    for(const t of y.ticks)if(t.value>y.min&&t.value<y.max)parts.push(line(left,ty(t.value),right,ty(t.value)));
+    parts.push('</g>');
+  }
+  // Numerical clipping keeps path coordinates finite. This clip also contains thick strokes and markers at the border.
+  const clipId='figure-clip-'+(++figureSerial);
+  parts.push(`<defs><clipPath id="${clipId}"><rect x="${fixed(left)}" y="${fixed(top)}" width="${fixed(axisWidth)}" height="${fixed(axisHeight)}"/></clipPath></defs><g class="plot-data" clip-path="url(#${clipId})">`);
+  for(const curve of series){
+    parts.push('<g class="plot-series" data-name="'+escapeXml(curve.name)+'">');
+    if(curve.kind!=='scatter'){
+      const d=seriesPath(curve,x,y,tx,ty);
+      if(d)parts.push('<path fill="none" d="'+d+'" '+strokeFor(curve)+'/>');
+    }
+    if(curve.kind!=='line'){
+      for(const p of curve.points){
+        if(validPoint(p)&&p.x>=x.min&&p.x<=x.max&&p.y>=y.min&&p.y<=y.max)parts.push(circleAt(tx(p.x),ty(p.y),curve.markerRadius,curve.color));
+      }
+    }
+    parts.push('</g>');
+  }
+  parts.push('</g>');
+  parts.push('<g class="plot-axes" fill="none" stroke="'+INK+'" stroke-width="'+fixed(strokeWidth)+'">');
+  const frame=o.frame==='box';
+  parts.push(`<rect class="plot-frame" x="${fixed(left)}" y="${fixed(top)}" width="${fixed(axisWidth)}" height="${fixed(axisHeight)}"${frame?'':' stroke="none"'}/>`);
+  if(!frame)parts.push(`<path d="M${fixed(left)} ${fixed(top)}V${fixed(bottom)}H${fixed(right)}"/>`);
+  if(o.tickDirection!=='none'){
+    const length=o.tickDirection==='out'?-tickLength:tickLength;
+    for(const t of x.ticks)parts.push(line(tx(t.value),bottom,tx(t.value),bottom-length));
+    for(const t of y.ticks)parts.push(line(left,ty(t.value),left+length,ty(t.value)));
+  }
+  parts.push('</g><g class="tick-labels">');
+  for(const t of spaceTickLabels(x,axisWidth,true,font,measure))parts.push(textAt(tx(t.value),bottom+outside+font*1.07,t.label));
+  for(const t of spaceTickLabels(y,axisHeight,false,font,measure))parts.push(textAt(left-outside-font*.35,ty(t.value)+font*.32,t.label,'end'));
+  parts.push('</g>');
+  const xLabelTop=bottom+outside+(x.ticks.length?font*1.3:0)+labelGapX;
+  xLines.forEach((s,i)=>parts.push(textAt((left+right)/2,xLabelTop+font*.83+i*lineHeight,s,'middle','class="x-label"')));
+  const yLabelRight=left-outside-(y.ticks.length?font*.35+yTickWidth:0)-labelGapY;
+  yLines.forEach((s,i)=>{
+    const pos=yLabelRight-(yLines.length-1-i)*lineHeight-.25*font;
+    parts.push(textAt(0,0,s,'middle','class="y-label" transform="translate('+fixed(pos)+' '+fixed((top+bottom)/2)+') rotate(-90)"'));
+  });
+  const name=plotTitle||[o.yLabel,o.xLabel].filter(Boolean).join(' / ')||'Figure';
+  return `<svg xmlns="http://www.w3.org/2000/svg" role="img" width="${widthMm}mm" height="${heightMm}mm" viewBox="0 0 ${fixed(width)} ${fixed(height)}" data-y-min="${y.min}" data-y-max="${y.max}" font-family="${escapeXml(family)}" font-size="${font}" fill="${INK}"><title>${escapeXml(name)}</title><desc>${escapeXml(series.map(c=>c.name).join(', '))}</desc>${parts.join('')}</svg>`;
+}
+
+function download(blob, name) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = name;
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
+}
+
+function resolutionChunk(dpi) {
+  const chunk = new Uint8Array(21);
+  const data = new DataView(chunk.buffer);
+  data.setUint32(0,9);
+  chunk.set([112,72,89,115],4); // pHYs chunk type
+  const pixelsPerMetre = Math.round(dpi / 0.0254);
+  data.setUint32(8,pixelsPerMetre);
+  data.setUint32(12,pixelsPerMetre);
+  chunk[16] = 1;
+  let crc = 0xffffffff;
+  for (const byte of chunk.subarray(4,17)) {
+    crc ^= byte;
+    for (let i = 0; i < 8; i++) crc = (crc >>> 1) ^ (0xedb88320 & -(crc & 1));
+  }
+  data.setUint32(17,(crc ^ 0xffffffff) >>> 0);
+  return chunk;
+}
+
+async function tagPngResolution(blob, dpi) {
+  const bytes = new Uint8Array(await blob.arrayBuffer());
+  const data = new DataView(bytes.buffer);
+  const parts = [bytes.subarray(0,8)];
+  for (let i = 8; i < bytes.length;) {
+    const size = data.getUint32(i) + 12;
+    const tag = String.fromCharCode(...bytes.subarray(i+4,i+8));
+    if (tag !== 'pHYs') parts.push(bytes.subarray(i,i+size));
+    if (tag === 'IHDR') parts.push(resolutionChunk(dpi));
+    i += size;
+  }
+  return new Blob(parts,{type:'image/png'});
+}
+
+async function tagJpegResolution(blob, dpi) {
+  const bytes = new Uint8Array(await blob.arrayBuffer());
+  const view = new DataView(bytes.buffer);
+  // JFIF APP0 density in pixels per inch. Canvas encoders normally default to 96.
+  const jfif = Uint8Array.of(0xff,0xe0,0,16,74,70,73,70,0,1,2,1,0,0,0,0,0,0);
+  const header = new DataView(jfif.buffer);
+  header.setUint16(12,dpi);
+  header.setUint16(14,dpi);
+  const parts = [bytes.subarray(0,2),jfif];
+  let pos = 2;
+  while (pos + 4 <= bytes.length && bytes[pos] === 0xff) {
+    const marker = bytes[pos + 1];
+    if (marker === 0xda || marker === 0xd9) break;
+    const length = view.getUint16(pos+2);
+    if (length < 2 || pos+2+length > bytes.length) break;
+    const signature = String.fromCharCode(...bytes.subarray(pos+4,pos+9));
+    // Remove encoder-created density metadata while retaining color profiles and scan data.
+    const hasDensity = (marker === 0xe0 && signature === 'JFIF\0') || (marker === 0xe1 && signature === 'Exif\0');
+    if (!hasDensity) parts.push(bytes.subarray(pos,pos+2+length));
+    pos += 2+length;
+  }
+  parts.push(bytes.subarray(pos));
+  return new Blob(parts,{type:'image/jpeg'});
+}
+
+function lzwStrip(rgb) {
+  const clear = 256, end = 257;
+  let width = 9, next = 258, buffered = 0, bits = 0;
+  const entries = new Map();
+  const packed = [];
+  function emit(code) {
+    buffered = (buffered << width) | code;
+    bits += width;
+    while (bits >= 8) {
+      bits -= 8;
+      packed.push((buffered >>> bits) & 255);
+    }
+  }
+  emit(clear);
+  let prefix = rgb[0];
+  for (let i = 1; i < rgb.length; i++) {
+    const sample = rgb[i], key = prefix * 256 + sample;
+    const match = entries.get(key);
+    if (match !== undefined) { prefix = match; continue; }
+    emit(prefix);
+    entries.set(key,next++);
+    if (next === 4094) {
+      emit(clear);
+      entries.clear();
+      next = 258;
+      width = 9;
+    } else if (next === (1 << width)) {
+      width++;
+    }
+    prefix = sample;
+  }
+  emit(prefix);
+  // The reader adds one last dictionary entry when it consumes the final prefix.
+  if (width < 12 && next + 1 === (1 << width)) width++;
+  emit(end);
+  if (bits) packed.push((buffered << (8-bits)) & 255);
+  return Uint8Array.from(packed);
+}
+
+async function encodeTiff(context, width, height, dpi) {
+  // Compress complete scanlines in independent strips to bound working memory.
+  const rowsPerStrip = Math.min(height, Math.max(1,Math.floor(262144/(3*width))));
+  const strips = [];
+  for (let y = 0; y < height; y += rowsPerStrip) {
+    const rows = Math.min(rowsPerStrip,height-y);
+    const rgba = context.getImageData(0,y,width,rows).data;
+    const rgb = new Uint8Array(width*rows*3);
+    for (let src = 0, dst = 0; src < rgba.length; src += 4) {
+      rgb[dst++] = rgba[src];
+      rgb[dst++] = rgba[src+1];
+      rgb[dst++] = rgba[src+2];
+    }
+    strips.push(lzwStrip(rgb));
+    if (strips.length % 8 === 0) await new Promise(resolve => setTimeout(resolve,0));
+  }
+  // Classic little-endian TIFF. Both axes refer to the same rational DPI value.
+  const tagCount = 13, count = strips.length;
+  const bitsOffset = 8+2+12*tagCount+4;
+  const resolutionOffset = bitsOffset+6;
+  const stripOffsets = resolutionOffset+8;
+  const stripSizes = stripOffsets+4*count;
+  const firstPixel = count === 1 ? stripOffsets : stripSizes+4*count;
+  const header = new Uint8Array(firstPixel);
+  const view = new DataView(header.buffer);
+  const u16 = (offset,value) => view.setUint16(offset,value,true);
+  const u32 = (offset,value) => view.setUint32(offset,value,true);
+  header.set([73,73,42,0,8,0,0,0]);
+  u16(8,tagCount);
+  let cursor = 10;
+  function tag(id,type,length,value) {
+    u16(cursor,id);
+    u16(cursor+2,type);
+    u32(cursor+4,length);
+    if (type === 3 && length === 1) u16(cursor+8,value);
+    else u32(cursor+8,value);
+    cursor += 12;
+  }
+  tag(256,4,1,width);                         // ImageWidth
+  tag(257,4,1,height);                        // ImageLength
+  tag(258,3,3,bitsOffset);                    // BitsPerSample
+  tag(259,3,1,5);                             // LZW
+  tag(262,3,1,2);                             // RGB
+  tag(273,4,count,count === 1 ? firstPixel : stripOffsets);
+  tag(277,3,1,3);                             // SamplesPerPixel
+  tag(278,4,1,rowsPerStrip);
+  tag(279,4,count,count === 1 ? strips[0].length : stripSizes);
+  tag(282,5,1,resolutionOffset);
+  tag(283,5,1,resolutionOffset);
+  tag(284,3,1,1);                             // Interleaved RGB
+  tag(296,3,1,2);                             // Inches
+  for (let i = 0; i < 3; i++) u16(bitsOffset+2*i,8);
+  u32(resolutionOffset,dpi);
+  u32(resolutionOffset+4,1);
+  let offset = firstPixel;
+  const parts = [header];
+  strips.forEach((strip,i) => {
+    if (count > 1) {
+      u32(stripOffsets+4*i,offset);
+      u32(stripSizes+4*i,strip.length);
+    }
+    parts.push(strip);
+    offset += strip.length;
+    if (offset % 2) { parts.push(Uint8Array.of(0)); offset++; }
+  });
+  return new Blob(parts,{type:'image/tiff'});
+}
+
+function rasterDimensions(widthMm, heightMm, dpi) {
+  const resolution = Number(dpi);
+  if (!Number.isInteger(resolution) || resolution < 1 || resolution > 65535) throw new Error('解像度を確認してください。');
+  const dimensions = [Number(widthMm),Number(heightMm)];
+  if (dimensions.some(mm => !Number.isFinite(mm) || mm <= 0)) throw new Error('図の幅と高さを確認してください。');
+  const [width,height] = dimensions.map(mm => Math.max(1,Math.round(mm*resolution/25.4)));
+  if (width*height > 40e6 || width > 16384 || height > 16384) throw new Error('画像が大きすぎます。図のサイズか解像度を下げてください。');
+  return {width,height};
+}
+
+async function saveFigure(curves, options = {}, format = 'svg', filename = 'figure') {
+  const svg = renderFigure(curves,options);
+  const stem = String(filename || 'figure').replace(/\.(?:svg|png|jpe?g|emf|tiff?|pdf)$/i,'') || 'figure';
+  if (format === 'jpg') format = 'jpeg';
+  if (format === 'tif') format = 'tiff';
+  if (format === 'svg') {
+    download(new Blob([svg],{type:'image/svg+xml;charset=utf-8'}),stem+'.svg');
+    return;
+  }
+  if (format === 'emf') {
+    download(await svgToEmf(svg),stem+'.emf');
+    return;
+  }
+  if (!['png','jpeg','tiff'].includes(format)) throw new Error('保存形式を選び直してください。');
+  const dpi = Number(options.dpi ?? 600);
+  const root = new DOMParser().parseFromString(svg,'image/svg+xml').documentElement;
+  const {width,height} = rasterDimensions(parseFloat(root.getAttribute('width')),parseFloat(root.getAttribute('height')),dpi);
+  root.setAttribute('width',String(width));
+  root.setAttribute('height',String(height));
+  const url = URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(root)],{type:'image/svg+xml;charset=utf-8'}));
+  try {
+    const img = new Image();
+    await new Promise((resolve,reject) => {
+      img.onload = resolve;
+      img.onerror = () => reject(new Error('図を画像に変換できませんでした。'));
+      img.src = url;
+    });
+    const canvas = document.createElement('canvas');
+    canvas.width = width;
+    canvas.height = height;
+    const context = canvas.getContext('2d',{alpha:false,willReadFrequently:true});
+    if (!context) throw new Error('画像を保存できませんでした。');
+    context.fillStyle = '#ffffff';
+    context.fillRect(0,0,width,height);
+    context.drawImage(img,0,0,width,height);
+    if (format === 'tiff') {
+      download(await encodeTiff(context,width,height,dpi),stem+'.tif');
+    } else {
+      const mime = 'image/'+format;
+      const encoded = await new Promise(resolve => canvas.toBlob(resolve,mime,0.98));
+      if (encoded?.type !== mime) throw new Error('このブラウザーで画像を保存できませんでした。');
+      if (format === 'png') download(await tagPngResolution(encoded,dpi),stem+'.png');
+      else download(await tagJpegResolution(encoded,dpi),stem+'.jpg');
+    }
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+
+return {defaultFigureSettings,renderFigure,rasterDimensions,saveFigure};})();
+modules["figure-styles"]=(()=>{
+const { defaultFigureSettings } = modules["figure"];
+// These keys change the appearance of a plot without changing its data or layout dimensions.
+const {
+  fontFamily, fontSizePt, axisWidthPt, lineWidthPt, frame, tickDirection,
+  grid, gridDirection, legendPosition, legendAlign, legendColumns,
+} = defaultFigureSettings;
+const engineering = {
+  fontFamily, fontSizePt, axisWidthPt, lineWidthPt, frame, tickDirection,
+  grid, gridDirection, legendPosition, legendAlign, legendColumns,
+};
+
+const figureStyles = [
+  {
+    id: "engineering",
+    label: "工学",
+    description: "Times New Roman 10 pt・内向き目盛・上に凡例",
+    settings: { ...engineering },
+  },
+  {
+    id: "physical",
+    label: "物理・天文",
+    description: "四辺の枠・内向き目盛・補助線なし",
+    settings: { ...engineering, frame: "box", axisWidthPt: 0.7, lineWidthPt: 1.15 },
+  },
+  {
+    id: "life",
+    label: "生命科学・医学",
+    description: "Arial 10 pt・外向き目盛・補助線なし",
+    settings: {
+      ...engineering, fontFamily: "Arial", tickDirection: "out",
+      axisWidthPt: 0.65, lineWidthPt: 1.1, legendAlign: "left",
+    },
+  },
+  {
+    id: "behavioral",
+    label: "心理・社会科学",
+    description: "Arial 11 pt・淡い横補助線・下に凡例",
+    settings: {
+      ...engineering, fontFamily: "Arial", fontSizePt: 11, tickDirection: "out", lineWidthPt: 1.35,
+      grid: true, gridDirection: "horizontal", legendPosition: "bottom",
+    },
+  },
+];
+
+function matchFigureStyle(settings) {
+  return figureStyles.find(style =>
+    Object.entries(style.settings).every(([key, value]) => settings[key] === value)
+  )?.id ?? "";
+}
+
+return {figureStyles,matchFigureStyle};})();
+modules["inspector"]=(()=>{
+const { defaultFigureSettings } = modules["figure"];
+const { figureStyles, matchFigureStyle } = modules["figure-styles"];
+let inspectorCount = 0;
+
+function mountInspector(container, initialSettings, onChange) {
+  const prefix = "figure-format-" + (++inspectorCount);
+  const base = { ...defaultFigureSettings };
+  let current = { ...base, ...initialSettings };
+  let draft = { ...current };
+  let pane = "axis";
+  let lockAspect = false;
+  let aspectRatio = current.widthMm / current.heightMm;
+  let manualY = [current.yMin ?? 0, current.yMax ?? 1];
+  let autoY = null;
+  let hasManualY = current.yMin != null;
+  let manualSteps = { xStep: current.xStep ?? 1, yStep: current.yStep ?? 1 };
+
+  const fields = {
+    widthMm: { text: "幅", unit: "mm", min: 45, max: 300, step: 0.5 },
+    heightMm: { text: "高さ", unit: "mm", min: 40, max: 300, step: 0.5 },
+    marginTopMm: { text: "上", unit: "mm", min: 0, max: 24, step: 0.25 },
+    marginBottomMm: { text: "下", unit: "mm", min: 0, max: 24, step: 0.25 },
+    marginLeftMm: { text: "左", unit: "mm", min: 0, max: 24, step: 0.25 },
+    marginRightMm: { text: "右", unit: "mm", min: 0, max: 24, step: 0.25 },
+    axisWidthPt: { text: "軸線の太さ", unit: "pt", min: 0.25, max: 4, step: 0.05 },
+    lineWidthPt: { text: "系列の線幅", unit: "pt", min: 0.25, max: 4, step: 0.05 },
+    fontSizePt: { text: "文字サイズ", unit: "pt", min: 6, max: 24, step: 0.25 },
+    xLabelGapMm: { text: "横軸ラベルの間隔", unit: "mm", min: 0, max: 12, step: 0.25 },
+    yLabelGapMm: { text: "縦軸ラベルの間隔", unit: "mm", min: 0, max: 12, step: 0.25 }
+  };
+  const ids = key => `${prefix}-${key}`;
+  const input = (key, label, type = "number", hint = "") => `<label class="fi-field"><span>${label}</span><input type="${type}" data-key="${key}" aria-label="${label}" ${type === "number" ? 'step="any"' : 'maxlength="120"'} ${hint ? `placeholder="${hint}"` : ""}></label>`;
+  const select = (key, label, options) => `<label class="fi-field"><span>${label}</span><select data-key="${key}" aria-label="${label}">${options.map(([value, text]) => `<option value="${value}">${text}</option>`).join("")}</select></label>`;
+  const switchField = (key, label, accessibleName = label) => `<label class="fi-switch"><input type="checkbox" data-toggle="${key}" aria-label="${accessibleName}"><span class="fi-switch-track" aria-hidden="true"></span><span>${label}</span></label>`;
+  const slider = key => {
+    const { text, unit, min, max, step } = fields[key];
+    return `<div class="fi-slider"><label for="${ids(key)}">${text}</label>
+      <span class="fi-readout"><input id="${ids(key)}" type="number" step="any" min="${min}" max="${max}" data-key="${key}" aria-label="${text} (${unit})"><span>${unit}</span></span>
+      <input type="range" data-range="${key}" min="${min}" max="${max}" step="${step}" aria-label="${text} (${unit})"></div>`;
+  };
+  const segment = (key, label, choices) => `<div class="fi-field"><span>${label}</span><div class="fi-segment" role="group" aria-label="${label}">${choices.map(([value, text]) => `<button type="button" data-choice="${key}" data-value="${value}" aria-pressed="false">${text}</button>`).join("")}</div></div>`;
+  const paneNames = { axis: "軸", type: "文字・凡例", paper: "用紙" };
+  const section = (title, contents) => `<section class="fi-section"><h3>${title}</h3>${contents}</section>`;
+  const pair = (left, right) => `<div class="fi-pair">${left}${right}</div>`;
+  const tick = (key, axis) => `<div class="fi-tick-row"><label for="${ids(key)}">${axis}</label><input id="${ids(key)}" data-key="${key}" type="number" aria-label="${axis}の目盛間隔" step="any" placeholder="自動">${switchField(key, "自動", axis + "の目盛間隔を自動調整")}</div>`;
+  const panes = {
+    axis: section("軸ラベル", pair(input("xLabel", "横軸ラベル", "text", "x"), input("yLabel", "縦軸ラベル", "text", "y")))
+      + section("表示範囲", `<div class="fi-subhead"><span>横軸</span></div>${pair(input("xMin", "横軸の最小値"), input("xMax", "横軸の最大値"))}
+          <div class="fi-subhead"><span>縦軸</span>${switchField("yAuto", "自動", "縦軸の範囲を自動調整")}</div>${pair(input("yMin", "縦軸の最小値", "number", "自動"), input("yMax", "縦軸の最大値", "number", "自動"))}`)
+      + section("目盛と補助線", `${tick("xStep", "横軸")}${tick("yStep", "縦軸")}
+          ${select("tickDirection", "目盛線の向き", [["in","内向き"],["out","外向き"],["none","目盛線を隠す"]])}
+          ${switchField("grid", "補助線を表示")}
+          ${select("gridDirection", "補助線の方向", [["both","縦・横"],["horizontal","横のみ"]])}`)
+      + section("軸線", segment("frame", "枠の形", [["axes","左・下のみ"],["box","四辺"]]) + slider("axisWidthPt") + slider("lineWidthPt")),
+    type: section("書体", select("fontFamily", "フォント", [
+      ["Times New Roman","Times New Roman"],["MS Mincho","ＭＳ 明朝"],["Arial","Arial"],
+      ["Yu Mincho","游明朝"],["Yu Gothic","游ゴシック"],["MS Gothic","ＭＳ ゴシック"],
+      ["Cambria","Cambria"],["Georgia","Georgia"],["Helvetica","Helvetica"],["Courier New","Courier New"],
+      ["serif","標準セリフ"],["sans-serif","標準サンセリフ"],["monospace","標準等幅"]
+    ]) + slider("fontSizePt"))
+      + section("ラベルの配置", input("title", "図タイトル", "text", "任意") + slider("xLabelGapMm") + slider("yLabelGapMm"))
+      + section("凡例", segment("legendPosition", "表示位置", [["top","上"],["bottom","下"],["none","非表示"]])
+          + select("legendAlign", "整列", [["left","左揃え"],["center","中央揃え"],["right","右揃え"]])
+          + select("legendColumns", "1 行の項目数", [[0,"自動で折り返す"], ...[1,2,3,4,5,6].map(n => [n, `${n} 項目`])])),
+    paper: section("図のサイズ", `<div class="fi-presets" role="group" aria-label="段幅プリセット"><button type="button" data-width="80">片段 80 mm</button><button type="button" data-width="160">両段 160 mm</button></div>
+          ${slider("widthMm")}${slider("heightMm")}${switchField("aspect","縦横比を固定")}`)
+      + section("外側の余白", `<div class="fi-margins">${["marginTopMm","marginBottomMm","marginLeftMm","marginRightMm"].map(slider).join("")}</div>`)
+  };
+  const paneKeys = {
+    axis: ["xLabel","yLabel","xMin","xMax","yMin","yMax","xStep","yStep","tickDirection","grid","gridDirection","frame","axisWidthPt","lineWidthPt"],
+    type: ["fontFamily","fontSizePt","title","xLabelGapMm","yLabelGapMm","legendPosition","legendAlign","legendColumns"],
+    paper: ["widthMm","heightMm","marginTopMm","marginBottomMm","marginLeftMm","marginRightMm"]
+  };
+
+  container.classList.add("pf-inspector");
+  container.innerHTML = `<div class="fi-style">
+      <label for="${ids("style")}">分野のスタイル</label>
+      <select id="${ids("style")}" data-figure-style aria-describedby="${ids("style-hint")}">
+        ${figureStyles.map(({ id, label }) => `<option value="${id}">${label}</option>`).join("")}
+        <option value="" disabled>カスタム</option>
+      </select>
+      <p id="${ids("style-hint")}" class="fi-style-hint" aria-live="polite"></p>
+    </div>
+    <div class="fi-tabs" role="tablist" aria-label="図の体裁">${Object.entries(paneNames).map(([key, text]) =>
+    `<button type="button" role="tab" id="${ids("tab-"+key)}" aria-controls="${ids("panel-"+key)}" data-pane="${key}">${text}</button>`).join("")}</div>
+    ${Object.entries(panes).map(([key, content]) => `<div role="tabpanel" id="${ids("panel-"+key)}" aria-labelledby="${ids("tab-"+key)}" data-panel="${key}" hidden>${content}</div>`).join("")}
+    <div class="fi-feedback" aria-live="polite" hidden></div>
+    <button type="button" class="fi-reset" data-reset><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v6h6M4.4 10a8 8 0 1 1 .8 6"/></svg><span></span></button>`;
+  const all = selector => Array.from(container.querySelectorAll(selector));
+  const numberValue = el => el.value === "" ? NaN : el.valueAsNumber;
+  const exactValue = value => Number.isFinite(value) ? String(Number(value.toPrecision(12))) : "";
+  const notifications = container.querySelector(".fi-feedback");
+  const styleSelect = container.querySelector("[data-figure-style]");
+  const styleHint = container.querySelector(".fi-style-hint");
+  const keyInputs = new Map(all("[data-key]").map(el => [el.dataset.key, el]));
+  const disable = (el, yes) => { el.disabled = !!yes; };
+
+  function selectPane(key, focus = false) {
+    pane = key;
+    for (const tab of all("[data-pane]")) {
+      const active = tab.dataset.pane === pane;
+      tab.setAttribute("aria-selected", String(active));
+      tab.tabIndex = active ? 0 : -1;
+      if (active && focus) tab.focus();
+    }
+    for (const p of all("[data-panel]")) p.hidden = p.dataset.panel !== pane;
+    container.querySelector(".fi-reset span").textContent = `${paneNames[pane]}の設定を初期値に戻す`;
+  }
+
+  function sync(origin = null) {
+    const auto = draft.yMin === null && draft.yMax === null;
+    for (const [key, el] of keyInputs) {
+      const value = draft[key];
+      if (el !== origin) {
+        const display = el.type === "number" ? exactValue(value) : String(value ?? "");
+        if (el.value !== display) el.value = display;
+      }
+      if (key === "yMin" || key === "yMax") disable(el, auto);
+      if (key === "xStep" || key === "yStep") disable(el, value === null);
+      if (key === "legendColumns" || key === "legendAlign") disable(el, draft.legendPosition === "none");
+      if (key === "gridDirection") {
+        el.closest("label").hidden = !draft.grid;
+        disable(el, !draft.grid);
+      }
+    }
+    for (const el of all("[data-range]")) {
+      const value = draft[el.dataset.range];
+      if (el !== origin && Number.isFinite(value)) el.value = String(value);
+      const pct = (Number(el.value) - Number(el.min)) * 100 / (Number(el.max) - Number(el.min));
+      el.style.setProperty("--fi-fill", `${Math.max(0, Math.min(100, pct))}%`);
+    }
+    for (const el of all("[data-choice]")) el.setAttribute("aria-pressed", String(draft[el.dataset.choice] === el.dataset.value));
+    for (const el of all("[data-width]")) el.setAttribute("aria-pressed", String(draft.widthMm === Number(el.dataset.width)));
+    const toggles = { grid:draft.grid, yAuto:auto, xStep:draft.xStep === null, yStep:draft.yStep === null, aspect:lockAspect };
+    for (const el of all("[data-toggle]")) el.checked = !!toggles[el.dataset.toggle];
+  }
+
+  function setError(message = "", key) {
+    notifications.textContent = message;
+    notifications.hidden = !message;
+    for (const [k, el] of keyInputs) {
+      if (message && k === key) el.setAttribute("aria-invalid", "true");
+      else el.removeAttribute("aria-invalid");
+    }
+  }
+
+  function syncStyle(error = "") {
+    const id = matchFigureStyle(current);
+    const match = figureStyles.find(item => item.id === id);
+    styleSelect.value = match?.id ?? "";
+    const hint = error || match?.description || "現在の体裁を個別に調整できます。";
+    if (styleHint.textContent !== hint) styleHint.textContent = hint;
+    styleHint.classList.toggle("fi-style-error", Boolean(error));
+  }
+
+  function rejectChange(message, key, group) {
+    if (group === "style") {
+      draft = { ...current };
+      sync();
+      setError();
+      syncStyle(message);
+      return;
+    }
+    syncStyle();
+    setError(message,key);
+  }
+
+  function validate() {
+    for (const [key, spec] of Object.entries(fields)) {
+      if (!Number.isFinite(draft[key]) || draft[key] < spec.min || draft[key] > spec.max) {
+        return [key, `${spec.text}は ${spec.min}〜${spec.max} ${spec.unit} で指定してください。`];
+      }
+    }
+    for (const [low, high, axis] of [["xMin","xMax","横軸"],["yMin","yMax","縦軸"]]) {
+      if (low === "yMin" && draft[low] === null && draft[high] === null) continue;
+      if (!Number.isFinite(draft[low])) return [low, `${axis}の最小値を入力してください。`];
+      if (!Number.isFinite(draft[high])) return [high, `${axis}の最大値を入力してください。`];
+      if (!(draft[low] < draft[high]) || !Number.isFinite(draft[high] - draft[low])) {
+        return [low, `${axis}の最大値には、最小値より大きい値を入力してください。`];
+      }
+    }
+    for (const key of ["xStep","yStep"]) {
+      if (draft[key] !== null && !(Number.isFinite(draft[key]) && draft[key] > 0)) {
+        return [key, "目盛間隔には正の数を入力してください。"];
+      }
+    }
+    return null;
+  }
+
+  function publish(origin, group) {
+    sync(origin);
+    // Presets add trusted values to a committed figure, including figures imported
+    // with dimensions outside the bounds of the manual controls.
+    const issue = group === "style" ? null : validate();
+    if (issue) {
+      rejectChange(issue[1],issue[0],group);
+      return;
+    }
+    try {
+      const next = { ...draft };
+      onChange(next,group);
+      current = next;
+      if (next.yMin !== null) {
+        manualY = [next.yMin, next.yMax];
+        hasManualY = true;
+      }
+      for (const key of ["xStep","yStep"]) if (next[key] !== null) manualSteps[key] = next[key];
+      setError();
+      syncStyle();
+    } catch (error) {
+      rejectChange(error instanceof Error ? error.message : "図の設定を確認してください。", origin?.dataset.key, group);
+    }
+  }
+
+  function setDimension(key, value) {
+    draft[key] = value;
+    if (Number.isFinite(value) && lockAspect) {
+      if (key === "widthMm") draft.heightMm = Number((value / aspectRatio).toFixed(3));
+      else draft.widthMm = Number((value * aspectRatio).toFixed(3));
+    }
+  }
+
+  function handleInput(el) {
+    if (!el.matches("[data-key],[data-range]") || el.disabled) return;
+    const key = el.dataset.key || el.dataset.range;
+    const value = el.type === "range" || el.type === "number" ? numberValue(el)
+      : key === "legendColumns" ? Number(el.value) : el.value;
+    if (key === "widthMm" || key === "heightMm") setDimension(key, value);
+    else draft[key] = value;
+    publish(el);
+  }
+
+  container.addEventListener("input", e => {
+    if (e.isComposing || e.target.tagName === "SELECT") return;
+    handleInput(e.target);
+  });
+  container.addEventListener("compositionend", e => handleInput(e.target));
+  container.addEventListener("change", e => {
+    const el = e.target;
+    if (el === styleSelect) {
+      const style = figureStyles.find(item => item.id === el.value);
+      if (style && style.id !== matchFigureStyle(current)) {
+        draft = { ...current, ...style.settings };
+        publish(el,"style");
+      } else syncStyle();
+      return;
+    }
+    if (el.tagName === "SELECT") { handleInput(el); return; }
+    if (!el.matches("[data-toggle]")) return;
+    const key = el.dataset.toggle;
+    if (key === "aspect") {
+      lockAspect = el.checked;
+      aspectRatio = current.widthMm / current.heightMm;
+      return;
+    }
+    if (key === "yAuto") {
+      [draft.yMin, draft.yMax] = el.checked ? [null,null] : (!hasManualY && autoY ? autoY : manualY);
+    } else if (key === "xStep" || key === "yStep") {
+      draft[key] = el.checked ? null : manualSteps[key];
+    } else draft[key] = el.checked;
+    publish(el);
+  });
+  container.addEventListener("click", e => {
+    const button = e.target.closest("button");
+    if (!button || !container.contains(button)) return;
+    if (button.dataset.pane) { selectPane(button.dataset.pane); return; }
+    if (button.dataset.choice) {
+      draft[button.dataset.choice] = button.dataset.value;
+    } else if (button.dataset.width) {
+      setDimension("widthMm", Number(button.dataset.width));
+    } else if (button.hasAttribute("data-reset")) {
+      for (const key of paneKeys[pane]) draft[key] = base[key];
+      if (pane === "axis") { manualY = [0,1]; hasManualY = false; manualSteps = {xStep:1,yStep:1}; }
+      if (pane === "paper") { lockAspect = false; aspectRatio = base.widthMm/base.heightMm; }
+    } else return;
+    publish(button);
+  });
+  container.addEventListener("keydown", e => {
+    const tab = e.target.closest("[data-pane]");
+    if (!tab || !["ArrowLeft","ArrowRight","Home","End"].includes(e.key)) return;
+    const keys = Object.keys(paneNames);
+    let index = keys.indexOf(tab.dataset.pane);
+    if (e.key === "Home") index = 0;
+    if (e.key === "End") index = keys.length - 1;
+    if (e.key === "ArrowLeft") index = (index + keys.length - 1) % keys.length;
+    if (e.key === "ArrowRight") index = (index + 1) % keys.length;
+    e.preventDefault(); selectPane(keys[index],true);
+  });
+
+  selectPane(pane);
+  sync();
+  syncStyle();
+  return {
+    getSettings: () => ({ ...current }),
+    setSettings(next) {
+      current = { ...base, ...next }; draft = { ...current };
+      hasManualY = current.yMin != null;
+      manualY = [current.yMin ?? 0,current.yMax ?? 1];
+      manualSteps = { xStep:current.xStep ?? 1, yStep:current.yStep ?? 1 };
+      aspectRatio = current.widthMm / current.heightMm;
+      setError(); sync(); syncStyle();
+    },
+    setAutoRange(min,max) {
+      autoY = Number.isFinite(min) && Number.isFinite(max) && min < max ? [min,max] : null;
+    }
+  };
+}
+
+
+return {mountInspector};})();
+modules["icons"]=(()=>{
+const paths = {
+  "chevron": "M6 9l6 6 6-6",
+  "document": "M6 3h8l4 4v14H6z M14 3v5h5 M9 12h6m-6 4h6",
+  "filePlus": "M6 3h9l3 3v15H6z M9 13h6m-3-3v6",
+  "folder": "M3 8V6h7l2 2h9v11H3z",
+  "save": "M4 4h13l3 3v13H4z M8 4v5h8V4 M8 20v-7h8v7",
+  "undo": "M8 5 3 10l5 5 M4 10h9a6 6 0 0 1 6 6v2",
+  "redo": "m16 5 5 5-5 5 M20 10h-9a6 6 0 0 0-6 6v2",
+  "help": "M11.99 16.5h.02 M9.4 9a2.7 2.7 0 1 1 4.2 2.1c-1.1.7-1.6 1.1-1.6 2.3 M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0",
+  "download": "M12 3v12m-5-5 5 5 5-5 M4 16v4h16v-4",
+  "edit": "M4 20l5-1L20 8l-4-4L5 15z M14 6l4 4",
+  "saved": "M3 16 5 8h13l3 8v4H3z M7 15l2 2 4-4",
+  "preview": "M3 4h18v16H3z M7 15l3-5 3 3 4-6",
+  "expand": "M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5",
+  "type": "M3 6h12m-6 0v13m-3 0h6m2-7h7m-3.5 0v7",
+  "minus": "M5 12h14",
+  "plus": "M12 5v14 M5 12h14",
+  "layers": "m3 8 9-5 9 5-9 5z M3 12l9 5 9-5 M3 16l9 5 9-5",
+  "function": "M15 4c-4-1-5 2-6 9l-1 5c-.3 2-2 3-4 2 M6 10h8m1 2 6 7m-6 0 6-7",
+  "sliders": "M4 7h4m5 0h7M4 17h10m4 0h2 M12 7a2 2 0 1 1-4 0 2 2 0 0 1 4 0 M18 17a2 2 0 1 1-4 0 2 2 0 0 1 4 0",
+  "check": "m4 12 5 5L20 6",
+  "close": "m6 6 12 12m0-12L6 18",
+  "trash": "M4 7h16M9 7V4h6v3m-9 0 1 14h10l1-14m-8 3v8m4-8v8"
+};
+function icon(name){
+  const body = name==="eye" ? '<path d="M2 12s3.5-6.7 10-6.7S22 12 22 12s-3.5 6.7-10 6.7S2 12 2 12Z"/><path class="eye-fill" fill="currentColor" fill-rule="evenodd" stroke="none" d="M2 12s3.5-6.7 10-6.7S22 12 22 12s-3.5 6.7-10 6.7S2 12 2 12Z M8 12a4 4 0 1 0 8 0 4 4 0 1 0-8 0Z"/><circle class="eye-fill" cx="12" cy="12" r="1.8" fill="currentColor"/><path class="eye-slash" pathLength="1" d="m3 3 18 18"/>' : '<path d="'+(paths[name]||'')+'"/>';
+  return '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+body+'</svg>';
+}
+function icons(scope=document){scope.querySelectorAll('[data-i]').forEach(el=>{el.innerHTML=icon(el.dataset.i);});}
+
+return {icon,icons};})();
+modules["parameters"]=(()=>{
+const { analyzeFormula,defaultParameterValue } = modules["math"];
+const displayName = name => name === "lambda" ? "λ" : name;
+
+function mountParameters(expressionField, variableKey) {
+  const doc = expressionField.ownerDocument;
+  const axis = doc.getElementById("independent");
+  const editor = doc.getElementById("parameter-editor");
+  const fields = doc.getElementById("parameter-fields");
+  const squareKey = doc.querySelector('#basic-keys [data-insert="^2"]');
+  const powerKey = doc.querySelector('#basic-keys [data-insert="^"]');
+  const rows = new Map();
+  let values = Object.create(null);
+
+  function setAxisKey(independent) {
+    const symbol = displayName(independent);
+    expressionField.dataset.independent = symbol;
+    expressionField.placeholder = `a${symbol}^2 + b`;
+    variableKey.dataset.insert = symbol;
+    variableKey.textContent = symbol;
+    variableKey.title = `横軸の変数 ${symbol}`;
+    variableKey.setAttribute("aria-label", variableKey.title);
+    squareKey.textContent = symbol + "²";
+    powerKey.textContent = symbol + "ⁿ";
+  }
+
+  function createRow(name) {
+    const label = doc.createElement("label");
+    label.className = "parameter-field";
+    const symbol = doc.createElement("span");
+    symbol.className = "parameter-name";
+    symbol.textContent = displayName(name) + " =";
+    symbol.title = displayName(name);
+    const input = doc.createElement("input");
+    input.type = "text";
+    input.dataset.parameter = name;
+    input.className = "parameter-value";
+    input.autocomplete = "off";
+    input.autocapitalize = "off";
+    input.spellcheck = false;
+    input.maxLength = 500;
+    input.value = String(values[name] ?? defaultParameterValue(name));
+    input.setAttribute("aria-label", displayName(name) + " の値または式");
+    input.setAttribute("aria-describedby", "parameter-hint");
+    label.append(symbol, input);
+    return label;
+  }
+
+  function render(names) {
+    const wanted = new Set(names);
+    for (const [name, row] of rows) {
+      if (!wanted.has(name)) {
+        row.remove();
+        rows.delete(name);
+      }
+    }
+    const editingValue = fields.contains(doc.activeElement);
+    names.forEach((name, index) => {
+      let row = rows.get(name);
+      if (!row) {
+        row = createRow(name);
+        rows.set(name, row);
+        fields.append(row);
+      }
+      if (!editingValue && fields.children[index] !== row) {
+        fields.insertBefore(row, fields.children[index]);
+      }
+    });
+    editor.hidden = !names.length;
+  }
+
+  function refresh() {
+    if (!expressionField.value.trim()) {
+      render([]);
+      return;
+    }
+    // Keep the current fields while a replacement expression or symbol is incomplete.
+    try {
+      const {names} = analyzeFormula(expressionField.value, axis.value, values);
+      render(names);
+    } catch {}
+  }
+
+  function axisChanged() {
+    try {
+      const {independent} = analyzeFormula("0", axis.value);
+      setAxisKey(independent);
+    } catch {}
+    refresh();
+  }
+
+  fields.addEventListener("input", event => {
+    const name = event.target.dataset.parameter;
+    if (name) {
+      values[name] = event.target.value;
+      refresh();
+    }
+  });
+  expressionField.addEventListener("input", refresh);
+  axis.addEventListener("input", axisChanged);
+  axis.addEventListener("focus", () => axis.select());
+
+  function load(independent = "x", parameters = {}) {
+    values = Object.assign(Object.create(null), parameters);
+    rows.clear();
+    fields.replaceChildren();
+    axis.value = displayName(independent);
+    setAxisKey(independent);
+    refresh();
+  }
+
+  function read() {
+    if (!axis.value.trim()) throw Error("横軸の変数を入力してください。");
+    const {names, independent} = analyzeFormula(expressionField.value, axis.value, values);
+    render(names);
+    const parameters = Object.create(null);
+    for (const name of names) {
+      const input = rows.get(name).querySelector("input");
+      const raw = input.value.trim();
+      if (!raw) {
+        input.focus();
+        throw Error(`${displayName(name)} に数値または式を入力してください。`);
+      }
+      const decimal = raw.normalize("NFKC").replace(/−/g, "-");
+      if (/^[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?$/i.test(decimal)) {
+        const value = Number(decimal);
+        if (!Number.isFinite(value)) throw Error(`${displayName(name)} に有限の数値を指定してください。`);
+        parameters[name] = value;
+      } else {
+        parameters[name] = raw;
+      }
+    }
+    return {independent, parameters};
+  }
+
+  return {load, read};
+}
+
+return {mountParameters};})();
+modules["data-editor"]=(()=>{
+const { inspectDataTable,parseXYData } = modules["input"];
+function mountDataEditor(textarea) {
+  const doc = textarea.ownerDocument;
+  const get = id => doc.getElementById(id);
+  const mode = get("data-mode"), header = get("header-mode"), rate = get("sample-rate");
+  const xColumn = get("x-column"), yColumn = get("y-column");
+  const summary = get("data-table-summary"), preview = get("data-preview"), error = get("data-inspect-error");
+  let table = null, inspectedText = "", inspectedHeader = "auto";
+  let pinnedMode = false, committed = false;
+
+  function columnOptions(select, columns, selected) {
+    const options = doc.createDocumentFragment();
+    columns.forEach((name, i) => {
+      const option = doc.createElement("option");
+      option.value = String(i);
+      option.textContent = name === "列 " + (i + 1) ? name : (i + 1) + " · " + name;
+      options.append(option);
+    });
+    select.replaceChildren(options);
+    select.value = String(selected);
+    select.disabled = !columns.length;
+  }
+
+  function renderPreview() {
+    const sampled = mode.value === "sampled";
+    get("data-rate-label").hidden = !sampled;
+    get("data-x-label").hidden = sampled;
+    const columnCount = table?.columns.length ?? 0;
+    const x = Number(xColumn.value), y = Number(yColumn.value);
+    const otherChannel = columnCount > (sampled || x === y ? 1 : 2);
+    get("new-data-channel").hidden = !committed || !otherChannel;
+    preview.hidden = !columnCount;
+    preview.replaceChildren();
+    summary.textContent = table ? table.rowCount.toLocaleString() + " 行 × " + columnCount + " 列" + (table.rowCount > 4 ? "（先頭4行）" : "") : "";
+    if (!table) return;
+
+    const grid = doc.createElement("table");
+    const heading = grid.createTHead().insertRow();
+    function addHeading(label, axis) {
+      const th = doc.createElement("th");
+      th.scope = "col";
+      if (axis) {
+        const mark = doc.createElement("span");
+        mark.className = "preview-axis";
+        mark.textContent = axis;
+        th.append(mark);
+        th.className = "mapped";
+      }
+      th.append(doc.createTextNode(label));
+      th.title = label;
+      heading.append(th);
+    }
+    if (sampled) addHeading("時間 (s)", "X");
+    table.columns.forEach((name, i) => {
+      const axis = i === y ? (!sampled && i === x ? "X/Y" : "Y") : !sampled && i === x ? "X" : "";
+      addHeading(name, axis);
+    });
+    const body = grid.createTBody();
+    const hz = rate.valueAsNumber;
+    table.preview.forEach((fields, index) => {
+      const row = body.insertRow();
+      if (sampled) {
+        const cell = row.insertCell();
+        const seconds = index / hz;
+        cell.textContent = hz > 0 && Number.isFinite(seconds) ? String(Number(seconds.toPrecision(8))) : "—";
+        cell.className = "mapped";
+      }
+      table.columns.forEach((_, i) => {
+        const cell = row.insertCell();
+        cell.textContent = fields[i] || "";
+        cell.title = cell.textContent;
+        if (i === y || !sampled && i === x) cell.className = "mapped";
+      });
+    });
+    preview.append(grid);
+  }
+
+  function applyTable(next, mapping) {
+    const columns = next?.columns ?? [];
+    const x = mapping?.xColumn ?? (Number(xColumn.value) || 0);
+    const y = mapping?.yColumn ?? (yColumn.value === "" ? 1 : Number(yColumn.value));
+    table = next;
+    if (!pinnedMode) mode.value = columns.length === 1 ? "sampled" : "columns";
+    columnOptions(xColumn, columns, x < columns.length ? x : 0);
+    columnOptions(yColumn, columns, y < columns.length ? y : Math.min(1, columns.length - 1));
+    renderPreview();
+  }
+
+  function inspect(mapping) {
+    inspectedText = textarea.value;
+    inspectedHeader = header.value;
+    error.hidden = true;
+    error.textContent = "";
+    let next = null;
+    if (inspectedText.trim()) {
+      try {
+        next = inspectDataTable(inspectedText, inspectedHeader);
+      } catch (cause) {
+        error.textContent = cause.message;
+        error.hidden = false;
+      }
+    }
+    applyTable(next, mapping);
+  }
+
+  textarea.addEventListener("input", () => { committed = false; inspect(); });
+  header.addEventListener("change", () => { committed = false; inspect(); });
+  mode.addEventListener("change", () => { committed = false; pinnedMode = true; renderPreview(); });
+  for (const select of [xColumn, yColumn]) {
+    select.addEventListener("change", () => { committed = false; renderPreview(); });
+  }
+  rate.addEventListener("input", () => { committed = false; renderPreview(); });
+
+  function load(text = "", mapping, isCommitted = true) {
+    textarea.value = text;
+    header.value = mapping?.header ?? "auto";
+    mode.value = mapping?.mode ?? "columns";
+    pinnedMode = !!mapping?.mode;
+    committed = !!text && isCommitted;
+    rate.value = mapping?.sampleRate ?? "";
+    inspect({xColumn:mapping?.xColumn ?? 0, yColumn:mapping?.yColumn ?? 1});
+  }
+
+  function setSourceText(text) {
+    const next = inspectDataTable(text, header.value);
+    textarea.value = text;
+    inspectedText = textarea.value;
+    inspectedHeader = header.value;
+    error.hidden = true;
+    error.textContent = "";
+    committed = false;
+    applyTable(next, {xColumn:0, yColumn:1});
+    return next;
+  }
+
+  function read() {
+    if (textarea.value !== inspectedText || header.value !== inspectedHeader) inspect();
+    if (!error.hidden) throw Error(error.textContent);
+    const mapping = {mode:mode.value, header:header.value, yColumn:Number(yColumn.value)};
+    if (mode.value === "sampled") mapping.sampleRate = rate.valueAsNumber;
+    else mapping.xColumn = Number(xColumn.value);
+    return parseXYData(textarea.value, mapping);
+  }
+
+  load();
+  return {load, read, setSourceText};
+}
+
+return {mountDataEditor};})();
+modules["project"]=(()=>{
+const { defaultFigureSettings,renderFigure } = modules["figure"];
+const { sampleFunction,validateFormula } = modules["math"];
+const { parseXYData } = modules["input"];
+function model(){
+ const settings={...defaultFigureSettings,xMin:-4,xMax:4,xLabel:"x",yLabel:"f(x)",widthMm:120,heightMm:78,legendPosition:"top",legendAlign:"center",grid:false};
+ const palette=["#236C60","#BC5939","#4F6489","#936183","#B58927","#343C37"];
+ function series(id,name,expression,color,style="solid"){
+   return {id,name,source:"formula",expression,data:"",color,style,kind:"line",visible:true};
+ }
+ function example(key){
+   if(key==="blank")return {name:"無題の図",settings:{...settings},series:[]};
+   if(key==="decay")return {name:"減衰振動",settings:{...settings,xMin:0,xMax:12},series:[series(1,"応答","exp(-0.2*x)*cos(3*x)",palette[0]),series(2,"包絡線","exp(-0.2*x)",palette[1],"dashed")]};
+   return {name:"ガウス関数の比較",settings:{...settings},series:[
+     series(1,"μ = 0","exp(-x^2)",palette[0]),
+     series(2,"μ = −1.3","exp(-(x+1.3)^2)",palette[1],"dashed"),
+     series(3,"μ = 1.3","exp(-(x-1.3)^2)",palette[2],"dotted")
+   ]};
+ }
+ const memo=new WeakMap();
+ function tableFor(c,parsed){
+   const table=parsed??memo.get(c)??parseXYData(c.data,c.mapping);
+   memo.set(c,table);
+   return table;
+ }
+ function pointsFor(c,s){
+   if(c.source==="data")return tableFor(c).points;
+   const domain=`${s.xMin}/${s.xMax}`;
+   const last=memo.get(c);
+   if(last?.domain===domain)return last.points;
+   const points=sampleFunction(c,{xMin:s.xMin,xMax:s.xMax,segments:800}).points;
+   memo.set(c,{domain,points});return points;
+ }
+ function compute(project){
+   const curves=project.series.filter(c=>c.visible).map(c=>({...c,points:pointsFor(c,project.settings)}));
+   return {curves,svg:renderFigure(curves,project.settings)};
+ }
+ function decode(raw){
+   if(raw?.format!=="plotpress"||raw?.version!==1||!raw.project)throw Error("Plotpress のプロジェクトファイルを選んでください。");
+   const p=raw.project;
+   if(typeof p.name!=="string"||!p.name.trim()||p.name.length>100||!p.settings||!Array.isArray(p.series)||p.series.length>80)throw Error("プロジェクトの名前・図設定・系列を読み込めません。");
+   const s={...defaultFigureSettings};
+   for(const k of Object.keys(s)){
+     if(!Object.hasOwn(p.settings,k))continue;
+     const v=p.settings[k],base=s[k];
+     if(base===null?(v!==null&&!Number.isFinite(v)):typeof v!==typeof base || (typeof v==="number"&&!Number.isFinite(v))||(typeof v==="string"&&v.length>200))throw Error("図の設定値を確認してください。");
+     s[k]=v;
+   }
+   const records=p.series.map((c,i)=>{
+     if(!c||!["formula","data"].includes(c.source)||typeof c.name!=="string"||c.name.length>70||!c.name.trim()||!/^#[0-9a-f]{6}$/i.test(c.color)||!["solid","dotted","dashed"].includes(c.style)||!["line","scatter","line-scatter"].includes(c.kind)||typeof c.visible!=="boolean")throw Error(`${i+1} 番目の系列を読み込めません。`);
+     if(c.source==="formula"&&(typeof c.expression!=="string"||c.expression.length>500))throw Error("数式を読み込めません。");
+     let data="";
+     if(c.source==="data"){
+       data=c.data;
+       if(Object.hasOwn(c,"dataRef")){
+         const ref=c.dataRef;
+         if(!Number.isInteger(ref)||ref<0||ref>=i||p.series[ref]?.source!=="data"||data!==undefined)throw Error("表データの参照先を読み込めません。");
+         data=p.series[ref].data;
+       }
+       if(typeof data!=="string"||data.length>2000000)throw Error("表データを読み込めません。");
+     }
+     const record={id:i+1,name:c.name,source:c.source,expression:c.source==="formula"?c.expression:"",data,kind:c.kind,color:c.color.toUpperCase(),style:c.style,visible:c.visible};
+     if(c.source==="formula"){
+       const binding=validateFormula(c.expression,c.independent,c.parameters);
+       record.independent=binding.independent;
+       record.parameters=binding.parameters;
+       record.autoLegend=c.autoLegend===true;
+     }else{
+       const parsed=parseXYData(data,c.mapping);
+       record.mapping=parsed.mapping;
+       record.autoLegend=c.autoLegend===true;
+       tableFor(record,parsed);
+     }
+     return record;
+   });
+   const project={name:p.name,settings:s,series:records};
+   compute(project);return project;
+ }
+ function encode(project){
+   // Channels from one acquisition share the original table in the saved file.
+   const tables=new Map();
+   const series=project.series.map((c,index)=>{
+     if(c.source!=="data")return c;
+     if(!tables.has(c.data)){tables.set(c.data,index);return c;}
+     const {data,...channel}=c;
+     return {...channel,dataRef:tables.get(data)};
+   });
+   return {format:"plotpress",version:1,project:{...project,series}};
+ }
+ function styleOnly(settings){
+   const kept={...settings};
+   for(const k of ["title","xMin","xMax","yMin","yMax","xStep","yStep","xLabel","yLabel"])delete kept[k];
+   return kept;
+ }
+ return {palette,example,pointsFor,tableFor,compute,decode,encode,styleOnly};
+}
+const projectModel = model();
+
+return {projectModel};})();
+modules["app"]=(()=>{
+const { icon,icons } = modules["icons"];
+const { bindExpressionInput,readDataFile } = modules["input"];
+const { mountDataEditor } = modules["data-editor"];
+const { mountInspector } = modules["inspector"];
+const { projectModel } = modules["project"];
+const { mountParameters } = modules["parameters"];
+const { saveFigure, rasterDimensions } = modules["figure"];
+function start(){
+ const $=id=>document.getElementById(id);
+ const esc=v=>String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ const KEY="plotpress.project.v1",STYLE_KEY="plotpress.style.v1";
+ const {palette,example,compute,encode,decode,styleOnly}=projectModel;
+ let project=example("gaussian"), initialMessage="";
+ try{const raw=localStorage.getItem(KEY);if(raw)project=decode(JSON.parse(raw));}catch{initialMessage="保存内容を読み込めなかったため、見本を開きました。";}
+ let selection=project.series[0]?.id??null,source="formula",color=palette[0],lastView=compute(project),inspector,zoom=1,format="svg",toastTimer;
+ let past=[],future=[],lastGroup="",lastEdit=0,lastRows=null;
+ let exportDpi=600;
+ let parameterEditor,dataEditor,dataRevision=0,dataFileStem="",kindChosen=false,mayRefit=false;
+ const dialog=$("dialog");
+ const rowMap=new Map();
+ const number=n=>Number(n.toFixed(2)).toString();
+ function notify(text){
+   $("toast").querySelector("span").textContent=text;$("toast").classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>$("toast").classList.remove("show"),2600);
+ }
+ function persist(){
+   try{localStorage.setItem(KEY,JSON.stringify(encode(project)));$("save-status").querySelector("span").textContent="この端末に保存済み";}
+   catch{$("save-status").querySelector("span").textContent="ファイルに保存してください";$("save-status").title="ブラウザーの保存容量を超えました。「ファイル」からプロジェクトを保存できます。";}
+ }
+ function openDialog(title,html,wide=false){
+   $("dialog-title").textContent=title;$("dialog-content").innerHTML=html;icons($("dialog-content"));dialog.classList.toggle("large-dialog",wide);dialog.showModal();
+ }
+ function download(blob,name){const url=URL.createObjectURL(blob),a=document.createElement("a");a.download=name;a.href=url;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);}
+ const stem=name=>name.trim().replace(/[<>:"/\\|?*\x00-\x1f]/g,"_")||"figure";
+ function rescale(){
+   const stage=$("artboard"),p=getComputedStyle(stage),usableW=stage.clientWidth-parseFloat(p.paddingLeft)-parseFloat(p.paddingRight),usableH=stage.clientHeight-parseFloat(p.paddingTop)-parseFloat(p.paddingBottom);
+   const factor=Math.min(usableW/project.settings.widthMm,usableH/project.settings.heightMm)*zoom;
+   $("sheet").style.width=project.settings.widthMm*factor+"px";$("sheet").style.height=project.settings.heightMm*factor+"px";
+   $("zoom-fit").textContent=Math.round(zoom*100)+"%";$("zoom-out").disabled=zoom<=.5;$("zoom-in").disabled=zoom>=2;
+ }
+ function ruler(axis,mm){
+   const marks=[];const step=mm>160?50:mm<65?10:20;
+   for(let n=0;n<=mm;n+=step)marks.push(`<em style="${axis==="x"?"left":"top"}:${100*n/mm}%">${n||"0"}</em>`);
+   return `<div class="sheet-ruler ${axis}" aria-hidden="true">${marks.join("")}</div>`;
+ }
+ function refreshFigure(){
+   const s=project.settings;
+   $("sheet").innerHTML=lastView.svg+ruler("x",s.widthMm)+ruler("y",s.heightMm);
+   $("sheet-size").textContent=`${number(s.widthMm)} × ${number(s.heightMm)} mm`;
+   $("font-summary").textContent=`${s.fontFamily}  ·  ${number(s.fontSizePt)} pt`;
+   $("export").disabled=!lastView.curves.length;rescale();
+   if(s.yMin==null){
+     const root=$("sheet").querySelector("svg");const lower=root?.dataset.yMin,upper=root?.dataset.yMax;
+     if(lower!=null&&upper!=null)inspector?.setAutoRange(Number(lower),Number(upper));
+   }
+ }
+ function rowHtml(){
+   return `<i class="swatch-line"></i><button class="row-name" data-op="edit"></button><span class="row-expression"></span><div class="row-tools"><button class="icon-button eye" data-op="eye">${icon("eye")}</button><button class="icon-button" data-op="edit">${icon("edit")}</button><button class="icon-button" data-op="delete">${icon("trash")}</button></div>`;
+ }
+ function symbolText(name){return name==="lambda"?"λ":name;}
+ function assignments(parameters={}){
+   return Object.entries(parameters).map(([key,value])=>symbolText(key)+"="+value).join(", ");
+ }
+ function formulaCaption(expression,parameters){
+   const values=assignments(parameters);
+   return (values?`${expression} (${values})`:expression).slice(0,70);
+ }
+ function commonSymbol(records){
+   if(!records.length||records.some(c=>c.source!=="formula"))return null;
+   const names=new Set(records.map(c=>symbolText(c.independent||"x")));
+   return names.size===1?[...names][0]:null;
+ }
+ function dataRange(points){
+   let min=Infinity,max=-Infinity;
+   for(const p of points){min=Math.min(min,p.x);max=Math.max(max,p.x);}
+   if(min===max){const pad=Math.max(1,Math.abs(min)*.05);min-=pad;max+=pad;}
+   return {xMin:min,xMax:max};
+ }
+ function refreshRows(){
+   $("count").textContent=project.series.length;
+   for(const [id,row] of rowMap){if(!project.series.some(c=>c.id===id)){row.remove();rowMap.delete(id);}}
+   $("series-list").querySelector(".empty")?.remove();
+   project.series.forEach((c,i)=>{
+     let row=rowMap.get(c.id);
+     if(!row){row=document.createElement("div");row.className="series-row";row.dataset.id=c.id;row.innerHTML=rowHtml();rowMap.set(c.id,row);}
+     if($("series-list").children[i]!==row)$("series-list").insertBefore(row,$("series-list").children[i]??null);
+     row.classList.toggle("active",c.id===selection);row.classList.toggle("off",!c.visible);
+     const stroke=row.querySelector(".swatch-line");stroke.style.borderColor=c.color;stroke.style.borderTopStyle=c.style;
+     const name=row.querySelector(".row-name");name.textContent=c.name;
+     const desc=row.querySelector(".row-expression");desc.textContent=c.source==="data"?`${projectModel.pointsFor(c,project.settings).length} 点`:[c.expression,assignments(c.parameters)].filter(Boolean).join(" · ");desc.title=desc.textContent;
+     for(const el of row.querySelectorAll("[data-op]")){
+       const op=el.dataset.op;el.setAttribute("aria-label",c.name+({eye:"の表示",edit:"を編集",delete:"を削除"})[op]);
+       el.title=c.name+({eye:c.visible?"を非表示":"を表示",edit:"を編集",delete:"を削除"})[op];
+       if(op==="eye")el.setAttribute("aria-pressed",c.visible);
+     }
+   });
+   if(!project.series.length)$("series-list").insertAdjacentHTML("beforeend",'<p class="empty">数式や表データを入力して系列を追加します。</p>');
+   $("bulk").disabled=!project.series.length;
+   const any=project.series.some(c=>c.visible);
+   $("bulk").textContent=any?"すべて非表示":"すべて表示";
+ }
+ function refresh(){
+   $("pname").textContent=project.name;document.title=project.name+" | Plotpress";refreshFigure();
+   if(lastRows!==project.series){refreshRows();lastRows=project.series;}
+   $("undo").disabled=!past.length;$("redo").disabled=!future.length;
+ }
+ function commit(next,group=""){
+   const rendered=compute(next);
+   const now=Date.now();
+   if(!group||group!==lastGroup||now-lastEdit>650){past.push(project);if(past.length>40)past.shift();}
+   lastEdit=now;lastGroup=group;future=[];project=next;lastView=rendered;refresh();persist();
+ }
+ function updateProject(next){
+   commit(next);inspector.setSettings(project.settings);selection=project.series[0]?.id??null;loadEditor(selection);setTool("series");
+ }
+ function historyMove(redo){
+   const from=redo?future:past,to=redo?past:future;if(!from.length)return;
+   const next=from[from.length-1];const rendered=compute(next);to.push(project);from.pop();project=next;lastView=rendered;lastGroup="";
+   if(selection!==null&&!project.series.some(c=>c.id===selection))selection=project.series[0]?.id??null;
+   inspector.setSettings(project.settings);refresh();loadEditor(selection);persist();
+ }
+ function setTool(tool){
+   const figure=tool==="figure";$("figure-editor").hidden=!figure;$("series-editor").hidden=figure;
+   document.querySelectorAll("[data-tool]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.tool===tool)));
+ }
+ function selectSource(val,resetKind=false){
+   if(source!==val)dataRevision++;
+   source=val;$("formula-pane").hidden=val!=="formula";$("data-pane").hidden=val!=="data";
+   document.querySelectorAll("[data-source]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.source===val)));
+   if(resetKind){kindChosen=false;$("line-kind").value=val==="data"?($("data-mode").value==="sampled"?"line":"scatter"):"line";}showError();
+ }
+ function showError(error){$("series-error").textContent=error?.message||"";$("series-error").hidden=!error;}
+ function selectColor(val){
+   color=val.toUpperCase();$("hex").textContent=color;$("custom-color").value=color;
+   document.querySelectorAll("[data-color]").forEach(b=>{const on=b.dataset.color.toUpperCase()===color;b.setAttribute("aria-pressed",String(on));b.innerHTML=on?icon("check"):"";});
+ }
+ function loadEditor(id){
+   const c=project.series.find(s=>s.id===id);
+   dataRevision++;dataFileStem="";kindChosen=!!c;mayRefit=false;
+   selection=c?.id??null;selectSource(c?.source??"formula");selectColor(c?.color??palette[project.series.length%palette.length]);
+   $("edit-title").textContent=c?"系列を編集":"系列を追加";
+   $("plot-submit").innerHTML=icon(c?"check":"plus")+`<span>${c?"変更を反映":"図に追加"}</span>`;
+   $("expression").value=c?.expression||"";
+   parameterEditor.load(c?.independent,c?.parameters);
+   $("series-name").value=c?.autoLegend?"":c?.name||"";
+   dataEditor.load(c?.source==="data"?c.data:"",c?.mapping);
+   $("series-name").placeholder=c?.autoLegend?c.name:"系列名";
+   $("line-style").value=c?.style||"solid";$("line-kind").value=c?.kind||"line";$("data-fit").checked=!c;
+   if(c?.source==="data"){
+     const range=dataRange(projectModel.pointsFor(c,project.settings));
+     mayRefit=range.xMin===project.settings.xMin && range.xMax===project.settings.xMax;
+   }
+   refreshRows();
+ }
+ function focusEditor(id){
+   setTool("series");loadEditor(id);
+   $("series-editor").scrollIntoView({block:"nearest"});(source==="formula"?$("expression"):$("xy-data")).focus({preventScroll:true});
+ }
+ function submitSeries(e){
+   e?.preventDefault();
+   try{
+     if(selection===null&&project.series.length>=80)throw Error("1 つの図には最大 80 系列まで追加できます。");
+     const expression=$("expression").value.trim(),data=$("xy-data").value;
+     const old=project.series.find(c=>c.id===selection);
+     let settings=project.settings,name=$("series-name").value.trim();
+     let details={},parsed;
+     if(source==="formula"){
+       if(!expression)throw Error("数式を入力してください。");
+       details={...parameterEditor.read(),autoLegend:!name};
+       name=name||formulaCaption(expression,details.parameters);
+     }else{
+       parsed=dataEditor.read();
+       details={mapping:parsed.mapping,autoLegend:!name};
+       const columnName="列 "+(parsed.mapping.yColumn+1);
+       const previousName=old?.source==="data" && old.data===data && old.mapping?.yColumn===parsed.mapping.yColumn?old.name:"";
+       name=(name||parsed.yLabel||previousName||dataFileStem||columnName).slice(0,70);
+       if($("data-fit").checked){
+         const prior=old?.source==="data"?projectModel.tableFor(old):null;
+         settings={...settings,...dataRange(parsed.points),xStep:null};
+         if(!prior){settings.yMin=null;settings.yMax=null;settings.yStep=null;}
+         if(["x",prior?.xLabel].includes(settings.xLabel))settings.xLabel=(parsed.xLabel||settings.xLabel).slice(0,200);
+         const previousColumn=prior?"列 "+(prior.mapping.yColumn+1):null;
+         if(["y","f(x)",prior?.yLabel,previousColumn].includes(settings.yLabel))settings.yLabel=(parsed.yLabel||columnName).slice(0,200);
+       }
+     }
+     const item={id:old?.id??Math.max(0,...project.series.map(c=>c.id))+1,name,kind:$("line-kind").value,style:$("line-style").value,color,source,expression:source==="formula"?expression:"",data:source==="data"?data:"",visible:old?.visible??true,...details};
+     if(parsed?.points.length===1 && !kindChosen)item.kind="scatter";
+     if(parsed)projectModel.tableFor(item,parsed);
+     else projectModel.pointsFor(item,settings);
+     const records=old?project.series.map(c=>c.id===old.id?item:c):[...project.series,item];
+     const symbol=commonSymbol(records),previous=commonSymbol(project.series)??"x";
+     if(symbol&&symbol!==previous){
+       settings={...settings};
+       if(settings.xLabel===previous)settings.xLabel=symbol;
+       if(settings.yLabel==="f("+previous+")")settings.yLabel="f("+symbol+")";
+     }
+     commit({...project,settings,series:records});
+     inspector.setSettings(settings);loadEditor(item.id);notify(old?"変更を反映しました":"系列を追加しました");
+   }catch(error){showError(error);}
+ }
+ function mutateSeries(records){try{commit({...project,series:records});}catch(e){notify(e.message);}}
+ function nextDataChannel(){
+   const current=project.series.find(c=>c.id===selection && c.source==="data");
+   if(!current)return;
+   try{
+     const {mapping}=dataEditor.read();
+     const used=new Set(project.series.filter(c=>c.source==="data" && c.data===current.data &&
+       c.mapping?.mode===mapping.mode && c.mapping?.header===mapping.header &&
+       c.mapping?.xColumn===mapping.xColumn && c.mapping?.sampleRate===mapping.sampleRate).map(c=>c.mapping.yColumn));
+     const indices=Array.from($("y-column").options,o=>Number(o.value)).filter(i=>i!==mapping.yColumn && i!==mapping.xColumn);
+     const ordered=[...indices.filter(i=>i>mapping.yColumn),...indices.filter(i=>i<mapping.yColumn)];
+     const next=ordered.find(i=>!used.has(i))??ordered[0];
+     if(next===undefined)return;
+     loadEditor(null);
+     selectSource("data",true);
+     dataEditor.load(current.data,{...mapping,yColumn:next},false);
+     $("line-kind").value=current.kind;
+     $("data-fit").checked=false;
+     $("y-column").focus();
+   }catch(err){showError(err);}
+ }
+ function setupEditor(){
+   const keys=(list)=>list.map(([token,label,hint])=>`<button type="button" data-insert="${token}" title="${hint??label}" aria-label="${hint??label}">${label}</button>`).join("");
+   $("basic-keys").innerHTML=keys([["x","x","変数 x"],["()","( )","かっこ"],["^2","x²","二乗"],["^","xⁿ","累乗"],["sqrt","√","平方根"],["+","＋","加算"],["-","−","減算"],["*","×","乗算"],["/","÷","除算"],["pi","π","円周率"]]);
+   $("function-keys").innerHTML=keys(["sin","cos","tan","exp","abs","ln","log10","min","max","e"].map(k=>[k,k,k==="ln"?"自然対数":k]));
+   bindExpressionInput($("expression"),$("keypad"),()=>submitSeries());
+   parameterEditor=mountParameters($("expression"),$("basic-keys").querySelector('[data-insert="x"]'));
+   dataEditor=mountDataEditor($("xy-data"));
+   $("new-data-channel").onclick=nextDataChannel;
+   $("line-kind").addEventListener("change",()=>{kindChosen=true;});
+   $("data-fit").addEventListener("change",()=>{mayRefit=false;});
+   function updateDataDefaults(){
+     if(!kindChosen)$("line-kind").value=$("data-mode").value==="sampled"?"line":"scatter";
+     if(mayRefit)$("data-fit").checked=true;
+   }
+   for(const field of ["data-mode","x-column","y-column","header-mode"])$(field).addEventListener("change",updateDataDefaults);
+   $("sample-rate").addEventListener("input",updateDataDefaults);
+   $("xy-data").addEventListener("input",()=>{dataRevision++;dataFileStem="";updateDataDefaults();});
+   const colorNames=["深緑","朱","藍","紫","黄土","墨"];
+   $("swatches").innerHTML=palette.map((c,i)=>`<button type="button" class="swatch" data-color="${c}" style="--swatch:${c}" aria-label="${colorNames[i]}" title="${colorNames[i]}"></button>`).join("")+`<label class="custom-color" title="色を指定">${icon("plus")}<input type="color" id="custom-color" aria-label="任意の色"></label>`;
+   $("custom-color").oninput=e=>selectColor(e.target.value);
+   $("series-form").onsubmit=submitSeries;
+   $("series-form").addEventListener("input",()=>showError());
+   $("new-series").onclick=$("clear-editor").onclick=()=>focusEditor(null);
+   $("bulk").onclick=()=>{const visible=!project.series.some(c=>c.visible);mutateSeries(project.series.map(c=>({...c,visible})));};
+   $("series-list").onclick=e=>{
+     const b=e.target.closest("[data-op]");if(!b)return;const id=Number(b.closest(".series-row").dataset.id);
+     if(b.dataset.op==="eye")mutateSeries(project.series.map(c=>c.id===id?{...c,visible:!c.visible}:c));
+     if(b.dataset.op==="edit")focusEditor(id);
+     if(b.dataset.op==="delete"){
+       const c=project.series.find(s=>s.id===id);mutateSeries(project.series.filter(s=>s.id!==id));if(selection===id)loadEditor(null);notify(`「${c.name}」を削除しました · 元に戻せます`);
+     }
+   };
+   $("load-data").onclick=()=>$("data-file").click();
+   $("data-file").onchange=async e=>{
+     const file=e.target.files[0];if(!file)return;
+     e.target.value="";
+     const revision=++dataRevision;
+     try{
+       if(file.size>4e6)throw Error("4 MB 以下のファイルを選んでください。");
+       const data=await readDataFile(file);
+       if(revision!==dataRevision)return;
+       const table=dataEditor.setSourceText(data);
+       dataFileStem=file.name.replace(/\.[^.]+$/,"").slice(0,70);
+       updateDataDefaults();
+       notify(`${table.rowCount.toLocaleString()} 行を読み込みました`);showError();
+     }catch(error){if(revision===dataRevision)showError(error);}
+   };
+ }
+ function showNew(){
+   openDialog("新しい図",`<div class="sample-list"><button data-example="blank">${icon("filePlus")}白紙から作成</button><button data-example="gaussian">${icon("preview")}ガウス関数の比較</button><button data-example="decay">${icon("preview")}減衰振動</button></div><label class="data-fit"><input type="checkbox" id="keep-format"> 現在の図の体裁を引き継ぐ</label>`);
+   $("dialog-content").onclick=e=>{const target=e.target.closest("[data-example]");if(!target)return;try{
+     const next=example(target.dataset.example);if($("keep-format").checked)next.settings={...next.settings,...styleOnly(project.settings)};
+     updateProject(next);dialog.close();notify("新しい図を開きました");
+   }catch(err){notify(err.message);}};
+ }
+ function closeMenu(){ $("file-menu").hidden=true;$("file-open").setAttribute("aria-expanded","false");}
+ function fileAction(action){
+   closeMenu();
+   try{
+     if(action==="new"){showNew();return;}
+     if(action==="load"){$("project-file").click();return;}
+     if(action==="save"){download(new Blob([JSON.stringify(encode(project),null,2)],{type:"application/json"}),stem(project.name)+".plotpress.json");notify("プロジェクトを保存します");return;}
+     if(action==="save-format"){localStorage.setItem(STYLE_KEY,JSON.stringify(styleOnly(project.settings)));notify("この端末に体裁を記憶しました");return;}
+     if(action==="apply-format"){
+       const saved=localStorage.getItem(STYLE_KEY);if(!saved)throw Error("先に「この図の体裁を記憶」を選んでください。");
+       const donor=JSON.parse(saved),style=styleOnly(project.settings);
+       for(const k of Object.keys(style))if(Object.hasOwn(donor,k))style[k]=donor[k];
+       commit({...project,settings:{...project.settings,...style}});inspector.setSettings(project.settings);notify("記憶した体裁を適用しました");
+     }
+   }catch(error){notify(error.message);}
+ }
+ function setupFiles(){
+   $("file-open").onclick=()=>{const opened=$("file-menu").hidden;$("file-menu").hidden=!opened;$("file-open").setAttribute("aria-expanded",String(opened));if(opened){let available=false;try{available=!!localStorage.getItem(STYLE_KEY);}catch{}document.querySelector('[data-file="apply-format"]').disabled=!available;}};
+   $("project-file").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{if(f.size>12e6)throw Error("12 MB 以下のファイルを選んでください。");const p=decode(JSON.parse(await f.text()));updateProject(p);notify("プロジェクトを開きました");}catch(err){notify(err instanceof SyntaxError?"JSON ファイルを読み込めません。":err.message);}finally{e.target.value="";}};
+   $("undo").onclick=()=>historyMove(false);$("redo").onclick=()=>historyMove(true);
+   $("rename").onclick=()=>{openDialog("プロジェクト名",`<form id="name-form"><label>名前<input id="name-field" maxlength="100" required value="${esc(project.name)}"></label><div class="dialog-actions"><button class="action-primary" type="submit">変更する</button></div></form>`);$("name-field").select();$("name-form").onsubmit=e=>{e.preventDefault();const n=$("name-field").value.trim();if(!n)return;commit({...project,name:n});dialog.close();};};
+ }
+ function printFigure(name){
+   const frame=document.createElement("iframe");frame.title="印刷用の図";frame.style.cssText="position:fixed;right:0;bottom:0;width:1px;height:1px;opacity:0;border:0;pointer-events:none";document.body.append(frame);
+   const doc=frame.contentDocument,{widthMm:w,heightMm:h}=project.settings;
+   doc.open();doc.write(`<!doctype html><html lang="ja"><head><meta charset="utf-8"><title>${esc(name)}</title><style>@page{size:${w}mm ${h}mm;margin:0}html,body{margin:0;padding:0;width:${w}mm;height:${h}mm}svg{display:block}</style></head><body>${lastView.svg}</body></html>`);doc.close();
+   const win=frame.contentWindow;win.addEventListener("afterprint",()=>setTimeout(()=>frame.remove(),500),{once:true});
+   setTimeout(()=>{win.focus();win.print();},150);
+ }
+ function openExport(){
+   const choices = {
+     svg:  { label:"SVG",  use:"ベクター編集用" },
+     emf:  { label:"EMF",  use:"Word 用" },
+     pdf:  { label:"PDF",  use:"印刷から保存" },
+     png:  { label:"PNG",  use:"可逆圧縮" },
+     tiff: { label:"TIFF", use:"投稿用の画像" },
+     jpeg: { label:"JPEG", use:"非可逆圧縮" },
+   };
+   const {widthMm,heightMm}=project.settings;
+   const buttons=Object.entries(choices).map(([key,item])=>
+     `<button type="button" data-format="${key}"><span>${item.label}</span><small>${item.use}</small></button>`
+   ).join("");
+   openDialog("図を出力",`
+     <p class="dialog-copy">${esc(project.name)}　<span class="numeric">${number(widthMm)} × ${number(heightMm)} mm</span></p>
+     <div class="format-grid" role="group" aria-label="ファイル形式">${buttons}</div>
+     <label class="dialog-section">ファイル名<input id="export-name" maxlength="120" value="${esc(project.name)}"></label>
+     <div id="dpi-field" class="export-resolution">
+       <label>解像度<select id="export-dpi">${[300,600,1000,1200].map(n=>`<option value="${n}">${n} dpi</option>`).join("")}</select></label>
+       <output id="export-pixels" for="export-dpi" class="numeric"></output>
+     </div>
+     <p id="pdf-hint" class="field-hint" hidden>印刷画面で「PDF に保存」を選び、倍率を 100% にしてください。</p>
+     <p id="emf-hint" class="field-hint" hidden>Windows 版 Word に挿入したら、「図の形式」で幅が ${number(widthMm)} mm になっているか確認してください。</p>
+     <p id="export-error" class="form-error" role="alert" hidden></p>
+     <div class="dialog-actions"><button type="button" class="text-button" data-close>キャンセル</button><button type="button" class="action-primary" id="export-go"></button></div>`);
+   const dpi=$("export-dpi"),error=$("export-error"),go=$("export-go");
+   const pixels=$("export-pixels"),dpiField=$("dpi-field"),pdfHint=$("pdf-hint"),emfHint=$("emf-hint");
+   const formatButtons=dialog.querySelectorAll("[data-format]");
+   dpi.value=String(exportDpi);
+   function sync(){
+     for(const b of formatButtons)b.setAttribute("aria-pressed",String(b.dataset.format===format));
+     const raster=["png","jpeg","tiff"].includes(format);
+     dpiField.hidden=!raster;
+     pdfHint.hidden=format!=="pdf";
+     emfHint.hidden=format!=="emf";
+     error.hidden=true;
+     go.disabled=false;
+     go.innerHTML=icon("download")+(format==="pdf"?"印刷画面へ":"保存する");
+     if(raster){
+       try{
+         const {width,height}=rasterDimensions(widthMm,heightMm,exportDpi);
+         pixels.textContent=`${width.toLocaleString()} × ${height.toLocaleString()} px`;
+       }catch(err){
+         pixels.textContent="";
+         error.textContent=err.message;
+         error.hidden=false;
+         go.disabled=true;
+       }
+     }
+   }
+   for(const b of formatButtons)b.onclick=()=>{format=b.dataset.format;sync();};
+   dpi.onchange=()=>{exportDpi=Number(dpi.value);sync();};
+   sync();
+   go.onclick=async()=>{
+     const filename=stem($("export-name").value||project.name);
+     if(format==="pdf"){dialog.close();printFigure(filename);return;}
+     const chosen=format;
+     go.disabled=true;
+     go.textContent="書き出し中…";
+     for(const b of formatButtons)b.disabled=true;
+     dpi.disabled=true;
+     try{
+       await saveFigure(lastView.curves,{...project.settings,dpi:exportDpi},chosen,filename);
+       if(go===$("export-go")&&dialog.open)dialog.close();
+       notify(`${choices[chosen].label} の保存を開始しました`);
+     }catch(err){
+       sync();
+       error.hidden=false;
+       error.textContent=err.message;
+     }finally{
+       for(const b of formatButtons)b.disabled=false;
+       dpi.disabled=false;
+     }
+   };
+ }
+ function setupView(){
+   $("export").onclick=openExport;
+   $("help").onclick=()=>openDialog("使い方",`<div class="help-body"><h3>数式を描く</h3><p>「系列を追加」で <code>sin(x)</code> などの式を入力し、Enter で描画します。範囲を選んでから ( )、x²、√ を押すと、選んだ部分に適用されます。累乗は ^、三角関数はラジアン、ln は自然対数です。</p><h3>式の係数を指定する</h3><p><code>ax^2</code> と入力すると a の欄が現れます。<code>2</code> を指定すると 2x² を描きます。<code>b/2</code> と入力すると b の欄も現れます。「横軸の変数」を t にすれば、<code>at^2</code> のように書けます。係数は系列ごとに保存されます。</p><h3>実験値を描く</h3><p>「表データ」に測定表を貼り付けるか、CSV・TSVを開き、横軸と縦軸の列を選びます。時刻列のない等間隔の記録は「サンプリングレートから時間を作る」を選び、Hzを入力してください。1,000 Hz なら最初の3点は 0、0.001、0.002 秒です。描画後は「同じ表の別の列を追加」で別のセンサーを重ねられます。</p><h3>図の体裁を揃える</h3><p>「図の体裁」から軸・書体・凡例・用紙を調整します。「ファイル」で体裁を記憶すると、ほかの図にも適用できます。同じ表示を別の端末で再現したいときは、PNG または TIFF を選ぶと描画した文字の形も保存されます。</p><h3>作業を保存する</h3><p>編集内容はこのブラウザーに保存されます。「プロジェクトを保存」で数式と設定をファイルに書き出し、別の端末でも編集を再開できます。</p></div>`);
+   $("expand").onclick=()=>openDialog("図のプレビュー",`<div class="expanded">${lastView.svg}</div>`,true);
+   $("font-shortcut").onclick=()=>{setTool("figure");const tab=$("figure-editor").querySelector('[data-pane="type"]')??Array.from($("figure-editor").querySelectorAll("[data-pane]")).find(b=>b.textContent.includes("文字"));tab?.click();$("figure-editor").scrollIntoView({block:"nearest"});};
+   $("zoom-out").onclick=()=>{zoom=Math.max(.5,zoom-.25);rescale();};$("zoom-in").onclick=()=>{zoom=Math.min(2,zoom+.25);rescale();};$("zoom-fit").onclick=()=>{zoom=1;rescale();};
+   new ResizeObserver(rescale).observe($("artboard"));
+   dialog.addEventListener("close",()=>{$("dialog-content").onclick=null;});
+   dialog.addEventListener("click",e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close();}});
+   document.addEventListener("click",e=>{
+     const b=e.target.closest("button");
+     if(!e.target.closest("#file-menu,#file-open"))closeMenu();
+     if(!b)return;
+     if(b.hasAttribute("data-close"))dialog.close();
+     if(b.dataset.file)fileAction(b.dataset.file);
+     if(b.dataset.tool)setTool(b.dataset.tool);
+     if(b.dataset.source)selectSource(b.dataset.source,true);
+     if(b.dataset.color)selectColor(b.dataset.color);
+   });
+   document.addEventListener("keydown",e=>{
+     if(e.key==="Escape"){if(!$("file-menu").hidden){closeMenu();$("file-open").focus();}return;}
+     if(dialog.open||!(e.ctrlKey||e.metaKey)||e.altKey||e.target.closest('input,textarea,select,[contenteditable="true"]'))return;
+     if(e.key.toLowerCase()==="z"||e.key.toLowerCase()==="y"){e.preventDefault();historyMove(e.shiftKey||e.key.toLowerCase()==="y");}
+     if(e.key.toLowerCase()==="s"){e.preventDefault();fileAction("save");}
+   });
+   document.addEventListener("pointerdown",e=>{
+     const b=e.target.closest(".key-grid button,.action-primary,.export-btn,.control-tabs button,.input-switch button");if(!b||b.disabled||matchMedia("(prefers-reduced-motion:reduce)").matches)return;
+     const el=document.createElement("span"),r=b.getBoundingClientRect();el.className="ripple";el.style.left=e.clientX-r.left+"px";el.style.top=e.clientY-r.top+"px";b.append(el);setTimeout(()=>el.remove(),390);
+   });
+ }
+ icons();setupEditor();setupFiles();setupView();
+ inspector=mountInspector($("figure-editor"),project.settings,(next,change)=>{
+   commit({...project,settings:next},change==="style"?"":"figure");
+ });
+ loadEditor(selection);refresh();if(initialMessage)notify(initialMessage);else persist();
+}
+start();
+
+return {};})();
+})();</script></body></html>
