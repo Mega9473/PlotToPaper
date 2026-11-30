@@ -18,6 +18,13 @@ dialog{color:var(--ink);width:min(465px,calc(100vw - 26px));max-height:88dvh;pad
 @media(max-width:375px){.global-right>#help{display:none}.history{gap:0}.top-text .ico{display:none}.global{padding-inline:9px}.head-tools .numeric{font-size:10px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 .file-menu hr {border:0;border-top:1px solid var(--hair);margin:5px 7px}
+.quick-guide-intro {margin-bottom:.45rem;font-size:1rem;line-height:1.5}
+.quick-guide {margin:0;padding-left:1.55em;font-size:1rem;line-height:1.65}
+.quick-guide li {padding-left:.18em}
+.quick-guide li+li {margin-top:.3em}
+.quick-guide li::marker {color:var(--accent);font-weight:700}
+.quick-guide-note {margin-top:.8rem;color:var(--muted);font-size:.875rem;line-height:1.55}
+.quick-guide-note+.quick-guide-note {margin-top:.25rem}
 .format-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .format-grid button {min-height:60px;align-content:center}
 .format-grid button:hover {border-color:#739080}
@@ -123,7 +130,7 @@ dialog{color:var(--ink);width:min(465px,calc(100vw - 26px));max-height:88dvh;pad
 .pf-inspector .fi-segment button:first-child { border-radius: 12px 5px 5px 12px; }
 .pf-inspector .fi-segment button:last-child { border-radius: 5px 12px 12px 5px; }
 .pf-inspector .fi-segment [aria-pressed=true] { color: #174e42; background: var(--fi-tint); }
-.pf-inspector .fi-tabs button:active, .pf-inspector .fi-segment button:active, .pf-inspector .fi-presets button:active { transform: scale(.96); }
+.pf-inspector .fi-tabs button:active, .pf-inspector .fi-segment button:active, .pf-inspector [data-size-preset]:active { transform: scale(.96); }
 .pf-inspector .fi-section { margin: 0; padding: 18px 0; border: 0; border-bottom: 1px solid #dfe5de; }
 .pf-inspector .fi-section h3 {
   margin: 0 0 12px;
@@ -174,9 +181,23 @@ dialog{color:var(--ink);width:min(465px,calc(100vw - 26px));max-height:88dvh;pad
 .pf-inspector input[type=range]::-moz-range-track { height:5px; border-radius:4px; background:#dde6dd; }
 .pf-inspector input[type=range]::-moz-range-progress { height:5px; background:var(--fi-accent); }
 .pf-inspector input[type=range]::-moz-range-thumb { width:6px; height:17px; border:0; border-radius:3px; background:var(--fi-accent); }
-.pf-inspector .fi-presets { display:flex; flex-wrap:wrap; gap:6px; }
-.pf-inspector .fi-presets button { padding:5px 10px; min-height:31px; border:1px solid var(--fi-stroke); border-radius:16px; background:#fff; color:var(--fi-muted); font-size:12px; transition:background 150ms,transform 150ms; }
-.pf-inspector .fi-presets button[aria-pressed=true] { background:var(--fi-tint); color:var(--fi-accent); border-color:#abc8b9; }
+.pf-inspector .fi-presets { display:grid; gap:12px; }
+.pf-inspector .fi-preset-group { display:grid; gap:5px; min-width:0; }
+.pf-inspector .fi-preset-head { display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 8px; }
+.pf-inspector .fi-preset-head > span { font-size:13px; font-weight:700; }
+.pf-inspector .fi-preset-head > small { color:var(--fi-muted); font-size:11px; line-height:1.4; }
+.pf-inspector .fi-preset-options { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; }
+.pf-inspector button[data-size-preset] {
+  display:grid; gap:2px; place-content:center; width:100%; min-height:52px; padding:6px;
+  border:1px solid var(--fi-stroke); border-radius:10px; background:#fff;
+  font-size:12px; font-weight:650; line-height:1.4; text-align:center;
+  transition:background 150ms,border-color 150ms,transform 150ms;
+}
+.pf-inspector button[data-size-preset] > small { font-size:11px; font-weight:450; color:var(--fi-muted); white-space:nowrap; }
+.pf-inspector button[data-size-preset]:hover { background:var(--fi-soft); border-color:#abc8b9; }
+.pf-inspector button[data-size-preset][aria-pressed=true] { background:var(--fi-tint); color:var(--fi-accent); border-color:#abc8b9; }
+.pf-inspector button[data-width] { display:flex; gap:5px; min-height:36px; border-radius:16px; }
+.pf-inspector .fi-size-feedback { margin:0; color:#863624; font-size:13px; line-height:1.5; }
 .pf-inspector .fi-margins { gap:10px 14px; }
 .pf-inspector .fi-margins .fi-readout > input { width:3.5em; }
 .pf-inspector .fi-reset { display:inline-flex; align-items:center; gap:6px; padding:7px 4px; min-height:35px; margin-top:8px; border:0; background:transparent; font-size:12px; color:var(--fi-muted); }
@@ -187,11 +208,112 @@ dialog{color:var(--ink);width:min(465px,calc(100vw - 26px));max-height:88dvh;pad
   .pf-inspector *, .pf-inspector *::after { transition-duration: 0s !important; animation-duration: 0s !important; }
 }
 
+
+.preview-pan-plane {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+}
+
+.artboard.preview-panning {
+  cursor: grabbing;
+  user-select: none;
+}
+
+.artboard:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+/* The anchor can stay in a clipped panel while the help card uses the top layer. */
+.control-hint {
+  display:inline-grid;
+  place-items:center;
+  flex:0 0 24px;
+  width:24px;
+  height:24px;
+  padding:0;
+  border:0;
+  border-radius:50%;
+  color:#4d655a;
+  background:transparent;
+}
+.control-hint .ico { width:16px; height:16px; }
+.control-hint:hover,.control-hint[aria-expanded=true] { color:var(--accent); background:var(--tint); }
+.control-help-pair { display:flex; align-items:center; gap:3px; min-width:0; }
+.control-help-full > :first-child,.control-help-menu > :first-child,.control-help-select > :first-child {
+  flex:1;
+  width:auto;
+  min-width:0;
+}
+.control-help-pair:has(> :first-child[hidden]) { display:none; }
+.control-help-heading { margin-bottom:12px; gap:5px; }
+.pf-inspector .control-help-heading h3 { margin:0; }
+.control-help-heading + :is(.fi-field,.fi-slider,.fi-switch,.fi-subhead) { margin-top:0; }
+.pf-inspector .fi-style .control-help-select { width:100%; }
+.control-help-formats { align-items:flex-start; }
+.control-help-formats > .control-hint { margin-top:16px; }
+.control-help-menu .control-hint { width:24px; padding:0; justify-content:center; }
+.control-help-submit { margin-top:15px; }
+.control-help-submit > #plot-submit { margin:0; }
+.control-help-new { position:relative; justify-content:center; }
+.control-help-new > #new-series { padding-inline-start:38px; }
+.control-help-new > .control-hint { margin-inline-end:12px; }
+.control-tabs > .control-hint,.input-switch > .control-hint {
+  flex:0 0 24px;
+  align-self:center;
+  height:24px;
+  border-radius:50%;
+}
+.formula-heading > label:first-child + .control-hint { margin-inline-end:auto; }
+.data-preview-heading > .control-hint { height:22px; }
+.fi-preset-head .control-hint { margin-inline-start:2px; }
+.control-help-popup {
+  position:fixed;
+  inset:auto;
+  z-index:90;
+  width:max-content;
+  max-width:min(246px,calc(100vw - 20px));
+  padding:10px 12px;
+  margin:0;
+  border:1px solid #c7d7cd;
+  border-radius:12px;
+  background:#fcfdfa;
+  box-shadow:0 8px 26px #263d343b;
+  color:var(--ink);
+  overflow-wrap:anywhere;
+}
+.control-help-popup strong { display:block; margin-bottom:3px; font-size:13px; line-height:1.4; }
+.control-help-popup p { font-size:13px; line-height:1.65; color:#495e52; }
+
+@media (max-width:760px) {
+  .global .control-hint { width:21px; flex-basis:21px; }
+  .global .control-help-pair { gap:1px; }
+  .global .wordmark { min-width:0; }
+  .global .wordmark span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .global-right { flex:none; }
+  .control-help-fonts { min-width:0; }
+  .control-help-fonts > #font-shortcut { min-width:0; padding-inline:5px; gap:4px; }
+  .preview-foot .zoom { flex:none; }
+}
+@media (max-width:390px) {
+  .global { gap:4px; }
+  .global .file-menu { left:min(110px,calc(100% - 267px)); width:256px; }
+  .global .wordmark svg { display:none; }
+  .global .wordmark span { font-size:20px; }
+  .global .global-right > #help { display:inline-flex; width:25px; }
+  .global .history .icon-button { width:23px; }
+}
+@media (max-width:360px) {
+  .global .global-right > #help { display:none; }
+}
 </style></head>
 <body><a class="skip" href="#main">編集画面へ</a>
 <header class="global"><div class="wordmark"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="9" fill="#215f53"/><g fill="none" stroke="white" stroke-width="1.9" stroke-linecap="round"><path d="M7 29h26M7 26c7 0 8-17 14-17s6 17 12 17"/><path d="M7 22c7 0 8-8 14-8s6 8 12 8" opacity=".72"/></g></svg><span>Plotpress</span></div>
 <div class="divider"></div><button type="button" class="top-text" id="file-open" aria-expanded="false" aria-controls="file-menu">ファイル <i data-i="chevron"></i></button>
-<div id="file-menu" class="file-menu" hidden><button data-file="new"><i data-i="filePlus"></i>新しい図</button><button data-file="load"><i data-i="folder"></i>プロジェクトを開く</button><button data-file="save"><i data-i="save"></i>プロジェクトを保存</button><hr><button data-file="save-format"><i data-i="sliders"></i>この図の体裁を記憶</button><button data-file="apply-format"><i data-i="type"></i>記憶した体裁を適用</button></div><input id="project-file" type="file" accept=".json,application/json" hidden>
+<div id="file-menu" class="file-menu" hidden><button data-file="new"><i data-i="filePlus"></i>新しい図</button><button data-file="load"><i data-i="folder"></i>プロジェクトを開く</button><button data-file="save"><i data-i="save"></i>プロジェクトを保存</button><hr><button data-file="save-format"><i data-i="sliders"></i>この図の体裁を記憶</button><button data-file="apply-format"><i data-i="type"></i>記憶した体裁を適用</button><hr><button data-file="help"><i data-i="help"></i>使い方</button></div><input id="project-file" type="file" accept=".json,application/json" hidden>
 <div class="global-right"><div class="history"><button class="icon-button" id="undo" title="元に戻す (Ctrl+Z)" aria-label="元に戻す"><i data-i="undo"></i></button><button class="icon-button" id="redo" title="やり直す (Ctrl+Shift+Z)" aria-label="やり直す"><i data-i="redo"></i></button></div><span class="divider"></span><button class="icon-button" id="help" title="使い方" aria-label="使い方"><i data-i="help"></i></button><button class="export-btn" id="export"><i data-i="download"></i><span>図を出力</span></button></div></header>
 <main id="main"><section class="project-head"><div class="project-titles"><div class="doc-type"><i data-i="document"></i> 作図プロジェクト</div><div class="project-name"><h1 id="pname"></h1><button class="icon-button" id="rename" title="プロジェクト名を変更" aria-label="プロジェクト名を変更"><i data-i="edit"></i></button></div></div><span id="save-status" class="save-status"><i data-i="saved"></i><span>この端末に保存</span></span></section>
 <div class="workspace"><div class="output-column">
@@ -1873,6 +1995,33 @@ const { defaultFigureSettings } = modules["figure"];
 const { figureStyles, matchFigureStyle } = modules["figure-styles"];
 let inspectorCount = 0;
 
+const sizePresets = [
+  {
+    id: "word-column", app: "Word", label: "2段組・片段", widthMm: 73.25, heightMm: 55,
+    typography: { fontSizePt: 10, axisWidthPt: 0.75, lineWidthPt: 1.25 },
+  },
+  {
+    id: "word-full", app: "Word", label: "1段組・本文幅", widthMm: 159.2, heightMm: 90,
+    typography: { fontSizePt: 11, axisWidthPt: 0.85, lineWidthPt: 1.4 },
+  },
+  {
+    id: "powerpoint-wide", app: "PowerPoint", label: "スライド中央", widthMm: 240, heightMm: 135,
+    typography: { fontSizePt: 20, axisWidthPt: 1.25, lineWidthPt: 2.25 },
+  },
+  {
+    id: "powerpoint-compact", app: "PowerPoint", label: "横に2枚並べる", widthMm: 144, heightMm: 81,
+    typography: { fontSizePt: 16, axisWidthPt: 1, lineWidthPt: 1.8 },
+  },
+  { id: "paper-column", app: "論文の汎用サイズ", label: "片段", widthMm: 80, oldWidth: true },
+  { id: "paper-full", app: "論文の汎用サイズ", label: "両段幅", widthMm: 160, oldWidth: true },
+];
+
+function matchesSizePreset(settings, preset) {
+  return settings.widthMm === preset.widthMm
+    && (preset.heightMm === undefined || settings.heightMm === preset.heightMm)
+    && Object.entries(preset.typography ?? {}).every(([key,value]) => settings[key] === value);
+}
+
 function mountInspector(container, initialSettings, onChange) {
   const prefix = "figure-format-" + (++inspectorCount);
   const base = { ...defaultFigureSettings };
@@ -1887,7 +2036,7 @@ function mountInspector(container, initialSettings, onChange) {
   let manualSteps = { xStep: current.xStep ?? 1, yStep: current.yStep ?? 1 };
 
   const fields = {
-    widthMm: { text: "幅", unit: "mm", min: 45, max: 300, step: 0.5 },
+    widthMm: { text: "幅", unit: "mm", min: 45, max: 300, step: 0.05 },
     heightMm: { text: "高さ", unit: "mm", min: 40, max: 300, step: 0.5 },
     marginTopMm: { text: "上", unit: "mm", min: 0, max: 24, step: 0.25 },
     marginBottomMm: { text: "下", unit: "mm", min: 0, max: 24, step: 0.25 },
@@ -1914,6 +2063,13 @@ function mountInspector(container, initialSettings, onChange) {
   const section = (title, contents) => `<section class="fi-section"><h3>${title}</h3>${contents}</section>`;
   const pair = (left, right) => `<div class="fi-pair">${left}${right}</div>`;
   const tick = (key, axis) => `<div class="fi-tick-row"><label for="${ids(key)}">${axis}</label><input id="${ids(key)}" data-key="${key}" type="number" aria-label="${axis}の目盛間隔" step="any" placeholder="自動">${switchField(key, "自動", axis + "の目盛間隔を自動調整")}</div>`;
+  const presetGroup = (app, note = "") => `<div class="fi-preset-group" role="group" aria-label="${app}">
+    <div class="fi-preset-head"><span>${app}</span>${note ? `<small>${note}</small>` : ""}</div>
+    <div class="fi-preset-options">${sizePresets.filter(preset => preset.app === app).map(({ id, label, widthMm, heightMm, typography, oldWidth }) => `<button type="button" data-size-preset="${id}" ${oldWidth ? `data-width="${widthMm}"` : ""} aria-pressed="false">
+      <span>${label}</span><small class="numeric">${widthMm}${heightMm ? ` × ${heightMm}` : ""} mm</small>
+      ${typography ? `<small>文字 ${typography.fontSizePt} pt</small>` : ""}
+    </button>`).join("")}</div>
+  </div>`;
   const panes = {
     axis: section("軸ラベル", pair(input("xLabel", "横軸ラベル", "text", "x"), input("yLabel", "縦軸ラベル", "text", "y")))
       + section("表示範囲", `<div class="fi-subhead"><span>横軸</span></div>${pair(input("xMin", "横軸の最小値"), input("xMax", "横軸の最大値"))}
@@ -1933,7 +2089,12 @@ function mountInspector(container, initialSettings, onChange) {
       + section("凡例", segment("legendPosition", "表示位置", [["top","上"],["bottom","下"],["none","非表示"]])
           + select("legendAlign", "整列", [["left","左揃え"],["center","中央揃え"],["right","右揃え"]])
           + select("legendColumns", "1 行の項目数", [[0,"自動で折り返す"], ...[1,2,3,4,5,6].map(n => [n, `${n} 項目`])])),
-    paper: section("図のサイズ", `<div class="fi-presets" role="group" aria-label="段幅プリセット"><button type="button" data-width="80">片段 80 mm</button><button type="button" data-width="160">両段 160 mm</button></div>
+    paper: section("図のサイズ", `<div class="fi-presets">
+          ${presetGroup("Word", "A4・左右余白25.4 mm・段間12.7 mmの目安")}
+          ${presetGroup("PowerPoint", "16:9 スライドの配置例")}
+          ${presetGroup("論文の汎用サイズ")}
+          <p class="fi-size-feedback" role="status" hidden></p>
+          </div>
           ${slider("widthMm")}${slider("heightMm")}${switchField("aspect","縦横比を固定")}`)
       + section("外側の余白", `<div class="fi-margins">${["marginTopMm","marginBottomMm","marginLeftMm","marginRightMm"].map(slider).join("")}</div>`)
   };
@@ -1961,6 +2122,7 @@ function mountInspector(container, initialSettings, onChange) {
   const numberValue = el => el.value === "" ? NaN : el.valueAsNumber;
   const exactValue = value => Number.isFinite(value) ? String(Number(value.toPrecision(12))) : "";
   const notifications = container.querySelector(".fi-feedback");
+  const sizeFeedback = container.querySelector(".fi-size-feedback");
   const styleSelect = container.querySelector("[data-figure-style]");
   const styleHint = container.querySelector(".fi-style-hint");
   const keyInputs = new Map(all("[data-key]").map(el => [el.dataset.key, el]));
@@ -2001,12 +2163,17 @@ function mountInspector(container, initialSettings, onChange) {
       el.style.setProperty("--fi-fill", `${Math.max(0, Math.min(100, pct))}%`);
     }
     for (const el of all("[data-choice]")) el.setAttribute("aria-pressed", String(draft[el.dataset.choice] === el.dataset.value));
-    for (const el of all("[data-width]")) el.setAttribute("aria-pressed", String(draft.widthMm === Number(el.dataset.width)));
+    for (const el of all("[data-size-preset]")) {
+      const preset = sizePresets.find(item => item.id === el.dataset.sizePreset);
+      el.setAttribute("aria-pressed", String(matchesSizePreset(draft,preset)));
+    }
     const toggles = { grid:draft.grid, yAuto:auto, xStep:draft.xStep === null, yStep:draft.yStep === null, aspect:lockAspect };
     for (const el of all("[data-toggle]")) el.checked = !!toggles[el.dataset.toggle];
   }
 
   function setError(message = "", key) {
+    sizeFeedback.hidden = true;
+    sizeFeedback.textContent = "";
     notifications.textContent = message;
     notifications.hidden = !message;
     for (const [k, el] of keyInputs) {
@@ -2025,23 +2192,30 @@ function mountInspector(container, initialSettings, onChange) {
   }
 
   function rejectChange(message, key, group) {
-    if (group === "style") {
+    if (group === "style" || group === "size") {
       draft = { ...current };
       sync();
       setError();
-      syncStyle(message);
+      syncStyle(group === "style" ? message : "");
+      if (group === "size") {
+        sizeFeedback.textContent = message.replace(/[。．]+$/u, "");
+        sizeFeedback.hidden = false;
+      }
       return;
     }
     syncStyle();
     setError(message,key);
   }
 
-  function validate() {
-    for (const [key, spec] of Object.entries(fields)) {
+  function validate(group) {
+    const keys = group === "size" ? ["widthMm","heightMm"].filter(key => draft[key] !== current[key]) : Object.keys(fields);
+    for (const key of keys) {
+      const spec = fields[key];
       if (!Number.isFinite(draft[key]) || draft[key] < spec.min || draft[key] > spec.max) {
         return [key, `${spec.text}は ${spec.min}〜${spec.max} ${spec.unit} で指定してください。`];
       }
     }
+    if (group === "size") return null;
     for (const [low, high, axis] of [["xMin","xMax","横軸"],["yMin","yMax","縦軸"]]) {
       if (low === "yMin" && draft[low] === null && draft[high] === null) continue;
       if (!Number.isFinite(draft[low])) return [low, `${axis}の最小値を入力してください。`];
@@ -2062,7 +2236,7 @@ function mountInspector(container, initialSettings, onChange) {
     sync(origin);
     // Presets add trusted values to a committed figure, including figures imported
     // with dimensions outside the bounds of the manual controls.
-    const issue = group === "style" ? null : validate();
+    const issue = group === "style" ? null : validate(group);
     if (issue) {
       rejectChange(issue[1],issue[0],group);
       return;
@@ -2071,6 +2245,7 @@ function mountInspector(container, initialSettings, onChange) {
       const next = { ...draft };
       onChange(next,group);
       current = next;
+      if (group === "size") aspectRatio = next.widthMm / next.heightMm;
       if (next.yMin !== null) {
         manualY = [next.yMin, next.yMax];
         hasManualY = true;
@@ -2089,6 +2264,26 @@ function mountInspector(container, initialSettings, onChange) {
       if (key === "widthMm") draft.heightMm = Number((value / aspectRatio).toFixed(3));
       else draft.widthMm = Number((value * aspectRatio).toFixed(3));
     }
+  }
+
+  function applySizePreset(button) {
+    const preset = sizePresets.find(item => item.id === button.dataset.sizePreset);
+    const { widthMm, heightMm, typography } = preset;
+    draft = { ...current };
+    if (matchesSizePreset(current,preset)) {
+      setError();
+      sync();
+      syncStyle();
+      return;
+    }
+    if (heightMm === undefined) {
+      if (widthMm !== current.widthMm) setDimension("widthMm", widthMm);
+    } else {
+      draft.widthMm = widthMm;
+      draft.heightMm = heightMm;
+    }
+    Object.assign(draft,typography);
+    publish(button,"size");
   }
 
   function handleInput(el) {
@@ -2135,10 +2330,9 @@ function mountInspector(container, initialSettings, onChange) {
     const button = e.target.closest("button");
     if (!button || !container.contains(button)) return;
     if (button.dataset.pane) { selectPane(button.dataset.pane); return; }
+    if (button.dataset.sizePreset) { applySizePreset(button); return; }
     if (button.dataset.choice) {
       draft[button.dataset.choice] = button.dataset.value;
-    } else if (button.dataset.width) {
-      setDimension("widthMm", Number(button.dataset.width));
     } else if (button.hasAttribute("data-reset")) {
       for (const key of paneKeys[pane]) draft[key] = base[key];
       if (pane === "axis") { manualY = [0,1]; hasManualY = false; manualSteps = {xStep:1,yStep:1}; }
@@ -2599,6 +2793,306 @@ function model(){
 const projectModel = model();
 
 return {projectModel};})();
+modules["preview-pan"]=(()=>{
+function mountPreviewPan(stage) {
+  const sheet = stage.querySelector(".sheet");
+  const plane = stage.ownerDocument.createElement("div");
+  plane.className = "preview-pan-plane";
+  plane.append(sheet);
+  stage.append(plane);
+  stage.setAttribute("role", "region");
+  stage.setAttribute("aria-label", "図のプレビュー");
+
+  let drag = null;
+  let previousBounds = [0, 0];
+  const scrollBounds = () => [
+    stage.scrollWidth - stage.clientWidth,
+    stage.scrollHeight - stage.clientHeight,
+  ];
+
+  function layout(zoom) {
+    if (zoom <= 1) {
+      plane.style.removeProperty("width");
+      plane.style.removeProperty("height");
+      stage.removeAttribute("tabindex");
+      stage.scrollLeft = 0;
+      stage.scrollTop = 0;
+      previousBounds = [0, 0];
+      endDrag();
+      return;
+    }
+
+    const style = getComputedStyle(stage);
+    const width = stage.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+    const height = stage.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom);
+    if (width <= 0 || height <= 0) return;
+
+    const oldX = previousBounds[0] ? stage.scrollLeft / previousBounds[0] : 0.5;
+    const oldY = previousBounds[1] ? stage.scrollTop / previousBounds[1] : 0.5;
+    // Leave room to move even along the axis where a narrow or wide figure already fits.
+    const gutter = size => Math.min(96, Math.max(24, Math.round(size * (zoom - 1) * 0.38)));
+    const figure = sheet.getBoundingClientRect();
+    plane.style.width = Math.ceil(Math.max(width, figure.width) + 2 * gutter(width)) + "px";
+    plane.style.height = Math.ceil(Math.max(height, figure.height) + 2 * gutter(height)) + "px";
+    stage.tabIndex = 0;
+    previousBounds = scrollBounds();
+    stage.scrollLeft = previousBounds[0] * oldX;
+    stage.scrollTop = previousBounds[1] * oldY;
+  }
+
+  function center() {
+    endDrag();
+    const [x, y] = scrollBounds();
+    stage.scrollLeft = x / 2;
+    stage.scrollTop = y / 2;
+  }
+
+  function endDrag() {
+    if (!drag) return;
+    const { pointerId } = drag;
+    drag = null;
+    stage.classList.remove("preview-panning");
+    if (stage.hasPointerCapture(pointerId)) stage.releasePointerCapture(pointerId);
+  }
+
+  stage.addEventListener("pointerdown", event => {
+    if (event.pointerType !== "mouse" || event.button !== 1) return;
+    event.preventDefault();
+    if (!previousBounds.some(max => max > 0)) return;
+    drag = {
+      pointerId: event.pointerId,
+      x: event.clientX, y: event.clientY,
+      left: stage.scrollLeft, top: stage.scrollTop,
+    };
+    stage.setPointerCapture(event.pointerId);
+    stage.classList.add("preview-panning");
+  });
+
+  // Some browsers start middle-button autoscroll from mouse events.
+  for (const type of ["mousedown", "auxclick"]) {
+    stage.addEventListener(type, event => {
+      if (event.button === 1) event.preventDefault();
+    });
+  }
+  stage.addEventListener("pointermove", event => {
+    if (drag?.pointerId !== event.pointerId) return;
+    if (!(event.buttons & 4)) {
+      endDrag();
+      return;
+    }
+    stage.scrollLeft = drag.left + drag.x - event.clientX;
+    stage.scrollTop = drag.top + drag.y - event.clientY;
+  });
+  for (const type of ["pointerup", "pointercancel", "lostpointercapture"]) {
+    stage.addEventListener(type, event => {
+      if (drag?.pointerId === event.pointerId) endDrag();
+    });
+  }
+  stage.addEventListener("mouseup", event => {
+    if (event.button === 1) endDrag();
+  });
+  stage.ownerDocument.defaultView.addEventListener("blur", endDrag);
+
+  return { layout, center };
+}
+
+return {mountPreviewPan};})();
+modules["control-help"]=(()=>{
+const { icon } = modules["icons"];
+const pageHelp = [
+  ["#file-open", "ファイル", "図を新規作成したり、編集用のプロジェクトを開いたり保存できる", "pair"],
+  ["[data-file='new']", "新しい図", "白紙か見本から新しい図を作る", "pair menu"],
+  ["[data-file='load']", "プロジェクトを開く", "保存したプロジェクトを読み込んで編集を続ける", "pair menu"],
+  ["[data-file='save']", "プロジェクトを保存", "数式・表データ・体裁をまとめて編集用ファイルに保存する", "pair menu"],
+  ["[data-file='save-format']", "体裁を記憶", "軸や書体、サイズなどの設定をこのブラウザーに記憶する", "pair menu"],
+  ["[data-file='apply-format']", "記憶した体裁を適用", "記憶した書体やサイズを今の図に使う", "pair menu"],
+  ["[data-file='help']", "使い方", "最初に出る短い案内を開く", "pair menu"],
+  [".history", "元に戻す・やり直す", "左で直前の変更を取り消す。右で取り消した変更を戻す", "inside"],
+  ["#export", "図を出力", "今の図を書き出す。形式はWord向けEMF、SVG、TIFFなどから選べる", "pair"],
+  ["#rename", "プロジェクト名", "作図プロジェクトの名前を変える"],
+  ["#expand", "大きく見る", "図全体をダイアログで大きく表示する"],
+  ["#font-shortcut", "書体と文字サイズ", "クリックして文字・凡例の設定を開く", "pair fonts"],
+  [".zoom", "表示倍率と移動", "＋／−で拡大・縮小、倍率を押すと中央に戻る。ホイールボタンを押したまま動かすと図を移動できる", "inside"],
+  ["#bulk", "系列の操作", "一括で表示を切り替える。各系列の目で表示、鉛筆で編集、ごみ箱で削除", "pair"],
+  ["#new-series", "系列を追加", "今の図に別の数式や測定データを重ねる", "pair full new"],
+  [".control-tabs", "編集パネル", "系列の編集でデータや線を変更。図の体裁で軸・書体・用紙を調整", "inside"],
+  ["#clear-editor", "新しい系列", "入力欄を空にして次の系列を追加する", "pair"],
+  [".input-switch", "系列の入力方法", "数式を入力するか、CSVなどの表データを使うか選ぶ", "inside"],
+  ["#formula-pane .formula-heading > label:first-child", "数式の入力と関数キー", "例 ax^2 + b。横軸の変数は x から変更でき、係数の値は式の下で指定する。記号や関数はキーから入力できる"],
+  ["#load-data", "CSVを開く", "CSV・TSVのファイルを選ぶ。表をそのまま貼り付けても使える", "pair"],
+  [".data-preview-heading", "列と見出し", "X・Yの列を選ぶ。時刻列がない等間隔データは測定時の周波数をHzで指定する", "inside"],
+  ["#new-data-channel", "同じ表の別の列", "同じ横軸で、別のセンサー列を系列として追加する", "pair"],
+  ["#hex", "線の色", "色見本で選ぶ。＋で任意の色を指定する", "pair"],
+  ["#plot-submit", "図に反映", "入力した系列を描く。既存の系列を編集中なら、その系列を更新する", "pair full submit"],
+  ["[data-figure-style]", "分野のスタイル", "分野に合わせて書体・軸・線・凡例の見た目をまとめて設定する", "pair select"],
+  [".fi-tabs", "体裁の設定", "軸で範囲と目盛、文字・凡例で書体と配置、用紙でサイズと余白を調整", "pair full"],
+  ["[data-panel='axis'] .fi-section:nth-child(3) h3", "目盛と補助線", "目盛の間隔や向き、補助線の有無を設定する", "pair heading"],
+  ["[data-panel='axis'] .fi-section:nth-child(4) h3", "軸線", "枠の形を選び、軸線と系列の太さを調整する", "pair heading"],
+  [".fi-preset-group[aria-label='Word'] .fi-preset-head > span", "Word用テンプレート", "段幅に合わせた幅と、図の高さをまとめて設定。適用後も高さを調整できます"],
+  [".fi-preset-group[aria-label='PowerPoint'] .fi-preset-head > span", "PowerPoint用テンプレート", "スライドに置く図の寸法を選ぶ。文字は16〜20 pt、線は投影でも見やすい太さに"],
+  ["[data-panel='paper'] .fi-section:last-child h3", "外側の余白", "図の上下左右に空ける幅を調整する", "pair heading"],
+  [".fi-reset", "設定を初期値に戻す", "開いているタブの設定を初期値に戻す", "pair"],
+];
+
+const exportHelp = [
+  [".format-grid", "保存形式", "EMFはWindowsのWord向け。SVGは拡大に強い。投稿用画像はTIFFやPNG。PDFは印刷画面から保存", "pair full formats"],
+  ["#export-go", "保存を開始", "選んだ形式とサイズで保存する。画像形式は指定した解像度を使う", "pair"],
+];
+
+function mountControlHelp() {
+  const docs = new WeakMap();
+  const popup = document.createElement("div");
+  popup.id = "control-help-popup";
+  popup.className = "control-help-popup";
+  popup.setAttribute("role", "tooltip");
+  popup.setAttribute("popover", "manual");
+  popup.hidden = true;
+  const title = document.createElement("strong");
+  const detail = document.createElement("p");
+  popup.append(title,detail);
+  document.body.append(popup);
+
+  let active = null;
+  let pinned = false;
+  let closeTimer;
+
+  function addMarkers(scope, items) {
+    for (const [selector, heading, copy, arrangement = "next"] of items) {
+      const target = scope.querySelector(selector);
+      if (!target || target.dataset.helpMarked) continue;
+      target.dataset.helpMarked = "true";
+      const marker = document.createElement("button");
+      marker.type = "button";
+      marker.className = "control-hint";
+      marker.setAttribute("aria-label",heading + "のヘルプ");
+      marker.setAttribute("aria-controls",popup.id);
+      marker.setAttribute("aria-expanded","false");
+      marker.innerHTML = icon("help");
+      docs.set(marker,{ heading, copy });
+      const [placement, ...modifiers] = arrangement.split(" ");
+      if (placement === "pair") {
+        const pair = document.createElement("div");
+        pair.classList.add("control-help-pair", ...modifiers.map(value => "control-help-" + value));
+        target.before(pair);
+        pair.append(target,marker);
+      } else if (placement === "inside") {
+        target.append(marker);
+      } else target.after(marker);
+    }
+  }
+
+  function hide() {
+    clearTimeout(closeTimer);
+    if (!active) return;
+    active.setAttribute("aria-expanded","false");
+    active.removeAttribute("aria-describedby");
+    if (typeof popup.hidePopover === "function") popup.hidePopover();
+    popup.hidden = true;
+    active = null;
+    pinned = false;
+  }
+
+  function reposition() {
+    if (!active) return;
+    const viewport = window.visualViewport;
+    const left = viewport?.offsetLeft ?? 0;
+    const top = viewport?.offsetTop ?? 0;
+    const right = left + (viewport?.width ?? document.documentElement.clientWidth);
+    const bottom = top + (viewport?.height ?? document.documentElement.clientHeight);
+    const anchor = active.getBoundingClientRect();
+    if (!anchor.width || anchor.bottom < top || anchor.top > bottom) {
+      hide();
+      return;
+    }
+    popup.style.maxWidth = Math.min(246,right-left-20) + "px";
+    const {width,height} = popup.getBoundingClientRect();
+    const below = anchor.bottom + 6;
+    const above = anchor.top - height - 6;
+    const y = below + height > bottom-10 && above >= top+10 ? above : below;
+    popup.style.left = Math.max(left+10, Math.min(anchor.left+anchor.width/2-width/2,right-width-10)) + "px";
+    popup.style.top = Math.max(top+10,Math.min(y,bottom-height-10)) + "px";
+  }
+
+  function show(marker, keep = false) {
+    clearTimeout(closeTimer);
+    if (active === marker) {
+      pinned ||= keep;
+      return;
+    }
+    if (active) hide();
+    const item = docs.get(marker);
+    active = marker;
+    pinned = keep;
+    title.textContent = item.heading;
+    detail.textContent = item.copy;
+    (marker.closest("dialog[open]") || document.body).append(popup);
+    popup.hidden = false;
+    if (typeof popup.showPopover === "function") popup.showPopover();
+    marker.setAttribute("aria-describedby",popup.id);
+    marker.setAttribute("aria-expanded","true");
+    reposition();
+  }
+
+  function findMarker(node) { return node?.closest?.(".control-hint"); }
+
+  function scheduleHide() {
+    clearTimeout(closeTimer);
+    closeTimer = setTimeout(() => {
+      if (!pinned && active !== document.activeElement) hide();
+    },110);
+  }
+
+  document.addEventListener("pointerover", event => {
+    if (event.pointerType === "touch") return;
+    const marker = findMarker(event.target);
+    if (marker && docs.has(marker) && findMarker(event.relatedTarget) !== marker) show(marker);
+    else if (popup.contains(event.target)) clearTimeout(closeTimer);
+  });
+  document.addEventListener("pointerout", event => {
+    if (!active || event.pointerType === "touch") return;
+    if (findMarker(event.target) === active && findMarker(event.relatedTarget) !== active ||
+        popup.contains(event.target) && !popup.contains(event.relatedTarget)) scheduleHide();
+  });
+  document.addEventListener("focusin", event => {
+    const marker = findMarker(event.target);
+    if (marker && docs.has(marker)) show(marker);
+    else hide();
+  });
+  document.addEventListener("pointerdown", event => {
+    if (active && findMarker(event.target) !== active && !popup.contains(event.target)) hide();
+  });
+  document.addEventListener("click", event => {
+    const marker = findMarker(event.target);
+    if (!marker || !docs.has(marker)) return;
+    if (active === marker && pinned) hide();
+    else show(marker,true);
+  });
+  document.addEventListener("keydown", event => {
+    if (!active || event.key !== "Escape") return;
+    event.preventDefault();
+    event.stopPropagation();
+    hide();
+  },true);
+  document.addEventListener("scroll",reposition,true);
+  window.addEventListener("resize",reposition);
+  window.visualViewport?.addEventListener("resize",reposition);
+  window.visualViewport?.addEventListener("scroll",reposition);
+  document.querySelector("#dialog")?.addEventListener("close",() => {
+    hide();
+    document.body.append(popup);
+  });
+
+  addMarkers(document,pageHelp);
+  return {
+    refreshDialog() {
+      hide();
+      const dialog = document.querySelector("#dialog[open]");
+      if (dialog) addMarkers(dialog,exportHelp);
+    },
+  };
+}
+
+return {mountControlHelp};})();
 modules["app"]=(()=>{
 const { icon,icons } = modules["icons"];
 const { bindExpressionInput,readDataFile } = modules["input"];
@@ -2607,6 +3101,8 @@ const { mountInspector } = modules["inspector"];
 const { projectModel } = modules["project"];
 const { mountParameters } = modules["parameters"];
 const { saveFigure, rasterDimensions } = modules["figure"];
+const { mountPreviewPan } = modules["preview-pan"];
+const { mountControlHelp } = modules["control-help"];
 function start(){
  const $=id=>document.getElementById(id);
  const esc=v=>String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -2618,7 +3114,9 @@ function start(){
  let past=[],future=[],lastGroup="",lastEdit=0,lastRows=null;
  let exportDpi=600;
  let parameterEditor,dataEditor,dataRevision=0,dataFileStem="",kindChosen=false,mayRefit=false;
+ let controlHelp;
  const dialog=$("dialog");
+ const previewPan=mountPreviewPan($("artboard"));
  const rowMap=new Map();
  const number=n=>Number(n.toFixed(2)).toString();
  function notify(text){
@@ -2630,6 +3128,23 @@ function start(){
  }
  function openDialog(title,html,wide=false){
    $("dialog-title").textContent=title;$("dialog-content").innerHTML=html;icons($("dialog-content"));dialog.classList.toggle("large-dialog",wide);dialog.showModal();
+   controlHelp?.refreshDialog();
+ }
+ function openHelp(){
+   openDialog("使い方",`<p class="quick-guide-intro">「系列を追加」で入力方法を選ぶ</p>
+   <ul class="quick-guide">
+     <li><strong>数式</strong>　<code>sin(x)</code> などを入力</li>
+     <li><strong>表データ</strong>　CSV・TSVを開くか、表を貼り付け</li>
+   </ul>
+   <p class="quick-guide-note">数式と測定データは同じ図に重ねられます</p>
+   <p class="quick-guide-note">「図の体裁」で整えたら「図を出力」</p>
+   <div class="dialog-actions"><button type="button" class="action-primary" data-close autofocus>作図を始める</button></div>`);
+ }
+ function showFirstHelp(){
+   const key="plotpress.quick-start.v1";
+   try{if(localStorage.getItem(key))return;}catch{}
+   openHelp();
+   try{localStorage.setItem(key,"1");}catch{}
  }
  function download(blob,name){const url=URL.createObjectURL(blob),a=document.createElement("a");a.download=name;a.href=url;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);}
  const stem=name=>name.trim().replace(/[<>:"/\\|?*\x00-\x1f]/g,"_")||"figure";
@@ -2637,6 +3152,7 @@ function start(){
    const stage=$("artboard"),p=getComputedStyle(stage),usableW=stage.clientWidth-parseFloat(p.paddingLeft)-parseFloat(p.paddingRight),usableH=stage.clientHeight-parseFloat(p.paddingTop)-parseFloat(p.paddingBottom);
    const factor=Math.min(usableW/project.settings.widthMm,usableH/project.settings.heightMm)*zoom;
    $("sheet").style.width=project.settings.widthMm*factor+"px";$("sheet").style.height=project.settings.heightMm*factor+"px";
+   previewPan.layout(zoom);
    $("zoom-fit").textContent=Math.round(zoom*100)+"%";$("zoom-out").disabled=zoom<=.5;$("zoom-in").disabled=zoom>=2;
  }
  function ruler(axis,mm){
@@ -2881,6 +3397,7 @@ function start(){
    try{
      if(action==="new"){showNew();return;}
      if(action==="load"){$("project-file").click();return;}
+     if(action==="help"){openHelp();return;}
      if(action==="save"){download(new Blob([JSON.stringify(encode(project),null,2)],{type:"application/json"}),stem(project.name)+".plotpress.json");notify("プロジェクトを保存します");return;}
      if(action==="save-format"){localStorage.setItem(STYLE_KEY,JSON.stringify(styleOnly(project.settings)));notify("この端末に体裁を記憶しました");return;}
      if(action==="apply-format"){
@@ -2981,10 +3498,10 @@ function start(){
  }
  function setupView(){
    $("export").onclick=openExport;
-   $("help").onclick=()=>openDialog("使い方",`<div class="help-body"><h3>数式を描く</h3><p>「系列を追加」で <code>sin(x)</code> などの式を入力し、Enter で描画します。範囲を選んでから ( )、x²、√ を押すと、選んだ部分に適用されます。累乗は ^、三角関数はラジアン、ln は自然対数です。</p><h3>式の係数を指定する</h3><p><code>ax^2</code> と入力すると a の欄が現れます。<code>2</code> を指定すると 2x² を描きます。<code>b/2</code> と入力すると b の欄も現れます。「横軸の変数」を t にすれば、<code>at^2</code> のように書けます。係数は系列ごとに保存されます。</p><h3>実験値を描く</h3><p>「表データ」に測定表を貼り付けるか、CSV・TSVを開き、横軸と縦軸の列を選びます。時刻列のない等間隔の記録は「サンプリングレートから時間を作る」を選び、Hzを入力してください。1,000 Hz なら最初の3点は 0、0.001、0.002 秒です。描画後は「同じ表の別の列を追加」で別のセンサーを重ねられます。</p><h3>図の体裁を揃える</h3><p>「図の体裁」から軸・書体・凡例・用紙を調整します。「ファイル」で体裁を記憶すると、ほかの図にも適用できます。同じ表示を別の端末で再現したいときは、PNG または TIFF を選ぶと描画した文字の形も保存されます。</p><h3>作業を保存する</h3><p>編集内容はこのブラウザーに保存されます。「プロジェクトを保存」で数式と設定をファイルに書き出し、別の端末でも編集を再開できます。</p></div>`);
+   $("help").onclick=openHelp;
    $("expand").onclick=()=>openDialog("図のプレビュー",`<div class="expanded">${lastView.svg}</div>`,true);
    $("font-shortcut").onclick=()=>{setTool("figure");const tab=$("figure-editor").querySelector('[data-pane="type"]')??Array.from($("figure-editor").querySelectorAll("[data-pane]")).find(b=>b.textContent.includes("文字"));tab?.click();$("figure-editor").scrollIntoView({block:"nearest"});};
-   $("zoom-out").onclick=()=>{zoom=Math.max(.5,zoom-.25);rescale();};$("zoom-in").onclick=()=>{zoom=Math.min(2,zoom+.25);rescale();};$("zoom-fit").onclick=()=>{zoom=1;rescale();};
+   $("zoom-out").onclick=()=>{zoom=Math.max(.5,zoom-.25);rescale();};$("zoom-in").onclick=()=>{zoom=Math.min(2,zoom+.25);rescale();};$("zoom-fit").onclick=()=>{zoom=1;rescale();previewPan.center();};
    new ResizeObserver(rescale).observe($("artboard"));
    dialog.addEventListener("close",()=>{$("dialog-content").onclick=null;});
    dialog.addEventListener("click",e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close();}});
@@ -3011,9 +3528,11 @@ function start(){
  }
  icons();setupEditor();setupFiles();setupView();
  inspector=mountInspector($("figure-editor"),project.settings,(next,change)=>{
-   commit({...project,settings:next},change==="style"?"":"figure");
+   commit({...project,settings:next},change?"":"figure");
  });
+ controlHelp=mountControlHelp();
  loadEditor(selection);refresh();if(initialMessage)notify(initialMessage);else persist();
+ showFirstHelp();
 }
 start();
 
