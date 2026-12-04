@@ -1,0 +1,44 @@
+.preview-edit-layer {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  overflow: clip;
+  pointer-events: none;
+}
+
+.preview-edit-layer > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.preview-edit-layer [data-preview-hit-series] { pointer-events: stroke; }
+.has-preview-edit :is([data-preview-hit-series],.plot-series[data-series-id],[data-axis-control],[data-plot-text]:not([data-plot-text="legend"])) {
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.has-preview-edit text[data-plot-text]:not([data-plot-text="legend"]) { pointer-events: bounding-box; }
+.has-preview-edit.is-preview-edit-target { cursor: pointer; }
+
+@media (hover: hover) and (pointer: fine) {
+  .preview-edit-layer [data-preview-hit-series]:hover { stroke: #39897526; }
+}
+.preview-edit-layer [data-preview-series-selected] { stroke: #39897526; }
+
+.has-preview-edit:is(.preview-panning,.is-legend-dragging) :is([data-preview-hit-series],.plot-series[data-series-id],[data-axis-control]) {
+  cursor: grabbing;
+}
+
+.preview-edit-highlight, .preview-edit-hover {
+  position: absolute;
+  border: 1px solid #377f6a80;
+  border-radius: 5px;
+  background: #3989751c;
+  pointer-events: none;
+}
+
+.preview-edit-hover { background: transparent; }
+.has-preview-edit .plot-series[data-preview-series-focus] {
+  filter: drop-shadow(0 0 1px #398975) drop-shadow(0 0 2px #39897566);
+}

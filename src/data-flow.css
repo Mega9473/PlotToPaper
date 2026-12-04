@@ -1,0 +1,114 @@
+.data-source-meta {
+  margin: 0 0 10px;
+  padding: 7px 9px;
+  border: 1px solid var(--hair);
+  border-radius: 8px;
+  background: var(--soft);
+}
+
+.data-source-meta > div {
+  flex: 1;
+  min-width: 0;
+}
+
+.data-source-meta #data-source-name {
+  margin: 0;
+  color: var(--ink);
+  font-weight: 650;
+}
+
+.data-source-meta #data-table-summary:empty {
+  display: none;
+}
+
+.data-flow-details {
+  margin-top: 10px;
+  border: 1px solid var(--hair);
+  border-radius: 9px;
+}
+
+.data-flow-details > summary {
+  padding: 8px 10px;
+  border-radius: 8px;
+  cursor: pointer;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 650;
+  line-height: 1.45;
+}
+
+.data-flow-details > summary:hover {
+  background: var(--soft);
+}
+
+.data-flow-details > summary::marker {
+  color: var(--accent);
+}
+
+#data-source-options > .data-source-options {
+  margin: 0;
+  padding: 1px 10px 10px;
+}
+
+#data-source-options > #data-entry {
+  padding: 0 10px 10px;
+}
+
+#data-preview {
+  margin-top: 9px;
+}
+
+#manual-entry-pane .manual-entry-scroll {
+  margin: 8px 0;
+  padding: 3px 4px;
+  border: 1px solid var(--hair);
+  border-radius: 9px;
+}
+
+#manual-entry-pane .manual-entry-table th {
+  color: var(--muted);
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+
+#manual-entry-pane .manual-entry-table th[scope="row"] {
+  width: 2.4ch;
+  text-align: right;
+}
+
+#manual-entry-pane .manual-entry-table input {
+  min-height: 40px;
+  font-size: 16px;
+}
+
+#manual-entry-pane .manual-entry-table input[type="number"] {
+  appearance: textfield;
+}
+
+#manual-entry-pane input[type="number"]::-webkit-inner-spin-button {
+  appearance: none;
+  margin: 0;
+}
+
+#manual-entry-pane #manual-add-row {
+  min-height: 40px;
+}
+
+.inline-manual-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.inline-manual-actions > button {
+  min-height: 42px;
+}
+
+.inline-manual-actions > .action-primary {
+  flex: 1 1 114px;
+  width: auto;
+  margin: 0;
+}

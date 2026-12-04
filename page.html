@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f7f8f5"><meta name="description" content="数式やCSVから論文用のグラフを作成。原稿の段幅、書体、解像度を指定して、SVG・EMF・TIFF・PNG・JPEG・PDFで出力できます。"><title>Plotpress | 論文グラフ作成</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='8' fill='%23205e52'/%3E%3Cpath d='M7 29h26M8 27c7 0 7-17 13-17s6 17 12 17M8 22c7 0 8-8 13-8s7 8 12 8' fill='none' stroke='%23fff' stroke-width='2'/%3E%3C/svg%3E"><style>/* THEME */</style></head>
+<body><a class="skip" href="#main">編集画面へ</a>
+<header class="global"><div class="wordmark"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="9" fill="#215f53"/><g fill="none" stroke="white" stroke-width="1.9" stroke-linecap="round"><path d="M7 29h26M7 26c7 0 8-17 14-17s6 17 12 17"/><path d="M7 22c7 0 8-8 14-8s6 8 12 8" opacity=".72"/></g></svg><span>Plotpress</span></div>
+<div class="divider"></div>
+<div class="header-files">
+  <button type="button" id="new-chart" class="header-chart" aria-haspopup="dialog"><i data-i="plus"></i>新しい図</button>
+  <button type="button" id="open-csv" class="header-csv" aria-haspopup="dialog"><i data-i="folder"></i><span data-csv-label>CSVを開く</span></button>
+  <div class="project-file-controls">
+    <button type="button" class="top-text" id="file-open" aria-expanded="false" aria-controls="file-menu">ファイル <i data-i="chevron"></i></button>
+    <div id="file-menu" class="file-menu" hidden><button data-file="csv"><i data-i="folder"></i><span data-csv-label>CSVファイルを開く</span></button><hr><button data-file="new"><i data-i="filePlus"></i>新しい図</button><button data-file="load"><i data-i="folder"></i>プロジェクトを開く</button><button data-file="save"><i data-i="save"></i>プロジェクトを保存</button><hr><button data-file="save-format"><i data-i="sliders"></i>この図の体裁を記憶</button><button data-file="apply-format"><i data-i="type"></i>記憶した体裁を適用</button><hr><button data-file="help"><i data-i="help"></i>使い方</button></div>
+    <input id="project-file" type="file" accept=".json,application/json" hidden>
+  </div>
+</div>
+<div class="global-right"><div class="history"><button class="icon-button" id="undo" title="元に戻す (Ctrl+Z)" aria-label="元に戻す"><i data-i="undo"></i></button><button class="icon-button" id="redo" title="やり直す (Ctrl+Shift+Z)" aria-label="やり直す"><i data-i="redo"></i></button></div><span class="divider"></span><button type="button" class="top-text" id="help" aria-haspopup="dialog" title="使い方" aria-label="使い方"><i data-i="help"></i><span>使い方</span></button><button class="export-btn" id="export"><i data-i="download"></i><span>図を出力</span></button></div></header>
+<main id="main"><div class="document-strip"><div id="graph-tabs"></div><span id="save-status" class="save-status" role="status"><i data-i="saved"></i><span>この端末に保存</span></span></div><div id="graph-document"><h1 id="pname" class="visually-hidden"></h1>
+<div class="workspace"><div class="output-column">
+<section class="surface preview" aria-labelledby="preview-title"><div class="panel-head"><div class="head-title"><i data-i="preview"></i><h2 id="preview-title" tabindex="-1">プレビュー</h2></div><div class="head-tools"><a class="workspace-jump" id="jump-to-format" href="#edit-target">編集</a><button type="button" id="manage-comparisons" class="text-button small" aria-haspopup="dialog" hidden><span>有意差</span></button><span id="sheet-size" class="numeric"></span><button class="icon-button" id="expand" title="拡大表示" aria-label="プレビューを拡大"><i data-i="expand"></i></button></div></div>
+<div class="artboard" id="artboard"><div id="sheet" class="sheet"></div></div>
+<div class="preview-foot"><button type="button" id="font-shortcut" class="font-info" title="書体・文字サイズを変更"><i data-i="type"></i><span id="font-summary"></span></button><div class="zoom"><button id="zoom-out" class="icon-button" title="縮小" aria-label="プレビューを縮小"><i data-i="minus"></i></button><button id="zoom-fit" title="表示サイズをフィット" class="zoom-level">100%</button><button id="zoom-in" class="icon-button" title="拡大" aria-label="プレビューを拡大表示"><i data-i="plus"></i></button></div></div></section>
+<section class="surface series-panel" aria-labelledby="series-title"><div class="panel-head"><div class="head-title"><i data-i="layers"></i><h2 id="series-title">系列</h2><span class="series-count" id="count"></span></div><button class="text-button small" id="bulk"></button><button type="button" id="new-series" class="text-button small"><i data-i="plus"></i>系列を追加</button></div><div class="series-list" id="series-list"></div></section>
+</div>
+<aside class="surface controls" aria-label="図の編集">
+<div id="target-bar" class="target-bar">
+  <label for="edit-target"><i data-i="sliders"></i>編集対象</label>
+  <select id="edit-target"><option value="figure">図全体</option></select>
+  <a class="workspace-jump" href="#preview-title">図へ</a>
+</div>
+<section id="series-editor" class="editor-body" aria-label="系列の設定">
+<form id="series-form" novalidate>
+<details id="series-input">
+<summary><span id="series-input-label">入力データ</span><span id="series-input-summary"></span><i data-i="chevron"></i></summary>
+<div class="series-input-body">
+<div class="input-switch" role="group" aria-label="系列の入力方法"><button type="button" data-source="formula" aria-pressed="true">数式</button><button type="button" data-source="data" aria-pressed="false">表データ</button></div>
+<div id="formula-pane"><div class="formula-heading"><label for="expression">数式</label><label class="axis-variable" for="independent">横軸の変数<input id="independent" list="axis-symbols" type="text" value="x" autocomplete="off" spellcheck="false" autocapitalize="off" maxlength="16" title="横軸に使う英字またはギリシャ文字"></label><datalist id="axis-symbols"><option value="x"><option value="t"><option value="r"><option value="θ"><option value="ω"></datalist></div><div class="expr-line"><span class="formula-result" id="formula-result"><input type="text" id="dependent" value="y" aria-label="縦軸の変数" title="縦軸の変数（例 A）" maxlength="16" autocomplete="off" spellcheck="false"><span aria-hidden="true">=</span></span><input id="expression" spellcheck="false" autocomplete="off" autocapitalize="off" maxlength="500" placeholder="ax^2 + b"></div>
+<div id="keypad" class="keypad"><div class="key-grid" id="basic-keys"></div><details id="fn-details"><summary>演算子・関数<i data-i="chevron"></i></summary><div class="key-grid" id="function-keys"></div></details></div>
+<fieldset id="parameter-editor" class="parameter-editor" hidden><legend>係数の設定</legend><div id="parameter-fields" class="parameter-fields"></div><p id="parameter-hint" class="field-hint">2 や b/2 など、数値または式を指定できます。</p></fieldset></div>
+<div id="data-pane" hidden>
+  <div class="data-chart-picker"><label for="data-chart-kind">グラフの種類</label><select id="data-chart-kind"><option value="xy">XYグラフ</option><option value="bar">棒グラフ</option><option value="box">箱ひげ図</option><option value="emm">推定周辺平均（EMM）</option></select></div>
+  <div class="data-preview-heading data-source-meta" id="data-source-meta" hidden>
+    <div><p id="data-source-name" class="data-source-name" hidden></p><span class="data-table-summary" id="data-table-summary" aria-live="polite"></span></div>
+  </div>
+  <div id="data-entry">
+    <label class="data-paste-label" for="xy-data">表を入力・貼り付け</label>
+    <textarea rows="3" id="xy-data" spellcheck="false" placeholder="Time (s),Sensor A,Sensor B&#10;0,1.2,0.8&#10;0.001,1.4,0.9"></textarea>
+  </div>
+  <details class="data-flow-details" id="data-source-options" hidden>
+    <summary>読み込みの詳細</summary>
+    <div class="data-source-options">
+      <label for="data-start-row">データ開始行<input type="number" id="data-start-row" min="1" step="1" inputmode="numeric" placeholder="自動"></label>
+      <label for="header-mode">見出し<select id="header-mode"><option value="auto">自動判定</option><option value="yes">1 行目</option><option value="no">なし</option></select></label>
+    </div>
+  </details>
+  <p id="data-inspect-error" class="form-error" role="status" hidden></p>
+  <div class="data-mapping" id="data-mapping" hidden>
+    <label id="data-mode-label">横軸の指定<select id="data-mode"><option value="columns">データの列を使う</option><option value="sampled">サンプリングレートから時間を作る</option></select></label>
+    <div class="data-columns">
+      <label id="data-x-label">横軸の列<select id="x-column"></select></label>
+      <label id="data-rate-label" hidden>サンプリングレート<span class="rate-entry"><input type="number" id="sample-rate" inputmode="decimal" min="0" step="any" placeholder="例 1000" aria-label="サンプリングレート (Hz)"><span aria-hidden="true">Hz</span></span></label>
+      <label id="data-group-label" hidden>群名の列<select id="group-column"></select></label>
+      <label><span id="data-y-label">縦軸の列</span><select id="y-column"></select></label>
+      <label class="data-bar-intervals" id="data-bar-intervals-label" hidden><input type="checkbox" id="bar-intervals">エラーバーを付ける</label>
+      <label id="data-lower-label" hidden><span id="data-lower-heading">信頼区間の下限</span><select id="lower-column"></select></label>
+      <label id="data-upper-label" hidden><span id="data-upper-heading">信頼区間の上限</span><select id="upper-column"></select></label>
+    </div>
+    <label class="data-fit" id="data-fit-label"><input type="checkbox" id="data-fit" checked> 横軸をデータの範囲に合わせる</label>
+  </div>
+  <div id="data-preview" class="data-preview" role="region" aria-label="先頭4行のプレビュー" tabindex="0" hidden></div>
+  <p id="data-plot-count" class="data-plot-count" role="status" hidden></p>
+</div>
+</div></details>
+<details class="series-appearance" id="series-appearance"><summary>凡例と見た目<i data-i="chevron"></i></summary><div class="series-appearance-fields">
+<label class="series-name-field" for="series-name">凡例名<input type="text" id="series-name" maxlength="70" autocomplete="off" placeholder="系列名"></label>
+<div class="field-heading"><span id="series-color-label">色</span><span id="hex" class="numeric"></span></div><div class="swatches" id="swatches" role="group" aria-labelledby="series-color-label"></div>
+<div class="two-fields"><label>線種<select id="line-style"><option value="solid">実線</option><option value="dashed">破線</option><option value="dotted">点線</option></select></label><label class="series-width-field">線幅 (pt)<input id="series-width" type="number" min="0.05" max="30" step="any" inputmode="decimal"></label>
+<label id="line-kind-label">描画方法<select id="line-kind"><option value="line">線</option><option value="scatter">点</option><option value="line-scatter">線と点</option></select></label>
+<label id="series-axis-field" for="series-y-axis">縦軸<select id="series-y-axis"><option value="left">左軸</option><option value="right">右軸</option></select></label></div>
+</div></details>
+<div id="series-action"><p class="form-error" id="series-error" role="alert" hidden></p><button type="submit" id="plot-submit" class="action-primary"><i data-i="check"></i><span>系列を更新</span></button></div>
+<button type="button" class="text-button small" id="new-data-channel" hidden><i data-i="plus"></i>同じ表の別の列を追加</button>
+</form></section>
+<section class="editor-body" id="manual-editor" aria-labelledby="manual-title" hidden><h2 id="manual-title"></h2><div id="manual-entry-pane"></div></section>
+<section id="figure-section" aria-label="図の書式">
+  <form id="legend-entry-form" hidden>
+    <label for="legend-entry-select">系列</label><select id="legend-entry-select"></select>
+    <label for="legend-entry-name">凡例名</label><div class="legend-entry-row"><input id="legend-entry-name" maxlength="70" required autocomplete="off"><button id="legend-entry-apply" type="submit" class="text-button small">反映</button></div>
+    <p id="legend-entry-error" class="form-error" role="alert" hidden></p>
+  </form>
+  <div id="figure-editor"></div>
+</section></aside></div></div></main>
+<dialog id="dialog" aria-labelledby="dialog-title"><div class="dialog-head"><h2 id="dialog-title"></h2><button class="icon-button" data-close title="閉じる" aria-label="閉じる"><i data-i="close"></i></button></div><div id="dialog-content"></div></dialog>
+<template id="guide-manual">
+  <div class="guide-tools">
+    <button type="button" class="text-button small" id="guide-back" autofocus>使い方に戻る</button>
+    <button type="button" class="text-button small" id="guide-to-index">目次へ</button>
+  </div>
+  <div id="guide-manual-scroll" class="guide-manual-scroll">
+    <nav class="guide-index" aria-labelledby="guide-index">
+      <h3 id="guide-index" tabindex="-1">目次</h3>
+      <ul>
+        <li><button type="button" data-guide-to="guide-formulas">数式で描く</button></li>
+        <li><button type="button" data-guide-to="guide-csv">CSV・表データで描く</button></li>
+        <li><button type="button" data-guide-to="guide-statistics">箱ひげ図・EMM・棒グラフ</button></li>
+        <li><button type="button" data-guide-to="guide-edit">系列・軸・凡例を編集</button></li>
+        <li><button type="button" data-guide-to="guide-export">原稿サイズと画像出力</button></li>
+        <li><button type="button" data-guide-to="guide-project">図のタブと作業の保存</button></li>
+        <li><button type="button" data-guide-to="guide-troubleshoot">困ったとき</button></li>
+      </ul>
+    </nav>
+    <article class="guide-article">
+      <section aria-labelledby="guide-formulas">
+        <h3 id="guide-formulas" tabindex="-1">数式で描く</h3>
+        <ol>
+          <li>「新しい図」で「XYプロット」→「数式を入力」</li>
+          <li>数式欄に <code>sin(x)</code> や <code>a*x^2+b</code> を入れる。後者では式の下で係数 <code>a</code>、<code>b</code> の値を指定</li>
+          <li>「図に追加」か Enter で反映。続けて別の線を描くには、図の下の「系列を追加」</li>
+        </ol>
+        <p>式が <code>A = sin(t)</code> なら「横軸の変数」を <code>t</code> にする。三角関数の角度はラジアン。単位を含む軸名は、図上の軸を選んで変更できる</p>
+      </section>
+      <section aria-labelledby="guide-csv">
+        <h3 id="guide-csv" tabindex="-1">CSV・表データで描く</h3>
+        <ol>
+          <li>「CSVを開く」でファイルを選ぶかドロップする。新規作成時はグラフの種類を選んで「CSVを読み込む」。手入力や表の貼り付けも選べる</li>
+          <li>例として <code>Time (s)</code> の列を横軸、<code>Force (N)</code> の列を縦軸に指定。先頭行を確認して「この設定で描く」</li>
+          <li>同じファイルの別の測定列を重ねるには「同じ表の別の列を追加」</li>
+        </ol>
+        <dl>
+          <dt>表の前に測定条件がある</dt>
+          <dd>「読み込みの詳細」の「データ開始行」に最初の数値データの行を入れる。見出しが直前にあれば「見出し」で「直前の行」を指定</dd>
+          <dt>時刻列がない</dt>
+          <dd>等間隔で測ったデータなら「サンプリングレートから時間を作る」を選択。1,000 Hz なら、時刻は 0、0.001、0.002 秒の順。測定間隔が異なるときは実測時刻の列を使う</dd>
+        </dl>
+      </section>
+      <section aria-labelledby="guide-statistics">
+        <h3 id="guide-statistics" tabindex="-1">箱ひげ図・EMM・棒グラフ</h3>
+        <dl>
+          <dt>箱ひげ図</dt><dd>1行に群名と測定値を入れる。同じ群の測定値は同じ群名で複数行に並べる</dd>
+          <dt>推定周辺平均（EMM）</dt><dd>1群につき1行。解析済みの推定値と信頼区間の下限・上限を指定</dd>
+          <dt>棒グラフ</dt><dd>1群につき1行。棒の値と、必要ならエラーバーの下限・上限を指定</dd>
+        </dl>
+        <p>手入力の表では Tab で次のセル、Enter で下のセルへ。Excelなどから複数セルをまとめて貼り付けられる</p>
+        <p>「有意差」で比較する2群を選び、<code>*</code> や <code>p = 0.021</code> などの解析済みの結果を記入</p>
+      </section>
+      <section aria-labelledby="guide-edit">
+        <h3 id="guide-edit" tabindex="-1">系列・軸・凡例を編集</h3>
+        <p>図上をクリックするか、編集欄の「編集対象」を選ぶ。隠した系列や重なった線は、図の下の系列一覧から選べる</p>
+        <dl>
+          <dt>系列を直す</dt><dd>「凡例と見た目」で色・線種・線幅を指定し「変更を反映」。元の式や表は「数式を編集」または「表データを編集」を開く</dd>
+          <dt>右の縦軸を使う</dt><dd>対象の系列の「縦軸」を「右軸」にして反映。その後「編集対象」で「右の縦軸」を選ぶ</dd>
+          <dt>軸を整える</dt><dd>軸ラベル、目盛間隔、表示範囲を変更する。「文字サイズ・軸線・向き」から右・左の向きも設定できる</dd>
+          <dt>凡例を直す</dt><dd>図上の凡例名をクリックして右欄で改名する。位置は欄内で選ぶか、図上でドラッグ</dd>
+        </dl>
+      </section>
+      <section aria-labelledby="guide-export">
+        <h3 id="guide-export" tabindex="-1">原稿サイズと画像出力</h3>
+        <ol>
+          <li>「編集対象」を「図全体」にし、「テンプレート」で原稿に合わせる。「Word 2段組・片段」は <strong>73.25 × 55 mm</strong></li>
+          <li>必要に応じて幅・高さ、共通のフォントや文字サイズを変更</li>
+          <li>右上の「図を出力」で、寸法・形式・ファイル名を確認して保存</li>
+        </ol>
+        <dl>
+          <dt>SVG・EMF</dt><dd>SVG は拡大しても線が滑らか。EMF は Windows 版 Word への挿入に使える</dd>
+          <dt>PNG・TIFF・JPEG</dt><dd>出力画面で解像度を指定。投稿用は提出先の指定に合わせる</dd>
+          <dt>PDF</dt><dd>印刷画面で「PDF に保存」、倍率は 100% を選ぶ</dd>
+        </dl>
+      </section>
+      <section aria-labelledby="guide-project">
+        <h3 id="guide-project" tabindex="-1">図のタブと作業の保存</h3>
+        <ul>
+          <li>図タブの「＋」で追加し、右クリックか「⋯ → 名前を変更」で改名する</li>
+          <li>タブを間にドロップすると並べ替え、別のタブやプレビューに重ねると系列を統合できる</li>
+          <li>「ファイル → プロジェクトを保存」で、各図の数式・データ・設定を JSON に保存する。別の端末では「プロジェクトを開く」から読み込む</li>
+        </ul>
+      </section>
+      <section aria-labelledby="guide-troubleshoot">
+        <h3 id="guide-troubleshoot" tabindex="-1">困ったとき</h3>
+        <dl>
+          <dt>図に線が出ない</dt><dd>系列一覧の目のマークと、横軸・縦軸の表示範囲を確認。数式の場合は係数と横軸の変数も確認する</dd>
+          <dt>測定した点の数と表示点数が違う</dt><dd>20,000点を超える長い記録は、区間ごとの山・谷を残して表示点を減らす。元の表はプロジェクトに保存される</dd>
+          <dt>拡大した図の位置を戻したい</dt><dd>プレビュー下の倍率を押すと図全体を表示。ホイールで拡大・縮小し、中央ボタンを押しながらドラッグで移動</dd>
+        </dl>
+      </section>
+    </article>
+  </div>
+</template>
+<div id="toast" role="status"><i data-i="check"></i><span></span></div><script>/* PROGRAM */</script></body></html>

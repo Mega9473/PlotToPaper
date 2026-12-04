@@ -1,0 +1,27 @@
+.preview-pan-plane {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+}
+
+.artboard.preview-panning {
+  cursor: grabbing;
+  user-select: none;
+}
+
+.artboard.preview-zoomed {
+  overflow: scroll;
+}
+
+@media (any-pointer: coarse) {
+  .artboard:not(.preview-zoomed) {
+    overscroll-behavior-y: auto;
+  }
+}
+
+.artboard:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}

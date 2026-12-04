@@ -1,0 +1,48 @@
+dialog.guide-tour[open] {
+  position:fixed; inset:0; margin:0; padding:0;
+  width:100%; max-width:none; height:100%; max-height:none;
+  display:block; border:0; border-radius:0; background:transparent; color:var(--ink,#23312b);
+  overflow:hidden; overscroll-behavior:contain; box-shadow:none; animation:none;
+}
+dialog.guide-tour::backdrop { background:transparent; backdrop-filter:none; }
+.guide-tour-ring {
+  position:absolute; pointer-events:none; border:2px solid #257c65; border-radius:999px;
+  box-shadow:0 0 0 2px white,0 0 0 200vmax rgb(12 28 23 / 45%);
+}
+.guide-tour-pointer {
+  position:absolute; width:10px; height:10px; background:white; pointer-events:none;
+  border-top:1px solid #c1cec5; border-left:1px solid #c1cec5;
+  transform:translate(-50%,-50%) rotate(var(--tour-angle));
+}
+.guide-tour-pointer[data-side=top] {--tour-angle:45deg}
+.guide-tour-pointer[data-side=bottom] {--tour-angle:225deg}
+.guide-tour-pointer[data-side=left] {--tour-angle:-45deg}
+.guide-tour-pointer[data-side=right] {--tour-angle:135deg}
+.guide-tour-card {
+  position:absolute; box-sizing:border-box; width:304px; min-width:0; padding:16px;
+  border:1px solid #c1cec5; border-radius:12px; background:white; color:#24332b;
+  box-shadow:0 6px 20px rgb(20 38 30 / 20%); overflow:auto; overscroll-behavior:contain;
+}
+.guide-tour-step {color:#485f52;font-size:12px;font-weight:600;line-height:1.45;font-variant-numeric:tabular-nums}
+.guide-tour-card .guide-tour-title {font-family:inherit;font-size:18px;font-weight:700;line-height:1.45;letter-spacing:0;margin:3px 0 4px}
+.guide-tour-copy {margin:0;color:#34453b;font-size:14px;line-height:1.55;overflow-wrap:anywhere}
+.guide-tour-actions {display:flex;align-items:center;gap:5px;margin-top:13px}
+.guide-tour-actions button {
+  min-height:36px;padding:5px 10px;border:0;border-radius:7px;background:transparent;
+  color:#315347;font-family:inherit;font-size:13px;font-weight:600;line-height:1.45;
+  white-space:nowrap;cursor:pointer;
+}
+.guide-tour-actions [data-tour-skip] {margin-right:auto;padding-inline:5px}
+.guide-tour-actions button:not([data-tour-next]):hover:not(:disabled) {background:#edf2ed}
+.guide-tour-actions [data-tour-next] {background:#205f53;color:#fff;padding-inline:17px}
+.guide-tour-actions [data-tour-next]:hover {background:#174c42}
+.guide-tour-actions button:disabled {opacity:.4;cursor:default}
+.guide-tour-actions button:focus-visible {outline:2px solid #257c65;outline-offset:2px}
+@media (prefers-reduced-motion:no-preference) {
+  .guide-tour-card {animation:guide-tour-in 140ms ease-out}
+  @keyframes guide-tour-in {from{opacity:.65}to{opacity:1}}
+}
+@media (forced-colors:active) {
+  .guide-tour-ring {border:3px solid Highlight}
+  .guide-tour-card {border:2px solid CanvasText}
+}

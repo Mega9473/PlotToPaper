@@ -1,0 +1,77 @@
+/* The anchor can stay in a clipped panel while the help card uses the top layer. */
+.control-hint {
+  display:inline-grid;
+  place-items:center;
+  flex:0 0 24px;
+  width:24px;
+  height:24px;
+  padding:0;
+  border:0;
+  border-radius:50%;
+  color:#4d655a;
+  background:transparent;
+}
+.control-hint .ico { width:16px; height:16px; }
+.control-hint:hover,.control-hint[aria-expanded=true] { color:var(--accent); background:var(--tint); }
+.control-help-pair { display:flex; align-items:center; gap:3px; min-width:0; }
+.control-help-full > :first-child,.control-help-menu > :first-child,.control-help-select > :first-child {
+  flex:1;
+  width:auto;
+  min-width:0;
+}
+.control-help-pair:has(> :first-child[hidden]) { display:none; }
+.control-help-heading { margin-bottom:12px; gap:5px; }
+.pf-inspector .control-help-heading h3 { margin:0; }
+.control-help-heading + :is(.fi-field,.fi-slider,.fi-switch,.fi-subhead) { margin-top:0; }
+.pf-inspector .fi-style .control-help-select { width:100%; }
+.control-help-formats { align-items:flex-start; }
+.control-help-formats > .control-hint { margin-top:16px; }
+.control-help-menu .control-hint { width:24px; padding:0; justify-content:center; }
+.control-help-submit { margin-top:15px; }
+.control-help-submit > #plot-submit { margin:0; }
+.input-switch > .control-hint {
+  flex:0 0 24px;
+  align-self:center;
+  height:24px;
+  border-radius:50%;
+}
+.formula-heading > label:first-child + .control-hint { margin-inline-end:auto; }
+.data-preview-heading > .control-hint { height:22px; }
+.control-help-popup {
+  position:fixed;
+  inset:auto;
+  z-index:90;
+  width:max-content;
+  max-width:min(246px,calc(100vw - 20px));
+  padding:10px 12px;
+  margin:0;
+  border:1px solid #c7d7cd;
+  border-radius:12px;
+  background:#fcfdfa;
+  box-shadow:0 8px 26px #263d343b;
+  color:var(--ink);
+  overflow-wrap:anywhere;
+}
+.control-help-popup strong { display:block; margin-bottom:3px; font-size:13px; line-height:1.4; }
+.control-help-popup p { font-size:13px; line-height:1.65; color:#495e52; }
+
+@media (max-width:760px) {
+  .global .control-hint { width:21px; flex-basis:21px; }
+  .global .control-help-pair { gap:1px; }
+  .global .wordmark { min-width:0; }
+  .global .wordmark span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .global-right { flex:none; }
+  .control-help-fonts { min-width:0; }
+  .control-help-fonts > #font-shortcut { min-width:0; padding-inline:5px; gap:4px; }
+  .preview-foot .zoom { flex:none; }
+}
+@media (max-width:390px) {
+  .global { gap:4px; }
+  .global .wordmark svg { display:none; }
+  .global .wordmark span { font-size:20px; }
+  .global .global-right > #help { display:inline-flex; width:28px; padding-inline:0; }
+  .global .history .icon-button { width:23px; }
+}
+@media (max-width:420px) {
+  .global .global-right > #help > span { display:none; }
+}

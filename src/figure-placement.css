@@ -1,0 +1,110 @@
+.figure-placement-layer, .figure-placement-guides, .figure-placement-ghost, .figure-placement-preview {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.figure-placement-layer {
+  z-index: 2;
+  isolation: isolate;
+  line-height: normal;
+}
+
+.figure-placement-handle {
+  position: absolute;
+  z-index: 2;
+  translate: -50% -50%;
+  padding: 0;
+  border-radius: 6px;
+  background: transparent;
+  cursor: grab;
+  pointer-events: auto;
+  touch-action: manipulation;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .figure-placement-handle:hover {
+    box-shadow: inset 0 0 0 1px #377f6a80;
+  }
+}
+
+.figure-placement-handle[aria-pressed="true"] {
+  border-radius: 5px;
+  box-shadow: inset 0 0 0 1px #377f6a80;
+  background: #3989751c;
+}
+
+.figure-placement-handle:active:not(:disabled) {
+  transform: none;
+}
+
+.figure-placement-ghost, .figure-placement-preview > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.figure-placement-preview { background: #fff; }
+
+.figure-placement-ghost, .figure-placement-preview { overflow: clip; }
+
+.figure-placement-ghost {
+  opacity: .92;
+}
+
+.figure-placement-source {
+  opacity: .24;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .figure-placement-ghost.is-snapped .plot-legend { transition: translate 90ms ease-out; }
+}
+
+.artboard.is-legend-dragging, .artboard.is-legend-dragging .figure-placement-handle {
+  cursor: grabbing;
+  user-select: none;
+}
+
+.artboard.is-legend-dragging .figure-placement-handle:hover {
+  box-shadow: none;
+}
+
+.figure-placement-dot, .figure-placement-target-label {
+  position: absolute;
+}
+
+.figure-placement-dot {
+  translate: -50% -50%;
+  width: 8px;
+  height: 8px;
+  border: 1px solid #76998d;
+  border-radius: 50%;
+  background: rgba(247, 252, 249, .87);
+}
+
+.figure-placement-dot.is-drop-target {
+  border: 2px solid var(--accent);
+  background: #cae9dc;
+  box-shadow: 0 0 0 4px #c0decf80;
+}
+
+.figure-placement-guides:has(.figure-placement-preview:not([hidden])) .figure-placement-dot:not(.is-drop-target) {
+  opacity: 0;
+}
+
+.figure-placement-target-label {
+  translate: -50% calc(-100% - 8px);
+  padding: 4px 7px;
+  border: 1px solid #b7d0c2;
+  border-radius: 6px;
+  background: #f8fcf8;
+  color: #24574a;
+  font-size: 12px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.figure-placement-target-label.is-below {
+  translate: -50% 8px;
+}
+
