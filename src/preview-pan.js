@@ -1,6 +1,6 @@
 export function mountPreviewPan(stage, { onWheelZoom } = {}) {
   const view = stage.ownerDocument.defaultView;
-  const sheet = stage.querySelector(".sheet");
+  const sheet = stage.querySelector("#preview-page");
   const plane = stage.ownerDocument.createElement("div");
   plane.className = "preview-pan-plane";
   plane.append(sheet);

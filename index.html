@@ -1,10 +1,31 @@
 <!doctype html>
-<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f7f8f5"><meta name="description" content="数式やCSVから論文用のグラフを作成。原稿の段幅、書体、解像度を指定して、SVG・EMF・TIFF・PNG・JPEG・PDFで出力できます。"><title>Plotpress | 論文グラフ作成</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='8' fill='%23205e52'/%3E%3Cpath d='M7 29h26M8 27c7 0 7-17 13-17s6 17 12 17M8 22c7 0 8-8 13-8s7 8 12 8' fill='none' stroke='%23fff' stroke-width='2'/%3E%3C/svg%3E"><style>@charset "UTF-8";
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f7f8f5">
+<title>Plotpress | 論文用グラフ作成ツール</title>
+<meta name="description" content="数式やCSVから論文用のグラフを作るブラウザーツール。原稿の段幅、書体、解像度を指定し、SVG・EMF・TIFF・PNG・JPEG・PDFで出力できます。">
+<link rel="canonical" href="https://mega9473.github.io/PlotToPaper/">
+<link rel="icon" type="image/svg+xml" sizes="any" href="assets/favicon.svg">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:site_name" content="Plotpress">
+<meta property="og:title" content="Plotpress | 論文用グラフ作成ツール">
+<meta property="og:description" content="数式やCSVから論文用のグラフを作るブラウザーツール。原稿の段幅、書体、解像度を指定し、SVG・EMF・TIFF・PNG・JPEG・PDFで出力できます。">
+<meta property="og:url" content="https://mega9473.github.io/PlotToPaper/">
+<meta property="og:image" content="https://mega9473.github.io/PlotToPaper/assets/plotpress-og.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Plotpressで描いた3本のガウス関数の作図見本">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Plotpress | 論文用グラフ作成ツール">
+<meta name="twitter:description" content="数式やCSVから論文用のグラフを作るブラウザーツール。原稿の段幅、書体、解像度を指定し、SVG・EMF・TIFF・PNG・JPEG・PDFで出力できます。">
+<meta name="twitter:image" content="https://mega9473.github.io/PlotToPaper/assets/plotpress-og.png">
+<meta name="twitter:image:alt" content="Plotpressで描いた3本のガウス関数の作図見本">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","@id":"https://mega9473.github.io/PlotToPaper/#app","name":"Plotpress","description":"数式やCSVから論文用のグラフを作るブラウザーツール。原稿の段幅、書体、解像度を指定し、SVG・EMF・TIFF・PNG・JPEG・PDFで出力できます。","url":"https://mega9473.github.io/PlotToPaper/","inLanguage":"ja","applicationCategory":"EducationalApplication","browserRequirements":"JavaScriptが必要","isAccessibleForFree":true,"offers":{"@type":"Offer","price":0,"priceCurrency":"JPY"},"softwareHelp":{"@id":"https://mega9473.github.io/PlotToPaper/guide.html#guide"}}</script>
+<link rel="help" href="guide.html"><style>@charset "UTF-8";
 :root{--bg:#f5f6f2;--paper:#fff;--ink:#202b27;--muted:#606d65;--hair:#d6dcd5;--soft:#eff2ed;--accent:#205f53;--tint:#e1eee6;--ease:cubic-bezier(.2,.78,.2,1);--spring:linear(0,.13 8%,.41 17%,.69 26%,.88 35%,1 45%,1.035 53%,1.02 65%,1 90%);color-scheme:light;font-family:"Yu Gothic UI","Hiragino Kaku Gothic ProN",Meiryo,Arial,sans-serif;color:var(--ink);background:var(--bg);font-synthesis:none}
 *{box-sizing:border-box}body{margin:0}button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer;touch-action:manipulation;border:0;background:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;position:relative;transition:background-color .16s,color .16s,transform .29s var(--spring);-webkit-tap-highlight-color:transparent}button:active:not(:disabled){transform:scale(.965)}button:disabled{opacity:.4;cursor:default}button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid #367b6d;outline-offset:3px}[hidden]{display:none!important}h1,h2,h3,p{margin:0}h2{font-size:18px;line-height:1.45;letter-spacing:.005em}i[data-i]{display:inline-flex;font-style:normal}.ico{width:18px;height:18px;display:block;flex-shrink:0}a{color:var(--accent)}.numeric,.zoom-level{font-family:"IBM Plex Mono",Consolas,"Courier New",monospace;font-variant-numeric:tabular-nums}.skip{position:fixed;top:-60px;z-index:100;background:white;padding:10px}.skip:focus{top:4px}
 .global{height:65px;position:relative;z-index:5;display:flex;align-items:center;padding-inline:clamp(18px,4vw,68px);gap:18px;background:#fcfdfb;border-bottom:1px solid var(--hair)}
-.wordmark{display:flex;align-items:center;gap:10px;user-select:none}.wordmark svg{width:35px;height:35px}.wordmark span{font:600 29px/1 Georgia,"Times New Roman",serif;letter-spacing:-1.6px;color:#233c32}.divider{height:20px;width:1px;background:var(--hair);flex:none}.top-text,.text-button{font-size:14px;font-weight:600;border-radius:8px;padding:8px 11px}.top-text:hover,.text-button:hover,.icon-button:hover:not(:disabled),.font-info:hover,.zoom-level:hover{background:var(--soft)}.top-text .ico{width:14px}.global-right,.history,.head-tools,.head-title,.panel-head,.preview-foot,.field-heading,.dialog-head,.editor-head{display:flex;align-items:center}.global-right{gap:13px;margin-left:auto}.history{gap:2px}.icon-button{width:36px;height:36px;padding:0;border-radius:50%;color:#526159}.export-btn,.action-primary{background:var(--accent);color:white;min-height:41px;padding:0 19px;border-radius:13px;font-size:14px;font-weight:700}.export-btn:hover,.action-primary:hover{background:#174d42}.export-btn:active,.action-primary:active{border-radius:9px}.file-menu{position:absolute;inset-block-start:calc(100% + 7px);inset-inline-end:0;width:256px;padding:6px;background:#fff;border:1px solid var(--hair);box-shadow:0 10px 28px #23382d22;border-radius:13px}.file-menu button{width:100%;justify-content:flex-start;font-size:14px;padding:10px;border-radius:7px}.file-menu button:hover{background:var(--soft)}
+.wordmark{display:flex;align-items:center;gap:10px;user-select:none}.wordmark svg{width:35px;height:35px}.wordmark h1{margin:0;font:600 29px/1 Georgia,"Times New Roman",serif;letter-spacing:-1.6px;color:#233c32}.divider{height:20px;width:1px;background:var(--hair);flex:none}.top-text,.text-button{font-size:14px;font-weight:600;border-radius:8px;padding:8px 11px}.top-text:hover,.text-button:hover,.icon-button:hover:not(:disabled),.font-info:hover,.zoom-level:hover{background:var(--soft)}.top-text .ico{width:14px}.global-right,.history,.head-tools,.head-title,.panel-head,.preview-foot,.field-heading,.dialog-head,.editor-head{display:flex;align-items:center}.global-right{gap:13px;margin-left:auto}.history{gap:2px}.icon-button{width:36px;height:36px;padding:0;border-radius:50%;color:#526159}.export-btn,.action-primary{background:var(--accent);color:white;min-height:41px;padding:0 19px;border-radius:13px;font-size:14px;font-weight:700}.export-btn:hover,.action-primary:hover{background:#174d42}.export-btn:active,.action-primary:active{border-radius:9px}.file-menu{position:absolute;inset-block-start:calc(100% + 7px);inset-inline-end:0;width:256px;padding:6px;background:#fff;border:1px solid var(--hair);box-shadow:0 10px 28px #23382d22;border-radius:13px}.file-menu :is(button,a){width:100%;justify-content:flex-start;font-size:14px;padding:10px;border-radius:7px}.file-menu a{display:flex;align-items:center;gap:7px;color:inherit;text-decoration:none}.file-menu :is(button,a):hover{background:var(--soft)}
 main{max-width:1570px;padding:0 clamp(18px,4vw,68px) 48px;margin:0 auto}h1{font-size:clamp(24px,2.25vw,36px);font-weight:680;line-height:1.4;letter-spacing:-.045em;overflow-wrap:anywhere}.save-status{display:flex;align-items:center;gap:7px;color:var(--muted);font-size:12px}.save-status .ico{width:16px}
 .workspace{display:grid;grid-template-columns:minmax(0,1fr) clamp(330px,27.5vw,403px);align-items:start;gap:18px}.output-column{display:grid;gap:15px;min-width:0}.surface{border:1px solid var(--hair);background:var(--paper);border-radius:16px;min-width:0;overflow:hidden}.panel-head,.preview-foot,.editor-head,.dialog-head,.field-heading{justify-content:space-between}.panel-head{padding:12px 19px;border-bottom:1px solid var(--hair);gap:10px;min-height:55px}.head-title{gap:9px}.head-title>.ico,.head-title>i{color:#486154}.head-tools{gap:6px}.head-tools .numeric{font-size:12px;color:var(--muted)}.head-tools .icon-button{width:30px;height:30px}.artboard{display:flex;overflow:auto;align-items:safe center;justify-content:safe center;background-color:#eef0eb;background-image:radial-gradient(#cbd2c9 .65px,transparent .8px);background-size:8px 8px;height:clamp(328px,33vw,502px);padding:25px 27px 25px 33px;position:relative;overscroll-behavior:contain;scrollbar-width:thin}.sheet{position:relative;flex:none;background:white;line-height:0;box-shadow:0 0 0 1px #c9d0c7,0 2px 4px #263e2814,0 8px 20px #263e2809}.sheet>svg{display:block;width:100%;height:100%}.sheet-ruler{position:absolute;pointer-events:none;color:#68776c;line-height:1;font:9px/1 Consolas,monospace;opacity:.92}.sheet-ruler.x{top:-16px;left:0;width:100%;height:11px;border-bottom:1px solid #c5cec4}.sheet-ruler.y{top:0;left:-15px;width:10px;height:100%;border-right:1px solid #c5cec4}.sheet-ruler em{position:absolute;font-style:normal}.sheet-ruler.x em{bottom:2px;transform:translateX(-50%)}.sheet-ruler.y em{right:2px;transform:translateY(-50%) rotate(-90deg);font-size:8px}
 .preview-foot{padding:5px 15px;border-top:1px solid var(--hair);min-height:42px;gap:8px}.font-info{font-size:12px;padding:5px 8px;min-height:30px;border-radius:7px;color:var(--muted);gap:7px}.font-info .ico{width:16px}.zoom{display:flex;align-items:center;gap:2px}.zoom .icon-button{width:29px;height:29px}.zoom .ico{width:14px}.zoom-level{font-size:12px;min-width:48px;border-radius:6px;height:27px}.small{font-size:12px;color:var(--accent);min-height:32px;padding-inline:7px}.series-count{font:600 12px/1.6 Consolas,monospace;background:#edf1eb;color:#4d6052;border-radius:6px;padding:0 7px}
@@ -14,9 +35,10 @@ label,.field-heading>label{display:block;font-size:13px;font-weight:650;line-hei
 .key-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}.key-grid button{background:#f6f7f3;border:1px solid #dce1d8;font:16px/1.3 Cambria,Georgia,serif;height:32px;border-radius:7px;box-shadow:0 1px 0 #d9dfd6}.key-grid button:hover{background:#e8efe5;border-color:#c5d3c4}.key-grid button:active{box-shadow:none;background:#d9e6d6}.keypad details{margin-top:6px}.keypad summary{display:flex;align-items:center;justify-content:space-between;font-size:12px;font-weight:600;color:var(--muted);padding:5px 1px;cursor:pointer}.keypad summary::-webkit-details-marker{display:none}.keypad summary .ico{width:13px;height:13px;transition:transform .2s}.keypad details[open] summary .ico{transform:rotate(180deg)}.keypad details[open] .key-grid{margin:2px 0 7px}.keypad details[open] button{font-size:14px}.series-appearance{margin-top:13px;padding-top:13px;border-top:1px solid #e1e5dd}.series-appearance>input{margin-top:4px}.field-heading{margin:11px 0 3px}.field-heading .numeric{font-size:11px;color:var(--muted)}.field-hint{font-size:12px;color:var(--muted);line-height:1.65;margin-top:4px}.swatches{display:flex;align-items:center;flex-wrap:wrap;gap:4px}.swatch,.custom-color{width:31px;height:31px;border-radius:50%;background:transparent;position:relative;display:grid;place-items:center;isolation:isolate}.swatch::before{content:"";position:absolute;z-index:-1;inset:4px;background:var(--swatch);border-radius:50%}.swatch[aria-pressed=true]{box-shadow:inset 0 0 0 1.5px var(--swatch)}.swatch .ico{width:14px;color:white;stroke-width:2.5}.custom-color{width:25px;height:25px;border:1px dashed #9ca99e;cursor:pointer;margin-inline:2px;color:#5f7164}.custom-color svg{width:13px}.custom-color input{position:absolute;opacity:0;width:100%;height:100%;inset:0;cursor:pointer}.custom-color:focus-within{outline:2px solid var(--accent)}.two-fields{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:10px}.two-fields select{margin-top:4px}.action-primary{width:100%;margin-top:15px;min-height:42px}.form-error{color:#9c372e;background:#fff1ee;padding:8px 10px;border-radius:8px;font-size:13px;line-height:1.55;margin-top:7px}
 dialog{color:var(--ink);width:min(465px,calc(100vw - 26px));max-height:88dvh;padding:22px;border:1px solid #d4dcd3;border-radius:18px;background:#fcfdfa;box-shadow:0 18px 80px #162b232e}dialog[open]{animation:panel-in .3s var(--spring)}dialog::backdrop{background:#23362959;backdrop-filter:blur(2px)}.dialog-head{margin-bottom:14px}.dialog-head h2{font-size:21px}.dialog-copy,.help-body p{font-size:14px;color:#5d6c60;line-height:1.8}.dialog-actions{display:flex;justify-content:flex-end;align-items:center;gap:8px;margin-top:18px}.dialog-actions .action-primary{width:auto;min-width:110px;margin:0}.dialog-section{display:block;margin-block:12px}.dialog-section input,.dialog-section select{margin-top:5px}.format-grid{display:flex;gap:6px;margin-block:14px}.format-grid button{display:grid;gap:3px;flex:1;padding:12px 4px;background:#fff;border:1px solid var(--hair);border-radius:11px;font-size:17px;font-weight:650}.format-grid button[aria-pressed=true]{background:var(--tint);border-color:#82a58e;color:#22513b}.format-grid small{font-size:11px;font-weight:500}.large-dialog{width:min(920px,calc(100vw - 30px))}.expanded{line-height:0}.expanded svg{width:100%;height:65dvh}.help-body h3{font-size:15px;margin-top:14px}.help-body code{font:13px Consolas,monospace;background:var(--soft);padding:1px 3px}.sample-list{display:grid;gap:6px;margin-top:12px}.sample-list button{justify-content:flex-start;font-size:14px;padding:12px;border:1px solid var(--hair);background:white;border-radius:8px}.sample-list button:hover{background:var(--tint)}#toast{position:fixed;left:50%;bottom:20px;z-index:25;display:flex;align-items:center;gap:8px;max-width:90vw;border-radius:10px;background:#223b30;color:white;padding:10px 16px;font-size:13px;opacity:0;pointer-events:none;transform:translate(-50%,12px);transition:opacity .18s,transform .25s var(--spring)}#toast.show{opacity:1;transform:translate(-50%,0)}.eye-slash{stroke-dasharray:1 1;stroke-dashoffset:1;opacity:0;transition:stroke-dashoffset .24s var(--ease),opacity .15s}.eye-fill{transition:fill-opacity .16s}.eye[aria-pressed=false] .eye-fill{fill-opacity:0}.eye[aria-pressed=false] .eye-slash{stroke-dashoffset:0;opacity:1}.ripple{position:absolute;inset:auto;pointer-events:none;border-radius:50%;animation:pulse .36s ease-out;width:14px;height:14px;background:currentColor}.key-grid button,.action-primary,.export-btn,.input-switch button{overflow:hidden}@keyframes pulse{from{opacity:.16;transform:translate(-50%,-50%) scale(.1)}to{opacity:0;transform:translate(-50%,-50%) scale(16)}}@keyframes panel-in{from{opacity:.3;transform:translateY(12px) scale(.985)}to{opacity:1;transform:none}}
 @media(min-width:1700px){.global{padding-inline:max(60px,calc((100vw - 1450px)/2))}}@media(max-width:1060px){main{padding-inline:20px}.global{padding-inline:20px}.workspace{grid-template-columns:minmax(0,1fr) 324px;gap:12px}.editor-body{padding:13px 15px 16px}.series-row{gap:6px;padding-inline:10px;grid-template-columns:26px minmax(60px,.8fr) minmax(50px,1fr) auto}.panel-head{padding-inline:15px}}
-@media(max-width:760px){.global{height:56px;padding-inline:14px;gap:6px}.global>.divider{display:none}.global-right{gap:4px}.global-right .divider{display:none}.history .icon-button{width:30px}.wordmark{gap:6px}.wordmark svg{width:30px;height:30px}.wordmark span{font-size:23px}.top-text{font-size:12px;padding:6px}.export-btn{min-height:35px;font-size:12px;padding-inline:12px;gap:5px}.export-btn .ico{width:15px}main{padding:0 12px 25px}.save-status span{display:none}.workspace{display:flex;flex-direction:column;gap:12px}.output-column{display:contents}.controls,.preview,.series-panel{width:100%}.preview{order:0}.controls{order:1}.series-panel{order:2}.artboard{height:clamp(270px,66vw,440px);padding:20px 17px 18px 22px}.head-tools{gap:4px}.head-tools .numeric{font-size:11px}.panel-head{min-height:46px;padding:8px 12px}.preview-foot{padding:3px 8px}.editor-body{padding:14px 16px 16px}.save-status{margin-left:auto}.editor-head{margin-bottom:10px}.surface{border-radius:13px}.series-row{grid-template-columns:21px minmax(65px,.85fr) minmax(40px,1fr) auto}.row-tools .icon-button{width:28px}dialog:not(.large-dialog){margin:auto 0 0;width:100%;max-width:none;border-radius:20px 20px 0 0;padding:20px 18px max(22px,env(safe-area-inset-bottom))}}
+@media(max-width:760px){.global{height:56px;padding-inline:14px;gap:6px}.global>.divider{display:none}.global-right{gap:4px}.global-right .divider{display:none}.history .icon-button{width:30px}.wordmark{gap:6px}.wordmark svg{width:30px;height:30px}.wordmark h1{font-size:23px}.top-text{font-size:12px;padding:6px}.export-btn{min-height:35px;font-size:12px;padding-inline:12px;gap:5px}.export-btn .ico{width:15px}main{padding:0 12px 25px}.save-status span{display:none}.workspace{display:flex;flex-direction:column;gap:12px}.output-column{display:contents}.controls,.preview,.series-panel{width:100%}.preview{order:0}.controls{order:1}.series-panel{order:2}.artboard{height:clamp(270px,66vw,440px);padding:20px 17px 18px 22px}.head-tools{gap:4px}.head-tools .numeric{font-size:11px}.panel-head{min-height:46px;padding:8px 12px}.preview-foot{padding:3px 8px}.editor-body{padding:14px 16px 16px}.save-status{margin-left:auto}.editor-head{margin-bottom:10px}.surface{border-radius:13px}.series-row{grid-template-columns:21px minmax(65px,.85fr) minmax(40px,1fr) auto}.row-tools .icon-button{width:28px}dialog:not(.large-dialog){margin:auto 0 0;width:100%;max-width:none;border-radius:20px 20px 0 0;padding:20px 18px max(22px,env(safe-area-inset-bottom))}}
 @media(max-width:375px){.history{gap:0}.top-text .ico{display:none}.global{padding-inline:9px}.head-tools .numeric{font-size:10px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+.no-script-note {max-width:40rem;padding:24px 0}.no-script-note h2 {margin:0}
 .file-menu hr {border:0;border-top:1px solid var(--hair);margin:5px 7px}
 .file-menu [data-file="csv"] {font-weight:700;color:var(--accent)}
 .header-files {display:flex;align-items:center;gap:8px}
@@ -327,7 +349,48 @@ dialog[open].guide-dialog {
 #series-editor .series-appearance .two-fields {grid-template-columns:repeat(2,minmax(0,1fr))}
 #series-editor .series-appearance .two-fields select {margin:0}
 .series-appearance #series-color-label {font-size:13px;font-weight:650}
-#series-action .action-primary {margin-top:10px}
+.series-submit-row {display:flex;align-items:center;gap:8px;margin-top:10px}
+.series-submit-row .action-primary {flex:1;min-width:0;margin:0}
+#reset-series {font-size:13px}
+#series-preview-note {color:#8c4917;font-size:12px;font-weight:650;white-space:nowrap}
+#decision-description {overflow-wrap:anywhere}
+#series-decision .dialog-actions {flex-wrap:wrap}
+#decision-stay {margin-inline-end:auto}
+#decision-discard {color:#983829}
+#bulk-style {gap:5px}
+#bulk-style .ico {width:16px;height:16px}
+.series-panel > .panel-head {flex-wrap:wrap;gap:4px 8px}
+@media (min-width:881px) and (min-height:500px) {
+  #series-action:has(#reset-series:not([hidden])) {
+    position:sticky;
+    bottom:0;
+    z-index:1;
+    padding-block:1px 10px;
+    background:var(--paper);
+    border-top:1px solid var(--hair);
+  }
+  .controls:has(#reset-series:not([hidden])) {scroll-padding-block-end:70px}
+}
+@media (max-width:760px) {
+  .series-panel[data-mobile-series-open=false] #bulk-style {display:none}
+  .series-panel[data-mobile-series-open=true] #bulk-style {order:2}
+  .series-panel[data-mobile-series-open=true] .panel-head > .control-help-pair {order:2}
+  .series-panel[data-mobile-series-open=true] .panel-head:has(#bulk-style:not([hidden])) {
+    display:grid;
+    grid-template-columns:1fr auto auto;
+    gap:2px 6px;
+  }
+  .series-panel[data-mobile-series-open=true] .mobile-series-toggle {grid-column:3;grid-row:1}
+  .series-panel[data-mobile-series-open=true] #new-series {grid-column:2;grid-row:1}
+  .series-panel[data-mobile-series-open=true] #bulk-style {grid-column:1;grid-row:2;justify-self:start}
+  .series-panel[data-mobile-series-open=true] .panel-head:has(#bulk-style:not([hidden])) > .control-help-pair {
+    grid-column:2 / -1;grid-row:2;justify-self:end;
+  }
+  .series-panel[data-mobile-series-open=true] .text-button.small {font-size:12px;padding-inline:5px}
+  #series-decision .dialog-actions {gap:4px}
+  #series-decision .dialog-actions button {min-width:0;padding-inline:10px}
+  .preview .head-tools:has(#series-preview-note:not([hidden])) #sheet-size {display:none}
+}
 #series-form > .control-help-pair:has(#new-data-channel) {margin-top:5px}
 #legend-entry-form {
   display:grid;grid-template-columns:minmax(70px,auto) minmax(0,1fr);align-items:center;
@@ -951,7 +1014,7 @@ dialog[open].guide-dialog {
   .global .control-hint { width:21px; flex-basis:21px; }
   .global .control-help-pair { gap:1px; }
   .global .wordmark { min-width:0; }
-  .global .wordmark span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .global .wordmark h1 { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .global-right { flex:none; }
   .control-help-fonts { min-width:0; }
   .control-help-fonts > #font-shortcut { min-width:0; padding-inline:5px; gap:4px; }
@@ -960,12 +1023,22 @@ dialog[open].guide-dialog {
 @media (max-width:390px) {
   .global { gap:4px; }
   .global .wordmark svg { display:none; }
-  .global .wordmark span { font-size:20px; }
+  .global .wordmark h1 { font-size:20px; }
   .global .global-right > #help { display:inline-flex; width:28px; padding-inline:0; }
   .global .history .icon-button { width:23px; }
 }
 @media (max-width:420px) {
   .global .global-right > #help > span { display:none; }
+}
+
+#graph-tabs {
+  --graph-tab-height: 36px;
+  --graph-tabs-top-padding: 5px;
+}
+
+/* Reserve the first tab row while the editor initializes. */
+#graph-tabs:empty {
+  min-block-size: calc(var(--graph-tab-height) + var(--graph-tabs-top-padding) + 2px);
 }
 
 .graph-tabs {
@@ -975,7 +1048,7 @@ dialog[open].guide-dialog {
   align-items: flex-start;
   gap: 5px;
   min-width: 0;
-  padding: 5px 6px 0;
+  padding: var(--graph-tabs-top-padding) 6px 0;
   border: 1px solid var(--hair);
   border-radius: 12px 12px 8px 8px;
   background: #edf1eb;
@@ -1006,7 +1079,7 @@ dialog[open].guide-dialog {
   align-items: center;
   flex: 0 0 clamp(118px, 19vw, 168px);
   min-width: 0;
-  min-height: 36px;
+  min-height: var(--graph-tab-height);
   padding: 0 4px 0 0;
   border: 1px solid transparent;
   border-radius: 10px 10px 5px 5px;
@@ -1019,6 +1092,11 @@ dialog[open].guide-dialog {
   border-color: #d1dcd1;
   background: #fff;
   color: var(--ink);
+}
+
+.graph-tab.is-context-target {
+  border-color: #719d8d;
+  background: var(--tint);
 }
 
 .graph-tab.is-graph-dragging { opacity: .54; }
@@ -1109,17 +1187,31 @@ dialog[open].guide-dialog {
 .graph-tab-more { font-size: 22px; line-height: 1; }
 
 .graph-tab-menu {
-  position: absolute;
+  position: fixed;
   z-index: 1;
-  inset-block-start: calc(100% + 6px);
-  inset-inline-end: 0;
   display: grid;
-  width: 174px;
+  width: min(188px, calc(100vw - 16px));
+  max-height: calc(100dvh - 16px);
+  overflow: auto;
+  overscroll-behavior: contain;
   padding: 5px;
   border: 1px solid var(--hair);
   border-radius: 10px;
   background: var(--paper);
   box-shadow: 0 7px 22px #263b2b24;
+}
+
+.graph-tab-menu-heading {
+  min-width: 0;
+  margin: 0 0 4px;
+  padding: 5px 9px 7px;
+  overflow: hidden;
+  border-bottom: 1px solid var(--hair);
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .graph-tab-command {
@@ -1133,6 +1225,7 @@ dialog[open].guide-dialog {
 }
 
 .graph-tab-command:hover:not(:disabled) { background: var(--soft); }
+.graph-tab-command:focus-visible { background: var(--soft); outline-offset: -2px; }
 
 @media (max-width: 420px) {
   .graph-tabs { gap: 3px; padding-inline: 3px; }
@@ -1150,8 +1243,17 @@ dialog.guide-tour[open] {
 }
 dialog.guide-tour::backdrop { background:transparent; backdrop-filter:none; }
 .guide-tour-ring {
-  position:absolute; pointer-events:none; border:2px solid #257c65; border-radius:999px;
-  box-shadow:0 0 0 2px white,0 0 0 200vmax rgb(12 28 23 / 45%);
+  position:absolute; pointer-events:none; border:3px solid #ffda24; border-radius:12px;
+  outline:1px solid #765400; box-shadow:inset 0 0 0 1px #765400;
+}
+dialog.guide-tour .guide-tour-ring {
+  box-shadow:inset 0 0 0 1px #765400,0 0 0 200vmax rgb(12 28 23 / 38%);
+}
+/* Keep the edge visible at the dimmest point. Only the light changes. */
+.guide-tour-ring::after {
+  content:"";position:absolute;inset:-3px;border-radius:inherit;
+  box-shadow:0 0 0 2px #ffe557,0 0 12px 6px rgb(255 209 0 / 82%);
+  opacity:.62;
 }
 .guide-tour-pointer {
   position:absolute; width:10px; height:10px; background:white; pointer-events:none;
@@ -1190,26 +1292,354 @@ dialog.guide-tour::backdrop { background:transparent; backdrop-filter:none; }
   .guide-tour-ring {border:3px solid Highlight}
   .guide-tour-card {border:2px solid CanvasText}
 }
-</style></head>
+
+/* The practice hint shares positioning with the tour, but the live form stays interactive. */
+.practice-choices {margin-block:20px 12px;border-top:1px solid var(--hair);border-radius:8px}
+.practice-choices > button {
+  width:100%;display:grid;grid-template-columns:24px 1fr 16px;gap:12px;
+  text-align:start;align-items:center;padding:16px 8px;border-bottom:1px solid var(--hair)
+}
+.practice-choices > button:hover {background:var(--soft)}
+.practice-choices .ico {color:var(--accent);width:22px;height:22px}
+.practice-choices [data-i="chevron"] .ico {width:15px;height:15px;transform:rotate(-90deg)}
+.practice-choices strong,.practice-choices small {display:block;line-height:1.55}
+.practice-choices strong {font-size:16px}
+.practice-choices small {font-size:13px;color:var(--muted);margin-top:2px}
+.dialog-actions.practice-actions {flex-wrap:wrap;gap:12px}
+.practice-actions > button:first-child {margin-inline-end:auto;color:var(--accent)}
+.practice-export-hint {font-size:14px;line-height:1.55;margin:8px 0 14px;color:var(--accent)}
+#practice-sample {background:white;color:var(--accent);border:1px solid var(--accent);min-height:40px}
+#practice-sample:hover {background:var(--tint)}
+#practice {position:fixed;inset:0;z-index:1000;pointer-events:none}
+body:has(#dialog[open]) #practice {display:none}
+#practice .guide-tour-card {pointer-events:auto;width:350px;padding:14px 16px}
+#practice .guide-tour-step {color:var(--accent)}
+#practice .guide-tour-title {text-wrap:balance}
+#practice .guide-tour-copy {white-space:pre-line;word-break:auto-phrase;line-break:strict}
+#practice .practice-comparison:not([hidden]) {
+  display:flex;align-items:center;gap:9px;color:var(--muted);
+  font-size:13px;margin-top:10px
+}
+.practice-comparison i {
+  width:34px;height:3px;background:currentColor;color:var(--before);position:relative
+}
+.practice-comparison i:last-child {color:var(--after)}
+.practice-comparison[data-kind="scatter"] i {background:transparent}
+.practice-comparison:is([data-kind="scatter"],[data-kind="line-scatter"]) i::after {
+  content:"";position:absolute;inset:50% auto auto 50%;transform:translate(-50%,-50%);
+  width:8px;height:8px;border-radius:50%;background:currentColor
+}
+#practice .practice-dimensions {margin-top:8px;color:var(--accent);font-size:14px;font-weight:600;font-variant-numeric:tabular-nums}
+/* The live tutorial only mutes unavailable controls. A second action such as
+   submitting a form must never be behind a full-screen scrim. */
+body[data-practice] :is(button,select,input,textarea,summary):where([inert],[inert] *) {opacity:.5}
+body:has(#practice:is([data-step="color"],[data-step="apply"]):not([hidden])) #series-appearance > summary {opacity:1}
+body[data-practice] #plot-submit {scroll-margin-block:16px}
+#practice .guide-tour-ring {border-radius:11px}
+#practice .guide-tour-card {border-color:#8c917f}
+#practice .guide-tour-pointer {border-color:#8c917f}
+#practice .guide-tour-actions {margin-top:8px}
+#practice .guide-tour-actions button {min-height:38px}
+#practice:is([data-step="color"],[data-step="apply"]) .guide-tour-card {padding-block:10px}
+#practice:is([data-step="plot"],[data-step="pick"]) [data-tour-next] {color:var(--accent);background:var(--soft);padding-inline:10px}
+#practice .guide-tour-actions button:hover {text-decoration:underline;text-underline-offset:.22em}
+#practice .guide-tour-pointer {z-index:1}
+body[data-practice] #save-status i {display:none}
+body[data-practice] #save-status {color:var(--accent)}
+body[data-practice] #series-error {scroll-margin:12px}
+#dialog .practice-cue {
+  outline:1px solid #775600;outline-offset:4px;
+  box-shadow:0 0 0 1px #825f00,0 0 0 4px #ffda24,0 0 10px 5px rgb(255 211 0 / 48%);
+  scroll-margin-block:14px;
+}
+#dialog .format-grid.practice-cue {border-radius:10px}
+#dialog .practice-finish-actions {gap:14px;flex-wrap:wrap}
+#dialog .csv-drop:has(#practice-sample) {gap:15px}
+#dialog .practice-cue:focus-visible {
+  outline:2px solid #15453a;outline-offset:5px
+}
+/* The actual data and resize handle are the targets, not the entire canvas. */
+#practice:is([data-step="pick"],[data-step="slide"]) .guide-tour-ring {visibility:hidden}
+body:has(#practice[data-step="pick"]:not([hidden])) #sheet .plot-series {
+  filter:drop-shadow(0 0 1px #d99b00) drop-shadow(0 0 4px #ffda00)
+}
+body:has(#practice[data-step="pick"]:not([hidden])) .preview-edit-layer [data-preview-hit-series] {
+  stroke:#ffda00;stroke-opacity:.26
+}
+@media (prefers-reduced-motion:no-preference) {
+  .guide-tour-ring::after {animation:practice-glow 1.8s ease-in-out infinite}
+  @keyframes practice-glow {0%,100% {opacity:.12} 50% {opacity:1}}
+  #dialog .practice-cue {
+    animation:practice-button-glow 1.8s ease-in-out infinite
+  }
+  @keyframes practice-button-glow {
+    0%,100% {box-shadow:0 0 0 1px #825f00,0 0 0 4px #ffd627,0 0 4px 2px rgb(255 207 0 / 20%)}
+    50% {box-shadow:0 0 0 1px #825f00,0 0 0 4px #ffe552,0 0 12px 6px rgb(255 207 0 / 80%)}
+  }
+  body:has(#practice[data-step="pick"]:not([hidden])) .preview-edit-layer [data-preview-hit-series] {
+    animation:practice-line-glow 1.8s ease-in-out infinite
+  }
+  @keyframes practice-line-glow {0%,100% {stroke-opacity:.08} 50% {stroke-opacity:.5}}
+}
+@media (max-width:760px) {
+  #practice .guide-tour-card {width:340px;padding:10px 14px}
+  #practice .guide-tour-card .guide-tour-title {font-size:16px}
+  #practice .guide-tour-actions {margin-top:4px}
+  #practice .guide-tour-actions button {min-height:40px}
+  #practice .practice-comparison:not([hidden]) {margin-top:5px}
+}
+@media (max-width:360px), (max-height:590px) {
+  #practice .guide-tour-card {padding:9px 12px}
+  #practice .guide-tour-title {font-size:16px}
+  #practice .guide-tour-copy {font-size:13px}
+  #practice .guide-tour-actions {margin-top:4px}
+  #practice:is([data-step="color"],[data-step="apply"]) .guide-tour-card {padding-block:7px}
+}
+@media (max-width:440px) {
+  #practice-no-save {width:100%;min-height:40px}
+}
+@media (forced-colors:active) {
+  #practice .guide-tour-ring,#dialog .practice-cue {border-color:Highlight;outline-color:Highlight}
+}
+
+.series-order-list > .series-row {
+  grid-template-columns:24px 35px minmax(60px,.75fr) minmax(0,1.2fr) auto;
+}
+@media (pointer:fine) {
+  .series-order-list > .series-row:not(:only-child) .row-expression {user-select:none;cursor:grab}
+  .series-order-list > .order-source :is(.row-expression,.row-name) {cursor:grabbing}
+}
+.series-order-grip {
+  align-self:center; justify-self:center; position:relative;
+  display:grid; place-items:center; width:24px; min-height:32px; padding:0;
+  border:0; border-radius:5px; color:#59685f; background:transparent;
+  appearance:none; cursor:grab; touch-action:none; user-select:none;
+}
+.series-order-grip::before {
+  content:""; width:12px; height:18px;
+  background:radial-gradient(circle,currentColor 1.55px,transparent 1.8px) 0 0/6px 6px;
+}
+.series-order-grip:is(:hover,:focus-visible,[aria-expanded=true]) {background:var(--soft);color:var(--accent)}
+.series-order-grip:active,.order-source .series-order-grip {cursor:grabbing}
+.series-order-grip:disabled {opacity:.3;cursor:default}
+.series-order-list > .order-source {background:#eaf2ed}
+.series-order-list > :is(.order-before,.order-after)::after {
+  content:"";position:absolute;z-index:1;left:5px;right:5px;height:3px;background:var(--accent,#205f53);border-radius:2px;pointer-events:none;
+}
+.series-order-list > .order-before::after {top:0}
+.series-order-list > .order-after::after {bottom:0}
+.series-order-menu,.series-order-ghost {position:fixed;z-index:21;background:white;color:var(--ink);border:1px solid var(--hair);border-radius:7px}
+.series-order-menu {display:grid;gap:2px;padding:4px;box-shadow:0 3px 14px #17271d26}
+.series-order-menu button {justify-content:flex-start;min-height:36px;padding:5px 12px;border:0;border-radius:4px;background:transparent;font-size:14px}
+.series-order-menu button:is(:hover,:focus-visible):not(:disabled) {background:var(--soft)}
+.series-order-ghost {pointer-events:none;max-width:min(220px,65vw);overflow:hidden;white-space:nowrap;text-overflow:ellipsis;padding:3px 9px;font-size:13px;line-height:1.5}
+@media(max-width:1060px) {
+  .series-order-list > .series-row {grid-template-columns:24px 26px minmax(48px,.8fr) minmax(0,1fr) auto}
+}
+@media(max-width:760px) {
+  .series-order-list > .series-row {grid-template-columns:24px 21px minmax(44px,.85fr) minmax(0,1fr) auto}
+}
+@media(max-width:460px) {
+  .series-order-list > .series-row {
+    grid-template-columns:24px 21px minmax(0,1fr) auto;
+    grid-template-rows:auto auto;
+    row-gap:0;
+  }
+  .series-order-grip,.series-order-list .row-style,.series-order-list .row-tools {grid-row:1 / 3}
+  .series-order-list .row-tools {grid-column:4}
+  .series-order-list .row-name,.series-order-list .row-expression {grid-column:3}
+  .series-order-list .row-name {padding-block:1px;min-height:24px}
+  .series-order-list .row-expression {font-size:12px}
+}
+@media(forced-colors:active) {
+  .series-order-grip::before {content:"⠿";width:auto;height:auto;color:ButtonText;background:none;font:19px/1 sans-serif}
+  .series-order-list > :is(.order-before,.order-after)::after {background:Highlight;forced-color-adjust:none}
+}
+
+#bulk-style-form {display:grid;gap:16px}
+#bulk-style-form fieldset {min-inline-size:0;border:0;margin:0;padding:0}
+#bulk-style-form legend {font-size:14px;font-weight:700;margin-bottom:6px;padding:0}
+#bulk-style-form input[type=checkbox] {inline-size:16px;block-size:16px;flex:none;accent-color:var(--accent);margin:0}
+.bulk-target-head,.bulk-target-head label,.bulk-property>label {display:flex;align-items:center;gap:8px}
+.bulk-target-head {justify-content:space-between;border-block-end:1px solid var(--hair)}
+.bulk-target-head label,.bulk-property>label {min-height:38px;cursor:pointer}
+#bulk-style-count,.bulk-target-detail {color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums}
+.bulk-target-list {max-block-size:150px;overflow:auto;scrollbar-width:thin}
+.bulk-target-list>label {display:grid;grid-template-columns:16px 26px minmax(0,1fr) auto;align-items:center;gap:8px;min-height:38px;padding:3px 3px 3px 0;font-weight:500;cursor:pointer;border-block-end:1px solid var(--hair)}
+.bulk-target-list label:focus-within,.bulk-target-list label:hover {background:var(--soft)}
+.bulk-target-name {overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bulk-target-name small {color:var(--muted);font-size:11px}
+.bulk-line-sample {width:100%;height:0}
+.bulk-target-detail {white-space:nowrap}
+.bulk-property {display:grid;grid-template-columns:90px minmax(0,1fr);align-items:center;gap:12px;margin-top:7px}
+.bulk-width-fields,.bulk-color-fields,.bulk-value-unit {display:flex;align-items:center;gap:9px;min-width:0}
+.bulk-width-fields input[type=range] {min-width:32px;width:100%;accent-color:var(--accent);cursor:pointer}
+.bulk-value-unit {gap:4px;flex:none;font-size:12px;font-weight:500;color:var(--muted)}
+.bulk-value-unit input {width:72px}
+.bulk-color-fields input[type=color] {flex:none;width:40px;height:36px;padding:3px;border:1px solid var(--hair);border-radius:6px;cursor:pointer;background:white}
+.bulk-color-fields input[type=text] {font-family:Consolas,monospace;font-size:14px}
+#bulk-style-form .form-error,#bulk-style-form .dialog-actions {margin:0}
+/* Keep the plot visible while the dialog previews line changes. */
+@media(min-width:881px) {
+  dialog:has(#bulk-style-form) {
+    width:clamp(355px,31vw,430px);
+    margin-inline:auto max(12px,calc((100vw - 1570px)/2 + 40px));
+    padding:18px;
+  }
+  dialog:has(#bulk-style-form)::backdrop {background:rgb(19 46 34 / 6%);backdrop-filter:none}
+}
+@media(max-width:410px) {
+  .bulk-property {grid-template-columns:74px minmax(0,1fr);gap:6px}
+  .bulk-target-list>label {grid-template-columns:16px 21px minmax(0,1fr) auto;gap:6px;min-height:42px}
+  .bulk-width-fields,.bulk-color-fields {gap:5px}
+  .bulk-value-unit input {width:61px}
+}
+
+/* Figure and slide share the same SVG. Only the page is scaled to the viewport. */
+.preview {container-type:inline-size}
+.preview .panel-head {gap:12px}
+.preview .head-tools {margin-left:auto}
+.preview-mode {
+  display:inline-flex;align-items:stretch;flex:none;gap:2px;padding:2px;
+  border:1px solid var(--hair);border-radius:8px;background:var(--soft)
+}
+.preview-mode button {
+  min-height:27px;padding:3px 11px;border-radius:5px;
+  color:var(--muted);font-size:13px;font-weight:600;line-height:1.4
+}
+.preview-mode button:hover {color:var(--accent)}
+.preview-mode button[aria-pressed=true] {background:var(--accent);color:white}
+#preview-page {position:relative;flex:none}
+.slide-mode #preview-page,.slide-expanded {
+  background:white;overflow:hidden;box-shadow:0 0 0 1px #c3ccc6,0 3px 10px #263e2814
+}
+.slide-mode .artboard {background:#e5eae6;padding:16px}
+.slide-mode .sheet,.slide-mode #slide-frame {
+  position:absolute;left:var(--figure-left);top:var(--figure-top);box-shadow:none;z-index:1
+}
+.slide-expanded .slide-chart {z-index:1}
+#slide-reference,.slide-reference {
+  position:absolute;inset:0;pointer-events:none;line-height:0;
+  font-family:"Yu Gothic","Meiryo","Noto Sans JP",sans-serif
+}
+#slide-reference svg {display:block;width:100%;height:100%}
+.slide-mode .sheet-ruler,.slide-mode .preview-foot :is(#font-shortcut,.control-help-pair:has(#font-shortcut)) {display:none}
+#slide-frame {user-select:none;touch-action:none}
+#slide-move {position:absolute;inset:0;cursor:move;outline:1px dashed #457566;outline-offset:-1px}
+#slide-move:focus-visible,#slide-frame:is(:hover,.adjusting) #slide-move {
+  outline:2px solid var(--accent);outline-offset:-1px
+}
+#slide-grip {
+  position:absolute;bottom:-9px;right:-9px;width:32px;height:32px;
+  cursor:nwse-resize;display:grid;place-items:center;touch-action:none
+}
+#slide-grip::before {
+  content:"";width:12px;height:12px;border-radius:2px;background:var(--accent);
+  border:2px solid white;outline:1px solid var(--accent)
+}
+body:has(#practice[data-step="slide"]:not([hidden])) #slide-grip::before {
+  outline:3px solid #ffda24;outline-offset:2px
+}
+@media (prefers-reduced-motion:no-preference) {
+  body:has(#practice[data-step="slide"]:not([hidden])) #slide-grip::before {
+    animation:practice-button-glow 1.8s ease-in-out infinite
+  }
+}
+#slide-grip:focus-visible {outline:2px solid var(--accent);outline-offset:-3px}
+#slide-tools {display:flex;align-items:center;gap:10px;font-size:12px;min-width:0}
+#slide-tools label {font-weight:650;cursor:pointer}
+#slide-size,#slide-reference-mode {min-width:0;width:117px;height:30px;padding:2px 25px 2px 8px;font-size:13px}
+#slide-coverage {font-size:12px;color:var(--muted);white-space:nowrap}
+#slide-coverage.over-page {color:#943a14}
+#slide-center {font-size:12px;white-space:nowrap;padding:3px 6px;min-height:30px}
+.slide-tip {display:none;color:var(--muted)}
+@container (min-width:966px) {
+  #slide-tools:not(:has(.over-page)) .slide-tip {display:inline}
+}
+.slide-expanded {position:relative;width:100%;margin:4px auto 0}
+.slide-expanded>div {position:absolute}
+.slide-expanded svg {display:block;width:100%;height:100%}
+@container (max-width:790px) {
+  #slide-tools label {display:none}
+  .preview .panel-head {gap:7px}
+  .preview-mode button {padding-inline:8px}
+}
+@container (max-width:690px) {
+  .preview .head-title {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .slide-mode .preview-foot {display:grid;grid-template-columns:auto 1fr auto;gap:4px 8px;padding:6px 10px}
+  #slide-tools {display:contents}
+  #slide-size {grid-area:1/1}
+  #slide-reference-mode {grid-area:1/2}
+  #slide-coverage {grid-area:1/3;justify-self:end;font-size:11px}
+  #slide-center {grid-area:2/1/3/3;justify-self:start}
+  .slide-mode .zoom {grid-area:2/3;justify-self:end}
+}
+@container (max-width:449px) {
+  .preview-mode button {padding-inline:7px;min-height:32px}
+  .preview .panel-head {padding-inline:9px;flex-wrap:wrap}
+  .preview .head-tools {gap:2px}
+  .slide-mode .artboard {padding:10px}
+  .slide-mode .preview-foot {grid-template-columns:1fr auto}
+  #slide-size,#slide-reference-mode {width:100%;font-size:12px;padding-left:6px}
+  #slide-coverage {grid-area:2/1/3/3;justify-self:start}
+  #slide-center {grid-area:3/1}
+  .slide-mode .zoom {grid-area:3/2}
+}
+</style>
+<noscript><style>.global > :not(.wordmark), .document-strip, #graph-document {display:none}</style></noscript></head>
 <body><a class="skip" href="#main">編集画面へ</a>
-<header class="global"><div class="wordmark"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="9" fill="#215f53"/><g fill="none" stroke="white" stroke-width="1.9" stroke-linecap="round"><path d="M7 29h26M7 26c7 0 8-17 14-17s6 17 12 17"/><path d="M7 22c7 0 8-8 14-8s6 8 12 8" opacity=".72"/></g></svg><span>Plotpress</span></div>
+<header class="global"><div class="wordmark"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="9" fill="#215f53"/><g fill="none" stroke="white" stroke-width="1.9" stroke-linecap="round"><path d="M7 29h26M7 26c7 0 8-17 14-17s6 17 12 17"/><path d="M7 22c7 0 8-8 14-8s6 8 12 8" opacity=".72"/></g></svg><h1>Plotpress<span class="visually-hidden"> 論文用グラフ作成ツール</span></h1></div>
 <div class="divider"></div>
 <div class="header-files">
   <button type="button" id="new-chart" class="header-chart" aria-haspopup="dialog"><i data-i="plus"></i>新しい図</button>
   <button type="button" id="open-csv" class="header-csv" aria-haspopup="dialog"><i data-i="folder"></i><span data-csv-label>CSVを開く</span></button>
   <div class="project-file-controls">
     <button type="button" class="top-text" id="file-open" aria-expanded="false" aria-controls="file-menu">ファイル <i data-i="chevron"></i></button>
-    <div id="file-menu" class="file-menu" hidden><button data-file="csv"><i data-i="folder"></i><span data-csv-label>CSVファイルを開く</span></button><hr><button data-file="new"><i data-i="filePlus"></i>新しい図</button><button data-file="load"><i data-i="folder"></i>プロジェクトを開く</button><button data-file="save"><i data-i="save"></i>プロジェクトを保存</button><hr><button data-file="save-format"><i data-i="sliders"></i>この図の体裁を記憶</button><button data-file="apply-format"><i data-i="type"></i>記憶した体裁を適用</button><hr><button data-file="help"><i data-i="help"></i>使い方</button></div>
+    <div id="file-menu" class="file-menu" hidden><button data-file="csv"><i data-i="folder"></i><span data-csv-label>CSVファイルを開く</span></button><hr><button data-file="new"><i data-i="filePlus"></i>新しい図</button><button data-file="load"><i data-i="folder"></i>プロジェクトを開く</button><button data-file="save"><i data-i="save"></i>プロジェクトを保存</button><hr><button data-file="save-format"><i data-i="sliders"></i>この図の体裁を記憶</button><button data-file="apply-format"><i data-i="type"></i>記憶した体裁を適用</button><hr><button data-file="help"><i data-i="help"></i>使い方</button><a href="guide.html"><i data-i="document"></i>作図ガイド（別ページ）</a></div>
     <input id="project-file" type="file" accept=".json,application/json" hidden>
   </div>
 </div>
 <div class="global-right"><div class="history"><button class="icon-button" id="undo" title="元に戻す (Ctrl+Z)" aria-label="元に戻す"><i data-i="undo"></i></button><button class="icon-button" id="redo" title="やり直す (Ctrl+Shift+Z)" aria-label="やり直す"><i data-i="redo"></i></button></div><span class="divider"></span><button type="button" class="top-text" id="help" aria-haspopup="dialog" title="使い方" aria-label="使い方"><i data-i="help"></i><span>使い方</span></button><button class="export-btn" id="export"><i data-i="download"></i><span>図を出力</span></button></div></header>
-<main id="main"><div class="document-strip"><div id="graph-tabs"></div><span id="save-status" class="save-status" role="status"><i data-i="saved"></i><span>この端末に保存</span></span></div><div id="graph-document"><h1 id="pname" class="visually-hidden"></h1>
+<main id="main">
+<noscript><section class="no-script-note"><h2>作図にはJavaScriptが必要です</h2><p>Plotpressは数式やCSVから論文用のグラフを作るツールです</p><a href="guide.html">作図ガイドを読む</a></section></noscript>
+<div class="document-strip"><div id="graph-tabs"></div><span id="save-status" class="save-status" role="status"><i data-i="saved"></i><span>この端末に保存</span></span></div><div id="graph-document"><p id="pname" class="visually-hidden">無題の図</p>
 <div class="workspace"><div class="output-column">
-<section class="surface preview" aria-labelledby="preview-title"><div class="panel-head"><div class="head-title"><i data-i="preview"></i><h2 id="preview-title" tabindex="-1">プレビュー</h2></div><div class="head-tools"><a class="workspace-jump" id="jump-to-format" href="#edit-target">編集</a><button type="button" id="manage-comparisons" class="text-button small" aria-haspopup="dialog" hidden><span>有意差</span></button><span id="sheet-size" class="numeric"></span><button class="icon-button" id="expand" title="拡大表示" aria-label="プレビューを拡大"><i data-i="expand"></i></button></div></div>
-<div class="artboard" id="artboard"><div id="sheet" class="sheet"></div></div>
-<div class="preview-foot"><button type="button" id="font-shortcut" class="font-info" title="書体・文字サイズを変更"><i data-i="type"></i><span id="font-summary"></span></button><div class="zoom"><button id="zoom-out" class="icon-button" title="縮小" aria-label="プレビューを縮小"><i data-i="minus"></i></button><button id="zoom-fit" title="表示サイズをフィット" class="zoom-level">100%</button><button id="zoom-in" class="icon-button" title="拡大" aria-label="プレビューを拡大表示"><i data-i="plus"></i></button></div></div></section>
-<section class="surface series-panel" aria-labelledby="series-title"><div class="panel-head"><div class="head-title"><i data-i="layers"></i><h2 id="series-title">系列</h2><span class="series-count" id="count"></span></div><button class="text-button small" id="bulk"></button><button type="button" id="new-series" class="text-button small"><i data-i="plus"></i>系列を追加</button></div><div class="series-list" id="series-list"></div></section>
+<section class="surface preview" aria-labelledby="preview-title"><div class="panel-head"><div class="head-title"><i data-i="preview"></i><h2 id="preview-title" tabindex="-1">プレビュー</h2></div>
+<div class="preview-mode" role="group" aria-label="プレビューの表示方法">
+  <button type="button" id="view-figure" aria-pressed="true">図のみ</button>
+  <button type="button" id="view-slide" aria-pressed="false" title="PowerPointのスライドに置いたときの大きさを確認">スライド</button>
+</div>
+<div class="head-tools"><a class="workspace-jump" id="jump-to-format" href="#edit-target">編集</a><button type="button" id="manage-comparisons" class="text-button small" aria-haspopup="dialog" hidden><span>有意差</span></button><span id="series-preview-note" role="status" hidden>未反映</span><span id="sheet-size" class="numeric"></span><button class="icon-button" id="expand" title="拡大表示" aria-label="プレビューを拡大"><i data-i="expand"></i></button></div></div>
+<div class="artboard" id="artboard">
+  <div id="preview-page">
+    <div id="sheet" class="sheet"></div>
+    <div id="slide-reference" aria-hidden="true" hidden></div>
+    <div id="slide-frame" hidden>
+      <div id="slide-move" tabindex="0" role="group" aria-label="スライド上の図の位置" aria-describedby="slide-directions" title="ドラッグか矢印キーで図を移動"></div>
+      <div id="slide-grip" tabindex="0" role="slider" aria-label="縦横比を保って図のサイズを変更" title="ドラッグか矢印キーで縦横比を保ってサイズを変更"></div>
+    </div>
+  </div>
+</div>
+<div class="preview-foot"><button type="button" id="font-shortcut" class="font-info" title="書体・文字サイズを変更"><i data-i="type"></i><span id="font-summary"></span></button>
+<div id="slide-tools" hidden>
+  <label for="slide-size">PowerPoint</label>
+  <select id="slide-size" aria-label="PowerPointのスライドサイズ">
+    <option value="wide">ワイド 16:9</option>
+    <option value="standard">標準 4:3</option>
+  </select>
+  <select id="slide-reference-mode" aria-label="スライドの表示見本" title="見出しと文字サイズの見本を切り替える">
+    <option value="talk">発表見本</option>
+    <option value="heading">見出しのみ</option>
+    <option value="type">文字見本のみ</option>
+    <option value="blank">白紙</option>
+  </select>
+  <span id="slide-coverage" class="numeric"></span>
+  <button type="button" id="slide-center" class="text-button small">中央に戻す</button>
+  <span class="slide-tip">図の右下をドラッグしてサイズ変更</span>
+  <span class="visually-hidden" id="slide-directions">ドラッグか矢印キーで移動できます　右下のハンドルでサイズを変更できます</span>
+</div>
+<div class="zoom"><button id="zoom-out" class="icon-button" title="縮小" aria-label="プレビューを縮小"><i data-i="minus"></i></button><button id="zoom-fit" title="表示サイズをフィット" class="zoom-level">100%</button><button id="zoom-in" class="icon-button" title="拡大" aria-label="プレビューを拡大表示"><i data-i="plus"></i></button></div></div></section>
+<section class="surface series-panel" aria-labelledby="series-title" data-mobile-series-open="false"><div class="panel-head"><div class="head-title"><i data-i="layers"></i><h2 id="series-title">系列</h2><span class="series-count" id="count"></span></div><button type="button" class="text-button small mobile-series-toggle" aria-controls="series-list new-series bulk bulk-style" aria-expanded="false" aria-label="系列を表示"><span>表示</span><i data-i="chevron"></i></button><button type="button" class="text-button small" id="bulk-style" aria-haspopup="dialog" hidden><i data-i="lineWeights"></i>線を一括編集</button><button class="text-button small" id="bulk"></button><button type="button" id="new-series" class="text-button small"><i data-i="plus"></i>系列を追加</button></div><div class="series-list" id="series-list"></div></section>
 </div>
 <aside class="surface controls" aria-label="図の編集">
 <div id="target-bar" class="target-bar">
@@ -1267,7 +1697,13 @@ dialog.guide-tour::backdrop { background:transparent; backdrop-filter:none; }
 <label id="line-kind-label">描画方法<select id="line-kind"><option value="line">線</option><option value="scatter">点</option><option value="line-scatter">線と点</option></select></label>
 <label id="series-axis-field" for="series-y-axis">縦軸<select id="series-y-axis"><option value="left">左軸</option><option value="right">右軸</option></select></label></div>
 </div></details>
-<div id="series-action"><p class="form-error" id="series-error" role="alert" hidden></p><button type="submit" id="plot-submit" class="action-primary"><i data-i="check"></i><span>系列を更新</span></button></div>
+<div id="series-action">
+  <p class="form-error" id="series-error" role="alert" hidden></p>
+  <div class="series-submit-row">
+    <button type="button" class="text-button" id="reset-series" hidden>変更を破棄</button>
+    <button type="submit" id="plot-submit" class="action-primary"><i data-i="check"></i><span>系列を更新</span></button>
+  </div>
+</div>
 <button type="button" class="text-button small" id="new-data-channel" hidden><i data-i="plus"></i>同じ表の別の列を追加</button>
 </form></section>
 <section class="editor-body" id="manual-editor" aria-labelledby="manual-title" hidden><h2 id="manual-title"></h2><div id="manual-entry-pane"></div></section>
@@ -1280,6 +1716,15 @@ dialog.guide-tour::backdrop { background:transparent; backdrop-filter:none; }
   <div id="figure-editor"></div>
 </section></aside></div></div></main>
 <dialog id="dialog" aria-labelledby="dialog-title"><div class="dialog-head"><h2 id="dialog-title"></h2><button class="icon-button" data-close title="閉じる" aria-label="閉じる"><i data-i="close"></i></button></div><div id="dialog-content"></div></dialog>
+<dialog id="series-decision" aria-labelledby="decision-title" aria-describedby="decision-description">
+  <div class="dialog-head"><h2 id="decision-title">変更を反映しますか？</h2></div>
+  <p id="decision-description" class="dialog-copy"></p>
+  <div class="dialog-actions">
+    <button type="button" class="text-button" id="decision-stay" autofocus>編集に戻る</button>
+    <button type="button" class="text-button" id="decision-discard">破棄</button>
+    <button type="button" class="action-primary" id="decision-apply">反映</button>
+  </div>
+</dialog>
 <template id="guide-manual">
   <div class="guide-tools">
     <button type="button" class="text-button small" id="guide-back" autofocus>使い方に戻る</button>
@@ -1334,9 +1779,11 @@ dialog.guide-tour::backdrop { background:transparent; backdrop-filter:none; }
       </section>
       <section aria-labelledby="guide-edit">
         <h3 id="guide-edit" tabindex="-1">系列・軸・凡例を編集</h3>
-        <p>図上をクリックするか、編集欄の「編集対象」を選ぶ。隠した系列や重なった線は、図の下の系列一覧から選べる</p>
+        <p>図の線を選ぶと「凡例と見た目」が開き、色や線幅、凡例名を変えられます。設定はパソコンでは図の右側、画面が狭いときは図の下に表示されます。重なった線は図の下の系列一覧から選べます</p>
         <dl>
-          <dt>系列を直す</dt><dd>「凡例と見た目」で色・線種・線幅を指定し「変更を反映」。元の式や表は「数式を編集」または「表データを編集」を開く</dd>
+          <dt>系列を直す</dt><dd>数式や線の設定を変えると図で確認できる。「変更を反映」で確定し「変更を破棄」で元に戻す</dd>
+          <dt>複数の線を揃える</dt><dd>系列一覧の「線を一括編集」で対象の系列と変更する項目を選ぶ。線幅だけを揃えると各系列の色と線種はそのまま</dd>
+          <dt>凡例を並べ替える</dt><dd>系列一覧の左端を上下にドラッグ。左端を押して「上に移動」「下に移動」でも並べ替えられる</dd>
           <dt>右の縦軸を使う</dt><dd>対象の系列の「縦軸」を「右軸」にして反映。その後「編集対象」で「右の縦軸」を選ぶ</dd>
           <dt>軸を整える</dt><dd>軸ラベル、目盛間隔、表示範囲を変更する。「文字サイズ・軸線・向き」から右・左の向きも設定できる</dd>
           <dt>凡例を直す</dt><dd>図上の凡例名をクリックして右欄で改名する。位置は欄内で選ぶか、図上でドラッグ</dd>
@@ -1346,6 +1793,9 @@ dialog.guide-tour::backdrop { background:transparent; backdrop-filter:none; }
         <h3 id="guide-export" tabindex="-1">原稿サイズと画像出力</h3>
         <ol>
           <li>「編集対象」を「図全体」にし、「テンプレート」で原稿に合わせる。「Word 2段組・片段」は <strong>73.25 × 55 mm</strong></li>
+          <li>PowerPointに載せるときはプレビューで「スライド」を選ぶ。図をドラッグして移動し、右下の四角で縦横比を保ってサイズを変更する。幅と高さは「図のサイズ」でも調整できる</li>
+          <li>「発表見本」で見出しや 24・20・18 pt の文字と図を比較する。「見出しのみ」「文字見本のみ」「白紙」にも切り替えられる</li>
+          <li>スライド表示での位置と文字見本は確認用。図を出力すると調整した寸法のグラフだけが保存される</li>
           <li>必要に応じて幅・高さ、共通のフォントや文字サイズを変更</li>
           <li>右上の「図を出力」で、寸法・形式・ファイル名を確認して保存</li>
         </ol>
@@ -1358,7 +1808,7 @@ dialog.guide-tour::backdrop { background:transparent; backdrop-filter:none; }
       <section aria-labelledby="guide-project">
         <h3 id="guide-project" tabindex="-1">図のタブと作業の保存</h3>
         <ul>
-          <li>図タブの「＋」で追加し、右クリックか「⋯ → 名前を変更」で改名する</li>
+          <li>図タブの「＋」で追加。タブを右クリックすると名前の変更、図の複製、重ね描きなどを選べる。表示中のタブは「⋯」からも操作できる</li>
           <li>タブを間にドロップすると並べ替え、別のタブやプレビューに重ねると系列を統合できる</li>
           <li>「ファイル → プロジェクトを保存」で、各図の数式・データ・設定を JSON に保存する。別の端末では「プロジェクトを開く」から読み込む</li>
         </ul>
@@ -3149,7 +3599,10 @@ function padNumericAxis(axis,extrema,clearance,height) {
   const [bothLow,bothHigh]=paddedCategoryBounds(low,high,clearance,height);
   // Keep the tick values. Expand the viewport for ink only where each edge needs room.
   const oneEdge=2*share/(1-share);
-  const min=Math.max(-Number.MAX_VALUE,Math.min(axis.min,bothLow,low-(axis.max/2-low/2)*oneEdge));
+  // A zero lower tick is also the horizontal axis. Give its stroke room in
+  // the SVG clip instead of introducing a negative range for positive data.
+  const zeroBase=axis.min===0&&low>=0;
+  const min=zeroBase?0:Math.max(-Number.MAX_VALUE,Math.min(axis.min,bothLow,low-(axis.max/2-low/2)*oneEdge));
   const max=Math.min(Number.MAX_VALUE,Math.max(axis.max,bothHigh,high+(high/2-axis.min/2)*oneEdge));
   return min===axis.min&&max===axis.max?axis:{...axis,min,max};
 }
@@ -3754,31 +4207,47 @@ function renderFigure(curves,settings={},comparisons=[]) {
   if(visibleBars&&y.min<0&&y.max>=0){
     parts.push(line(left,ty(0),right,ty(0),`class="plot-zero-baseline" stroke="#74817f" stroke-width="${fixed(Math.max(.45,tickStroke*.6))}"`));
   }
-  // Numerical clipping keeps path coordinates finite. This clip also contains thick strokes and markers at the border.
+  // On an automatic zero baseline, show the lower half of the stroke over
+  // the axis. Keep a manual range on the other scale clipped to its frame.
+  function reachesBaseline(axis,data,clearance){
+    return axis?.min===0&&data?.extrema&&data.extrema[0]>=0&&fraction(data.extrema[0],0,axis.max)*axisHeight<clearance;
+  }
+  const leftBase=Boolean(reachesBaseline(y,leftData,leftClearance));
+  const rightBase=Boolean(reachesBaseline(y2,secondary,rightClearance));
+  const onBase=leftBase||rightBase;
+  const splitClip=showLeft&&y2&&leftBase!==rightBase;
+  const extra=onBase?Math.min(axisInk.x.outside+artwork.xTicks.size*.25,
+    Math.max(leftBase?leftClearance:0,rightBase?rightClearance:0)-horizontalStroke/2):0;
   const clipId='figure-clip-'+(++figureSerial);
-  parts.push(`<defs><clipPath id="${clipId}"><rect x="${fixed(left)}" y="${fixed(top)}" width="${fixed(axisWidth)}" height="${fixed(axisHeight)}"/></clipPath></defs><g class="plot-data" clip-path="url(#${clipId})">`);
+  const clip=(id,extend)=>`<clipPath id="${id}"><rect x="${fixed(left)}" y="${fixed(top)}" width="${fixed(axisWidth)}" height="${fixed(axisHeight+extend)}"/></clipPath>`;
+  parts.push(`<defs>${clip(clipId,extra)}${splitClip?clip(clipId+'-frame',0):''}</defs>`);
+  const data=[`<g class="plot-data" clip-path="url(#${clipId})">`];
   for(const curve of series){
-    parts.push('<g class="plot-series" data-name="'+escapeXml(curve.name)+'" data-series-id="'+escapeXml(curve.id??'')+'">');
+    const useRight=y2&&curve.yAxis==='right';
+    const strict=splitClip&&!(useRight?rightBase:leftBase)?` clip-path="url(#${clipId}-frame)"`:'';
+    data.push('<g class="plot-series" data-name="'+escapeXml(curve.name)+'" data-series-id="'+escapeXml(curve.id??'')+'"'+strict+'>');
     if(categorical){
-      for(const placement of curve.placements)parts.push(statisticalMark(curve,placement,tx,y,ty,font));
+      for(const placement of curve.placements)data.push(statisticalMark(curve,placement,tx,y,ty,font));
     }else{
-      const useRight=y2&&curve.yAxis==='right',valueAxis=useRight?y2:y,projectY=useRight?ty2:ty;
+      const valueAxis=useRight?y2:y,projectY=useRight?ty2:ty;
       if(curve.kind!=='scatter'){
         const d=seriesPath(curve,x,valueAxis,tx,projectY);
-        if(d)parts.push('<path fill="none" d="'+d+'" '+strokeFor(curve)+'/>');
+        if(d)data.push('<path fill="none" d="'+d+'" '+strokeFor(curve)+'/>');
       }
       if(curve.kind!=='line'){
         for(const p of curve.points){
-          if(validPoint(p)&&p.x>=x.min&&p.x<=x.max&&p.y>=valueAxis.min&&p.y<=valueAxis.max)parts.push(circleAt(tx(p.x),projectY(p.y),curve.markerRadius,curve.color));
+          if(validPoint(p)&&p.x>=x.min&&p.x<=x.max&&p.y>=valueAxis.min&&p.y<=valueAxis.max)data.push(circleAt(tx(p.x),projectY(p.y),curve.markerRadius,curve.color));
         }
       }
     }
-    parts.push('</g>');
+    data.push('</g>');
   }
-  parts.push('</g>');
+  data.push('</g>');
+  if(!onBase)parts.push(data.join(''));
   if(textPlan)parts.push(textPlan.bracketText);
   else if(comparisonBlocks)parts.push(drawComparisons(comparisonBlocks.levels,top-strokeWidth/2-font*.24,font,strokeWidth));
-  parts.push('<g class="plot-axes" fill="none" stroke="'+INK+'" stroke-width="'+fixed(strokeWidth)+'"'+(showLeft?' data-axis-left=""':'')+'>');
+  const axisGroup='<g class="plot-axes" fill="none" stroke="'+INK+'" stroke-width="'+fixed(strokeWidth)+'"'+(showLeft?' data-axis-left=""':'')+'>';
+  parts.push(axisGroup);
   const frame=o.frame==='box';
   const customAxes=axisInk.x.stroke!==strokeWidth||showLeft&&axisInk.y.stroke!==strokeWidth||y2&&axisInk.y2.stroke!==strokeWidth;
   parts.push(`<rect class="plot-frame" data-axis-frame="" x="${fixed(left)}" y="${fixed(top)}" width="${fixed(axisWidth)}" height="${fixed(axisHeight)}"${frame&&!customAxes?'':' stroke="none"'}/>`);
@@ -3796,6 +4265,7 @@ function renderFigure(curves,settings={},comparisons=[]) {
     const origin=showLeft?`${fixed(top)}V${fixed(bottom)}`:fixed(bottom);
     parts.push(`<path data-axis-frame="" d="M${fixed(left)} ${origin}H${fixed(right)}"/>`);
   }
+  if(onBase)parts.push('</g>',data.join(''),axisGroup);
   const marks=o.tickDirection!=='none',tickSign=o.tickDirection==='out'?-1:1;
   const tickAttrs=(control,ink)=>control+(ink.tick===tickStroke?'':' stroke-width="'+fixed(ink.tick)+'"');
   if(marks){
@@ -4904,7 +5374,7 @@ function mountParameters(expressionField, variableKey) {
     refresh();
   }
 
-  function read() {
+  function read({focusErrors = true} = {}) {
     if (!axis.value.trim()) throw Error("横軸の変数を入力してください。");
     const {names, independent} = analyzeFormula(expressionField.value, axis.value, values);
     render(names);
@@ -4913,7 +5383,7 @@ function mountParameters(expressionField, variableKey) {
       const input = rows.get(name).querySelector("input");
       const raw = input.value.trim();
       if (!raw) {
-        input.focus();
+        if (focusErrors) input.focus();
         throw Error(`${displayName(name)} に数値または式を入力してください。`);
       }
       const decimal = raw.normalize("NFKC").replace(/−/g, "-");
@@ -5663,7 +6133,7 @@ return {projectModel};})();
 modules["preview-pan"]=(()=>{
 function mountPreviewPan(stage, { onWheelZoom } = {}) {
   const view = stage.ownerDocument.defaultView;
-  const sheet = stage.querySelector(".sheet");
+  const sheet = stage.querySelector("#preview-page");
   const plane = stage.ownerDocument.createElement("div");
   plane.className = "preview-pan-plane";
   plane.append(sheet);
@@ -5805,16 +6275,213 @@ function mountPreviewPan(stage, { onWheelZoom } = {}) {
 }
 
 return {mountPreviewPan};})();
+modules["slide-preview"]=(()=>{
+// PowerPoint's widescreen and standard pages, in millimetres.
+// The page, figure position and handles are preview state, outside the exported SVG.
+const pages = {wide:{width:338.67,height:190.5}, standard:{width:254,height:190.5}};
+const clamp = (n,min,max)=>Math.max(min,Math.min(max,n));
+const mm = n=>Number(n.toFixed(2));
+const centered = (n,space)=>clamp(n,-Math.max(0,space)/2,Math.max(0,space)/2);
+
+// One SVG unit is one PowerPoint point. The whole reference scales with the
+// slide, independently of the browser's text size and the chart's font settings.
+function slideReference(p,mode) {
+  if(mode==="blank")return "";
+  const w=Math.round(p.width*72/25.4),h=Math.round(p.height*72/25.4);
+  const heading=mode!=="type";
+  const sizes=[[24,"見出し"],[20,"本文"],[18,"注釈"]];
+  const positions=[w-310,w-156,w-32];
+  const examples=sizes.map(([pt,label],i)=>{
+    const x=heading?positions[i]:w*(i+.5)/3;
+    return `<text x="${x}" y="33" text-anchor="${heading?"end":"middle"}" font-size="${pt}" font-weight="${i===0?700:400}">${label} ${pt} pt</text>`;
+  }).join("");
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" fill="#202124" aria-hidden="true">
+    ${heading?`<rect width="${w}" height="49" fill="#f7f7f7"/>
+      <rect y="49" width="${w}" height="5" fill="#903"/>
+      <text x="31" y="35" font-size="28" font-weight="700">実験結果</text>`:""}
+    ${mode==="heading"?"":examples}
+  </svg>`;
+}
+
+function mountSlidePreview({getTab,canResize,onViewChange,resize,finish}) {
+  const $=id=>document.getElementById(id);
+  const art=$("artboard"),page=$("preview-page"),figure=$("sheet"),frame=$("slide-frame");
+  const move=$("slide-move"),grip=$("slide-grip"),select=$("slide-size");
+  const reference=$("slide-reference"),referenceMode=$("slide-reference-mode");
+  const coverage=$("slide-coverage"),home=$("slide-center");
+  const state=()=>getTab().slide;
+  const active=()=>state().enabled;
+  let geometry,drag,raf=0;
+
+  function toggle(enabled) {
+    if(enabled===active())return;
+    stop(false);
+    state().enabled=enabled;
+    onViewChange(enabled);
+  }
+  $("view-figure").onclick=()=>toggle(false);
+  $("view-slide").onclick=()=>toggle(true);
+  function updateReference() {
+    const s=state(),key=s.size+"-"+s.reference;
+    referenceMode.value=s.reference;
+    if(reference.dataset.layout===key)return;
+    reference.dataset.layout=key;
+    reference.innerHTML=slideReference(pages[s.size],s.reference);
+  }
+  referenceMode.onchange=()=>{
+    state().reference=referenceMode.value;
+    updateReference();
+  };
+  select.onchange=()=>{
+    stop(false);
+    Object.assign(state(),{size:select.value,x:0,y:0});
+    onViewChange(false);
+  };
+  home.onclick=()=>{
+    const s=state();
+    s.x=s.y=0;
+    if(geometry.overflow&&canResize()){
+      const {w,h,p}=geometry;
+      const fit=Math.min(p.width/w,p.height/h);
+      resize(Math.max(45,mm(w*fit)),Math.max(40,mm(h*fit)));
+      finish(true);
+    }
+    position();
+  };
+
+  function layout(settings,availableWidth,availableHeight,zoom) {
+    const s=state(),w=settings.widthMm,h=settings.heightMm;
+    const p=s.enabled?pages[s.size]:{width:w,height:h};
+    const scale=Math.max(0,Math.min(availableWidth/p.width,availableHeight/p.height))*zoom;
+    geometry={w,h,p,scale,overflow:w>p.width+.001||h>p.height+.001};
+    art.closest(".preview").classList.toggle("slide-mode",s.enabled);
+    art.setAttribute("aria-label",s.enabled?"PowerPointスライドのプレビュー":"図のプレビュー");
+    $("view-figure").setAttribute("aria-pressed",String(!s.enabled));
+    $("view-slide").setAttribute("aria-pressed",String(s.enabled));
+    frame.hidden=reference.hidden=$("slide-tools").hidden=!s.enabled;
+    page.style.width=p.width*scale+"px";
+    page.style.height=p.height*scale+"px";
+    figure.style.width=w*scale+"px";
+    figure.style.height=h*scale+"px";
+    if(!s.enabled)return;
+    updateReference();
+    select.value=s.size;
+    select.title=p.width+" × "+p.height+" mm";
+    grip.hidden=!canResize()||geometry.overflow;
+    grip.setAttribute("aria-valuemin",String(mm(Math.max(45,40*w/h))));
+    grip.setAttribute("aria-valuemax",String(mm(Math.min(300,p.width,p.height*w/h))));
+    grip.setAttribute("aria-valuenow",String(mm(w)));
+    grip.setAttribute("aria-valuetext",mm(w)+" × "+mm(h)+" mm");
+    const percent=n=>Number((100*n).toFixed(1))+"%";
+    coverage.textContent=(geometry.overflow?"はみ出し　":"")+"幅 "+percent(w/p.width)+"　高さ "+percent(h/p.height);
+    coverage.title="スライド "+select.title+" に対する図の比率";
+    coverage.classList.toggle("over-page",geometry.overflow);
+    home.textContent=geometry.overflow?"枠内に収める":"中央に戻す";
+    position();
+  }
+
+  function position() {
+    const {w,h,p,scale,overflow}=geometry,s=state();
+    const x=centered(s.x,p.width-w),y=centered(s.y,p.height-h);
+    const left=(p.width-w)/2+x,top=(p.height-h)/2+y;
+    Object.assign(geometry,{x,y,left,top});
+    page.style.setProperty("--figure-left",left*scale+"px");
+    page.style.setProperty("--figure-top",top*scale+"px");
+    frame.style.width=w*scale+"px";
+    frame.style.height=h*scale+"px";
+    home.disabled=overflow?!canResize():!x&&!y;
+    move.setAttribute("aria-label","図の位置　左から "+mm(left)+" mm　上から "+mm(top)+" mm");
+  }
+
+  // The corner keeps the current aspect ratio. Independent width and height
+  // remain available through the regular figure inspector.
+  function resizeBy(factor,w,h) {
+    const p=geometry.p,low=Math.max(45/w,40/h);
+    const high=Math.min(300/w,300/h,p.width/w,p.height/h);
+    if(low>high)return;
+    const k=clamp(factor,low,high);
+    resize(mm(w*k),mm(h*k));
+  }
+  function begin(e) {
+    if(!active()||drag||!e.isPrimary||e.button!==0||!geometry.scale)return;
+    const handle=e.currentTarget;
+    if(handle===grip&&!canResize())return;
+    drag={...geometry,handle,id:e.pointerId,startX:e.clientX,startY:e.clientY};
+    handle.setPointerCapture(e.pointerId);
+    frame.classList.add("adjusting");
+  }
+  function update() {
+    raf=0;
+    if(!drag||drag.dx===undefined)return;
+    const {w,h,scale,dx,dy,handle,x,y}=drag;
+    if(handle===grip){
+      resizeBy(1+2*(dx*w+dy*h)/(scale*(w*w+h*h)),w,h);
+    }else{
+      const snap=value=>Math.abs(value*scale)<4?0:value;
+      const s=state();
+      s.x=centered(snap(x+dx/scale),geometry.p.width-w);
+      s.y=centered(snap(y+dy/scale),geometry.p.height-h);
+      position();
+    }
+  }
+  function stop(commit) {
+    if(!drag)return;
+    if(raf){
+      cancelAnimationFrame(raf);raf=0;
+      if(commit)update();
+    }
+    const {handle,id,x,y}=drag;
+    drag=null;
+    frame.classList.remove("adjusting");
+    if(handle.hasPointerCapture(id))handle.releasePointerCapture(id);
+    if(handle===grip)finish(commit);
+    else if(!commit){Object.assign(state(),{x,y});position();}
+  }
+  for(const handle of [move,grip]){
+    handle.addEventListener("pointerdown",begin);
+    handle.addEventListener("pointermove",e=>{
+      if(drag?.id!==e.pointerId)return;
+      drag.dx=e.clientX-drag.startX;
+      drag.dy=e.clientY-drag.startY;
+      if(!raf)raf=requestAnimationFrame(update);
+    });
+    for(const name of ["pointerup","pointercancel","lostpointercapture"]){
+      handle.addEventListener(name,e=>{if(drag?.id===e.pointerId)stop(name==="pointerup");});
+    }
+    handle.addEventListener("keydown",e=>{
+      if(e.ctrlKey||e.metaKey||e.altKey||drag)return;
+      const delta={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
+      if(!delta)return;
+      e.preventDefault();
+      const {x,y,w,h,p}=geometry,step=e.shiftKey?5:1;
+      if(handle===grip){
+        resizeBy(1+step*(delta[0]-delta[1])/w,w,h);
+        finish(true);
+      }else{
+        state().x=centered(x+step*delta[0],p.width-w);
+        state().y=centered(y+step*delta[1],p.height-h);
+        position();
+      }
+    });
+  }
+  document.addEventListener("keydown",e=>{if(drag&&e.key==="Escape"){e.preventDefault();stop(false);}});
+  window.addEventListener("blur",()=>stop(false));
+
+  function expanded(svg) {
+    const {w,h,p,left,top}=geometry;
+    return `<div class="slide-expanded" style="aspect-ratio:${p.width}/${p.height};max-width:${66*p.width/p.height}dvh">
+      <div class="slide-chart" style="left:${100*left/p.width}%;top:${100*top/p.height}%;width:${100*w/p.width}%;height:${100*h/p.height}%">${svg}</div>
+      <div class="slide-reference" aria-hidden="true">${slideReference(p,state().reference)}</div>
+    </div>`;
+  }
+  return {active,layout,expanded,toggle,cancel:()=>stop(false)};
+}
+
+return {mountSlidePreview};})();
 modules["mobile-series"]=(()=>{
-const { icon } = modules["icons"];
 function mountMobileSeries(panel) {
-  const toggle = panel.ownerDocument.createElement("button");
-  toggle.type = "button";
-  toggle.className = "text-button small mobile-series-toggle";
-  toggle.setAttribute("aria-controls", "series-list new-series bulk");
-  toggle.innerHTML = `<span></span>${icon("chevron")}`;
+  const toggle = panel.querySelector(".mobile-series-toggle");
   const label = toggle.querySelector("span");
-  panel.querySelector(".panel-head").insertBefore(toggle, panel.querySelector("#bulk"));
 
   function setExpanded(expanded) {
     panel.dataset.mobileSeriesOpen = String(expanded);
@@ -5824,7 +6491,6 @@ function mountMobileSeries(panel) {
   }
 
   toggle.addEventListener("click", () => setExpanded(toggle.getAttribute("aria-expanded") === "false"));
-  setExpanded(false);
 }
 
 return {mountMobileSeries};})();
@@ -6401,7 +7067,7 @@ const pageHelp = [
   ["#expand", "大きく見る", "図全体をダイアログで大きく表示する"],
   ["#font-shortcut", "書体と文字サイズ", "編集対象を「図全体」に移し、文字サイズを選ぶ", "pair fonts"],
   [".zoom", "表示倍率と移動", "図の上でホイールを回すか、＋／−で拡大・縮小。ホイールボタンを押してドラッグすると移動でき、倍率を押すと全体表示に戻る", "inside"],
-  ["#bulk", "系列の操作", "系列名で編集対象を選ぶ。目のボタンで表示を切り替える", "pair"],
+  ["#bulk", "系列の操作", "左端をドラッグすると凡例も同じ順に並ぶ。複数の線を揃えるには「線を一括編集」を選ぶ", "pair"],
   [".input-switch", "系列の入力方法", "数式か表データを選ぶ。表は手入力や貼り付けができ、CSVは上部の「CSVを開く」から読み込める", "inside"],
   ["#formula-pane .formula-heading > label:first-child", "数式の入力と関数キー", "例 ax^2 + b。横軸の変数は x から変更でき、係数の値は式の下で指定する。記号や関数はキーから入力できる"],
   [".data-chart-picker", "グラフの種類", "棒グラフは1群につき1行。箱ひげ図は測定値を1行ずつ、EMMは解析で得た推定値・信頼区間を1群1行で入力する", "inside"],
@@ -6614,27 +7280,39 @@ function mountGraphTabs(root, {activate, add, rename, duplicate, close, merge, o
   menu.className = "graph-tab-menu";
   menu.id = prefix + "-actions";
   menu.hidden = true;
+  menu.setAttribute("role", "menu");
   more.setAttribute("aria-controls", menu.id);
+  more.setAttribute("aria-haspopup", "menu");
   more.setAttribute("aria-expanded", "false");
-  const viewTabs = makeButton("graph-tab-command", "図を一覧");
-  viewTabs.dataset.graphAction = "overview";
-  viewTabs.setAttribute("aria-haspopup", "dialog");
-  viewTabs.hidden = !overview;
-  const copyTab = makeButton("graph-tab-command", "図を複製");
-  const renameTab = makeButton("graph-tab-command", "名前を変更");
-  renameTab.dataset.graphAction = "rename";
-  renameTab.setAttribute("aria-haspopup", "dialog");
-  renameTab.hidden = !rename;
-  const mergeTab = makeButton("graph-tab-command", "別の図と重ねる");
-  const moveLeft = makeButton("graph-tab-command", "タブを左へ");
-  const moveRight = makeButton("graph-tab-command", "タブを右へ");
-  copyTab.dataset.graphAction = "duplicate";
-  mergeTab.dataset.graphAction = "merge";
-  moveLeft.dataset.graphAction = "move-left";
-  moveRight.dataset.graphAction = "move-right";
-  moveLeft.hidden = moveRight.hidden = !reorder;
-  mergeTab.setAttribute("aria-haspopup", "dialog");
-  menu.append(viewTabs, renameTab, copyTab, mergeTab, moveLeft, moveRight);
+  const menuHeading = doc.createElement("p");
+  menuHeading.className = "graph-tab-menu-heading";
+  menuHeading.setAttribute("aria-hidden", "true");
+  menu.append(menuHeading);
+
+  function command(action, label, callback, opensDialog = false) {
+    const button = makeButton("graph-tab-command", label);
+    button.dataset.graphAction = action;
+    button.setAttribute("role", "menuitem");
+    if (opensDialog) button.setAttribute("aria-haspopup", "dialog");
+    button.tabIndex = -1;
+    button.hidden = !callback;
+    button.addEventListener("click", () => {
+      if (!openMenu || button.disabled) return;
+      const {id} = openMenu;
+      hideMenu(true);
+      callback(id);
+    });
+    menu.append(button);
+    return button;
+  }
+
+  command("overview", "図を一覧", overview, true);
+  command("rename", "名前を変更", rename, true);
+  command("duplicate", "図を複製", duplicate);
+  const mergeTab = command("merge", "別の図と重ねる", merge, true);
+  const moveLeft = command("move-left", "タブを左へ", reorder && (id => moveTab(id, -1)));
+  const moveRight = command("move-right", "タブを右へ", reorder && (id => moveTab(id, 1)));
+  command("close", "タブを閉じる", close);
   rail.append(list, newTab);
   tools.append(more, menu);
   root.classList.add("graph-tabs");
@@ -6651,8 +7329,10 @@ function mountGraphTabs(root, {activate, add, rename, duplicate, close, merge, o
 
   const entries = new Map();
   let ids = [], activeId, nextButtonId = 0;
+  let openMenu = null;
   let drag = null, destination = null, scrollFrame = 0;
   const supportsDrag = Boolean(reorder || mergeDrop);
+  const hasCommands = Boolean(overview || rename || duplicate || merge || reorder || close);
 
   function addEntry(id) {
     const row = doc.createElement("div");
@@ -6664,6 +7344,7 @@ function mountGraphTabs(root, {activate, add, rename, duplicate, close, merge, o
     graph.removeAttribute("aria-label");
     graph.setAttribute("role", "tab");
     if (panel) graph.setAttribute("aria-controls", panel.id);
+    if (hasCommands) graph.setAttribute("aria-haspopup", "menu");
     const name = doc.createElement("span");
     name.className = "graph-tab-name";
     graph.append(name);
@@ -6740,12 +7421,11 @@ function mountGraphTabs(root, {activate, add, rename, duplicate, close, merge, o
       if (label) panel.setAttribute("aria-labelledby", label);
       else panel.removeAttribute("aria-labelledby");
     }
-    more.disabled = !ids.length;
-    if (!ids.length) hideMenu();
-    mergeTab.disabled = ids.length < 2;
-    const activeIndex = ids.indexOf(activeId);
-    moveLeft.disabled = activeIndex <= 0;
-    moveRight.disabled = activeIndex < 0 || activeIndex >= ids.length - 1;
+    more.disabled = !hasCommands || !ids.length;
+    if (openMenu) {
+      if (!liveIds.has(openMenu.id)) hideMenu(true);
+      else updateMenu();
+    }
 
     const keepFocus = wasFocused && liveIds.has(focusedId);
     setTabStop(keepFocus && focused.dataset.graphTab !== undefined ? focusedId : activeId);
@@ -6758,18 +7438,79 @@ function mountGraphTabs(root, {activate, add, rename, duplicate, close, merge, o
   }
 
   function hideMenu(returnFocus = false) {
+    if (!openMenu) return;
+    const {id, opener} = openMenu;
+    openMenu = null;
     menu.hidden = true;
-    more.setAttribute("aria-expanded", "false");
-    if (returnFocus) more.focus({preventScroll:true});
+    if (opener === more) more.setAttribute("aria-expanded", "false");
+    entries.get(id)?.row.classList.remove("is-context-target");
+    if (!returnFocus) return;
+    if (opener === more && !more.disabled) more.focus({preventScroll:true});
+    else if (entries.has(id)) focusTab(id);
+    else if (entries.has(activeId)) focusTab(activeId);
+    else newTab.focus({preventScroll:true});
   }
 
-  function moveActive(direction) {
-    const index = ids.indexOf(activeId);
+  function updateMenu() {
+    const {id, opener} = openMenu;
+    const {name, row} = entries.get(id);
+    const index = ids.indexOf(id);
+    mergeTab.disabled = ids.length < 2;
+    moveLeft.disabled = index <= 0;
+    moveRight.disabled = index >= ids.length - 1;
+    menu.setAttribute("aria-label", name.textContent + "のタブ操作");
+    menuHeading.textContent = name.textContent;
+    menuHeading.title = name.textContent;
+    menuHeading.hidden = opener === more;
+    row.classList.toggle("is-context-target", opener !== more);
+    positionMenu();
+  }
+
+  function positionMenu() {
+    const {opener, point} = openMenu;
+    const anchor = opener.getBoundingClientRect();
+    const {width, height} = menu.getBoundingClientRect();
+    const viewport = doc.documentElement;
+    const margin = 8;
+    const below = anchor.bottom + 6;
+    const x = point?.x ?? (opener === more ? anchor.right - width : anchor.left);
+    const y = point?.y ?? (below + height <= viewport.clientHeight - margin ? below : anchor.top - height - 6);
+    menu.style.left = Math.max(margin, Math.min(x, viewport.clientWidth - width - margin)) + "px";
+    menu.style.top = Math.max(margin, Math.min(y, viewport.clientHeight - height - margin)) + "px";
+  }
+
+  function availableCommands() {
+    return [...menu.querySelectorAll(".graph-tab-command:not([hidden]):not(:disabled)")];
+  }
+
+  function focusCommand(command) {
+    if (!command) return;
+    command.focus({preventScroll:true});
+    const bounds = command.getBoundingClientRect();
+    const viewport = menu.getBoundingClientRect();
+    if (bounds.top < viewport.top + 5) menu.scrollTop += bounds.top - viewport.top - 5;
+    else if (bounds.bottom > viewport.bottom - 5) menu.scrollTop += bounds.bottom - viewport.bottom + 5;
+  }
+
+  function showMenu(id, opener, point = null, last = false) {
+    if (!hasCommands || !entries.has(id)) return;
+    hideMenu();
+    openMenu = {id, opener, point};
+    if (opener === more) more.setAttribute("aria-expanded", "true");
+    menu.hidden = false;
+    menu.scrollTop = 0;
+    updateMenu();
+    const commands = availableCommands();
+    if (commands.length) focusCommand(last ? commands.at(-1) : commands[0]);
+    else hideMenu(true);
+  }
+
+  function moveTab(id, direction) {
+    const index = ids.indexOf(id);
     if (!reorder || index < 0 || index + direction < 0 || index + direction >= ids.length) return;
     const beforeId = direction < 0 ? ids[index-1] : ids[index+2] ?? null;
-    hideMenu(true);
-    reorder(activeId, beforeId);
-    keepInView(activeId);
+    reorder(id, beforeId);
+    keepInView(id);
   }
 
   function beginDrag(event, id, row) {
@@ -6879,9 +7620,9 @@ function mountGraphTabs(root, {activate, add, rename, duplicate, close, merge, o
   list.addEventListener("keydown", event => {
     const id = event.target.dataset.graphTab;
     if (id === undefined) return;
-    if (rename && (event.key === "ContextMenu" || (event.shiftKey && event.key === "F10"))) {
+    if (hasCommands && (event.key === "ContextMenu" || (event.shiftKey && event.key === "F10"))) {
       event.preventDefault();
-      if (!event.repeat) rename(id);
+      if (!event.repeat) showMenu(id, event.target);
       return;
     }
     if (event.key === "Delete") {
@@ -6904,36 +7645,53 @@ function mountGraphTabs(root, {activate, add, rename, duplicate, close, merge, o
   });
   list.addEventListener("contextmenu", event => {
     const graph = event.target.closest(".graph-tab")?.querySelector("[data-graph-tab]");
-    if (!rename || !graph) return;
+    if (!hasCommands || !graph) return;
     event.preventDefault();
-    focusTab(graph.dataset.graphTab);
-    rename(graph.dataset.graphTab);
+    const point = event.clientX || event.clientY ? {x:event.clientX, y:event.clientY} : null;
+    showMenu(graph.dataset.graphTab, graph, point);
   });
 
   newTab.addEventListener("click", () => add?.());
   more.addEventListener("click", () => {
-    if (!menu.hidden) { hideMenu(true); return; }
-    menu.hidden = false;
-    more.setAttribute("aria-expanded", "true");
-    menu.querySelector("button:not([hidden]):not(:disabled)")?.focus({preventScroll:true});
+    if (openMenu?.opener === more) hideMenu(true);
+    else showMenu(activeId, more);
   });
-  viewTabs.addEventListener("click", () => { hideMenu(true); overview?.(); });
-  renameTab.addEventListener("click", () => { hideMenu(true); rename?.(activeId); });
-  copyTab.addEventListener("click", () => { hideMenu(true); duplicate?.(activeId); });
-  mergeTab.addEventListener("click", () => { hideMenu(true); merge?.(activeId); });
-  moveLeft.addEventListener("click", () => moveActive(-1));
-  moveRight.addEventListener("click", () => moveActive(1));
-  tools.addEventListener("keydown", event => {
-    if (menu.hidden || event.key !== "Escape") return;
+  more.addEventListener("keydown", event => {
+    if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
     event.preventDefault();
-    event.stopPropagation();
-    hideMenu(true);
+    showMenu(activeId, more, null, event.key === "ArrowUp");
+  });
+  menu.addEventListener("keydown", event => {
+    if (event.key === "Tab" || event.key === "Escape") {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        event.stopPropagation();
+      }
+      hideMenu(true);
+      return;
+    }
+    const commands = availableCommands();
+    const index = commands.indexOf(doc.activeElement);
+    let next;
+    if (event.key === "ArrowDown") next = commands[(index + 1) % commands.length];
+    if (event.key === "ArrowUp") next = commands[(index - 1 + commands.length) % commands.length];
+    if (event.key === "Home") next = commands[0];
+    if (event.key === "End") next = commands.at(-1);
+    if (!next) return;
+    event.preventDefault();
+    focusCommand(next);
   });
   doc.addEventListener("pointerdown", event => {
-    if (!menu.hidden && !tools.contains(event.target)) hideMenu();
+    if (openMenu && !tools.contains(event.target)) hideMenu();
   });
-  tools.addEventListener("focusout", event => {
-    if (!menu.hidden && !tools.contains(event.relatedTarget)) hideMenu();
+  menu.addEventListener("focusout", event => {
+    if (openMenu && !tools.contains(event.relatedTarget)) hideMenu();
+  });
+  doc.addEventListener("scroll", event => {
+    if (openMenu && event.target !== menu) positionMenu();
+  }, true);
+  view.addEventListener("resize", () => {
+    if (openMenu) positionMenu();
   });
 
   return {render};
@@ -6942,15 +7700,86 @@ function mountGraphTabs(root, {activate, add, rename, duplicate, close, merge, o
 return {mountGraphTabs};})();
 modules["guide-tour"]=(()=>{
 const guideSteps = [
-  {targets:["#new-chart"], title:"新しい図", copy:"グラフの種類を選んで、数式や手入力、CSVから作図"},
-  {targets:["#open-csv"], title:"CSVを読み込む", copy:"ファイルを選び、横軸と縦軸に使う列を指定"},
-  {targets:["#new-series",".mobile-series-toggle"], title:"系列を重ねる", copy:"別の数式や測定データを同じ図に追加",
-    fallback:"「表示」を開き、「系列を追加」で別のデータを重ねる"},
-  {targets:["#edit-target"], title:"軸や線を編集", copy:"図の軸や線をクリックすると、対応する設定がここに開く"},
-  {targets:["#export"], showDisabled:true, title:"図を出力", copy:"作図後にSVG・EMF・PNGなどの形式を選んで保存"},
-  {targets:["#help","#file-open"], title:"使い方", copy:"操作を確認したいときは、ここから手引きを開く",
-    fallback:"「ファイル」の「使い方」から手引きを開く"}
+  {targets:["#new-chart"], title:"新しい図", copy:"グラフの種類を選ぶと、数式や表など使える入力方法が表示されます"},
+  {targets:["#open-csv"], title:"CSVを読み込む", copy:"ファイルを選ぶと表が開き、横軸と縦軸に使う列を指定できます"},
+  {targets:["#new-series",".mobile-series-toggle"], title:"系列を重ねる", copy:"「系列を追加」を押すと、別の数式や測定データを同じ図に重ねられます",
+    fallback:"「表示」を押すと系列の一覧が開きます。「系列を追加」で別のデータを重ねられます"},
+  {targets:["#edit-target"], title:"軸や線を編集", copy:"図の線を選ぶと色や太さの設定が、軸を選ぶと目盛や範囲の設定がここに開きます"},
+  {targets:["#export"], showDisabled:true, title:"図を出力", copy:"図を描くとこのボタンが使えます。押すと保存形式やファイル名を選べます"},
+  {targets:["#help","#file-open"], title:"使い方", copy:"ここからチュートリアルを開くと、作業中の図を残したまま別の図で練習できます",
+    fallback:"「ファイル」の「使い方」からチュートリアルを開くと、別の図で操作を練習できます"}
 ];
+
+function viewport() {
+  const view = window.visualViewport;
+  const left = view?.offsetLeft ?? 0, top = view?.offsetTop ?? 0;
+  return {left,top,right:left+(view?.width ?? document.documentElement.clientWidth),
+    bottom:top+(view?.height ?? document.documentElement.clientHeight)};
+}
+
+function placeGuide(dialog,ring,card,pointer,target,keepClear) {
+  const v = viewport(), root = dialog.getBoundingClientRect(), r = target.getBoundingClientRect();
+  const edge = 9, pad = 6, gap = 14;
+  const clamp = (n,low,high) => Math.max(low,Math.min(n,high));
+  const left = clamp(r.left-pad,v.left+2,v.right-3), right = clamp(r.right+pad,left+1,v.right-2);
+  const top = clamp(r.top-pad,v.top+2,v.bottom-3), bottom = clamp(r.bottom+pad,top+1,v.bottom-2);
+  Object.assign(ring.style,{left:left-root.left+"px",top:top-root.top+"px",width:right-left+"px",height:bottom-top+"px"});
+  card.style.maxWidth = Math.max(1,v.right-v.left-2*edge)+"px";
+  card.style.maxHeight = Math.max(1,v.bottom-v.top-2*edge)+"px";
+  const box = card.getBoundingClientRect();
+  const below = v.bottom-edge-bottom, above = top-v.top-edge;
+  let x = clamp((left+right-box.width)/2,v.left+edge,v.right-edge-box.width);
+  // Leave the keypad, table and Apply action below the active field accessible.
+  const preferAbove = ["plot","square","color","slide"].includes(dialog.dataset.step) && above >= box.height+gap;
+  let y = !preferAbove && (below >= box.height+gap || below >= above) ? bottom+gap : top-gap-box.height;
+  // Keep the graph visible by using the editor column whenever the hint fits.
+  const editing = ["color","apply"].includes(dialog.dataset.step);
+  const submitting = dialog.dataset.step==="draw" || editing;
+  const other = keepClear?.getBoundingClientRect();
+  const clearAbove = submitting && other ? Math.min(above,other.top-v.top-edge) : above;
+  if (Math.max(clearAbove,below) < box.height+gap) {
+    if (v.right-edge-right >= box.width+gap) { x=right+gap; y=(top+bottom-box.height)/2; }
+    else if (left-v.left-edge >= box.width+gap) { x=left-gap-box.width; y=(top+bottom-box.height)/2; }
+  }
+  y = clamp(y,v.top+edge,v.bottom-edge-box.height);
+  // On narrow screens the field and its submit button share one column.
+  // Keep the editor usable after the next action lights up.
+  if (other && other.width && x < other.right && x+box.width > other.left &&
+      y < other.bottom+gap && y+box.height > other.top-gap) {
+    const beside = x >= right || x+box.width <= left;
+    const over = (beside ? other.top : Math.min(top,other.top))-gap-box.height;
+    const under = (beside ? other.bottom : Math.max(bottom,other.bottom))+gap;
+    if (beside && under+box.height <= v.bottom-edge) y=under;
+    else if (over >= v.top+edge) y=over;
+    else if (under+box.height <= v.bottom-edge) y=under;
+  }
+  // After selecting a curve, its inspector is itself part of the lesson.
+  // Pin the hint over the heading, leaving its editable fields exposed.
+  if(editing && other){
+    const clearTop=other.top-gap-box.height;
+    if(clearTop>=v.top+edge || other.width+box.width+3*edge > v.right-v.left){
+      x=clamp((other.left+other.right-box.width)/2,v.left+edge,v.right-edge-box.width);
+      y=clamp(clearTop,v.top+edge,v.bottom-edge-box.height);
+    }else if(other.left-gap-box.width>=v.left+edge){
+      x=other.left-gap-box.width;
+      y=clamp((top+bottom-box.height)/2,v.top+edge,v.bottom-edge-box.height);
+    }
+  }
+  card.style.left = x-root.left+"px";
+  card.style.top = y-root.top+"px";
+  const side = y >= bottom+8 && y <= bottom+gap+1 ? "top"
+    : y+box.height <= top-8 && y+box.height >= top-gap-1 ? "bottom"
+    : x >= right+8 ? "left" : x+box.width <= left-8 ? "right" : "";
+  const vertical = side === "top" || side === "bottom";
+  const lo = vertical ? Math.max(x+17,left) : Math.max(y+17,top);
+  const hi = vertical ? Math.min(x+box.width-17,right) : Math.min(y+box.height-17,bottom);
+  pointer.hidden = !side || lo > hi;
+  if (!pointer.hidden) {
+    pointer.dataset.side = side;
+    pointer.style.left = (vertical ? (lo+hi)/2 : side === "left" ? x : x+box.width)-root.left+"px";
+    pointer.style.top = (vertical ? side === "top" ? y : y+box.height : (lo+hi)/2)-root.top+"px";
+  }
+}
 
 function mountGuideTour() {
   const dialog = document.createElement("dialog");
@@ -6985,13 +7814,6 @@ function mountGuideTour() {
   let steps = [], index = 0, frame = 0, activeTarget = null, returnTo = null;
   const observer = new ResizeObserver(schedule);
 
-  function viewport() {
-    const view = window.visualViewport;
-    const left = view?.offsetLeft ?? 0, top = view?.offsetTop ?? 0;
-    return {left,top,right:left+(view?.width ?? document.documentElement.clientWidth),
-      bottom:top+(view?.height ?? document.documentElement.clientHeight)};
-  }
-
   function reveal(target) {
     const r = target.getBoundingClientRect(), v = viewport();
     let clipped = r.top < v.top || r.bottom > v.bottom || r.left < v.left || r.right > v.right;
@@ -7023,36 +7845,7 @@ function mountGuideTour() {
     const text = target.matches(step.targets[0]) ? step.copy : step.fallback ?? step.copy;
     if (copy.textContent !== text) copy.textContent = text;
     dialog.dataset.tourTarget = target.id || step.targets.find(selector=>target.matches(selector));
-    const v = viewport(), root = dialog.getBoundingClientRect(), r = target.getBoundingClientRect();
-    const edge = 8, pad = 4, gap = 11;
-    const clamp = (n,low,high) => Math.max(low,Math.min(n,high));
-    const left = clamp(r.left-pad,v.left+2,v.right-3), right = clamp(r.right+pad,left+1,v.right-2);
-    const top = clamp(r.top-pad,v.top+2,v.bottom-3), bottom = clamp(r.bottom+pad,top+1,v.bottom-2);
-    Object.assign(ring.style,{left:left-root.left+"px",top:top-root.top+"px",width:right-left+"px",height:bottom-top+"px"});
-    card.style.maxWidth = Math.max(1,v.right-v.left-2*edge)+"px";
-    card.style.maxHeight = Math.max(1,v.bottom-v.top-2*edge)+"px";
-    const box = card.getBoundingClientRect();
-    const below = v.bottom-edge-bottom, above = top-v.top-edge;
-    let x = clamp((left+right-box.width)/2,v.left+edge,v.right-edge-box.width);
-    let y = below >= box.height+gap || below >= above ? bottom+gap : top-gap-box.height;
-    if (Math.max(above,below) < box.height+gap) {
-      if (v.right-edge-right >= box.width+gap) { x=right+gap; y=(top+bottom-box.height)/2; }
-      else if (left-v.left-edge >= box.width+gap) { x=left-gap-box.width; y=(top+bottom-box.height)/2; }
-    }
-    y = clamp(y,v.top+edge,v.bottom-edge-box.height);
-    card.style.left = x-root.left+"px";
-    card.style.top = y-root.top+"px";
-    const side = y >= bottom+8 ? "top" : y+box.height <= top-8 ? "bottom"
-      : x >= right+8 ? "left" : x+box.width <= left-8 ? "right" : "";
-    const vertical = side === "top" || side === "bottom";
-    const lo = vertical ? Math.max(x+17,left) : Math.max(y+17,top);
-    const hi = vertical ? Math.min(x+box.width-17,right) : Math.min(y+box.height-17,bottom);
-    pointer.hidden = !side || lo > hi;
-    if (!pointer.hidden) {
-      pointer.dataset.side = side;
-      pointer.style.left = (vertical ? (lo+hi)/2 : side === "left" ? x : x+box.width)-root.left+"px";
-      pointer.style.top = (vertical ? side === "top" ? y : y+box.height : (lo+hi)/2)-root.top+"px";
-    }
+    placeGuide(dialog,ring,card,pointer,target);
   }
 
   function schedule() {
@@ -7120,7 +7913,941 @@ function mountGuideTour() {
   };
 }
 
-return {mountGuideTour};})();
+return {placeGuide,mountGuideTour};})();
+modules["practice"]=(()=>{
+const { placeGuide } = modules["guide-tour"];
+// The example goes through the same file reader and column mapping as a local CSV.
+const sample = [
+  "Time (s),Position (mm),Force (N)",
+  "0,0,0","0.1,1.2,0.4","0.2,2.3,1.2","0.3,3.1,2.4","0.4,4.2,3.9",
+  "0.5,5,5.6","0.6,4.7,4.9","0.7,3.4,3.1","0.8,2.1,1.6","0.9,1,0.7","1,0,0"
+].join("\n");
+
+function mountPractice(app) {
+  const $ = id => document.getElementById(id);
+  const {dialog,openDialog} = app;
+  const layer = document.createElement("aside");
+  layer.id = "practice";
+  layer.hidden = true;
+  layer.setAttribute("aria-label","チュートリアル");
+  layer.innerHTML = `<div class="guide-tour-ring"></div>
+    <div class="guide-tour-card">
+      <div aria-live="polite" aria-atomic="true">
+        <div class="guide-tour-step"></div>
+        <h2 class="guide-tour-title" id="practice-action"></h2>
+        <p class="guide-tour-copy" id="practice-copy"></p>
+        <div class="practice-comparison" role="img" hidden>
+          <span>変更前</span><i></i><span aria-hidden="true">→</span><span>プレビュー</span><i></i>
+        </div>
+      </div>
+      <div class="practice-dimensions" hidden></div>
+      <div class="guide-tour-actions">
+        <button type="button" data-tour-skip>スキップ</button>
+        <button type="button" data-tour-prev>戻る</button>
+        <button type="button" data-tour-next></button>
+      </div>
+    </div>
+    <span class="guide-tour-pointer" hidden></span>`;
+  document.body.append(layer);
+  const ring = layer.querySelector(".guide-tour-ring");
+  const card = layer.querySelector(".guide-tour-card");
+  const pointer = layer.querySelector(".guide-tour-pointer");
+  const skip = layer.querySelector("[data-tour-skip]");
+  const back = layer.querySelector("[data-tour-prev]");
+  const next = layer.querySelector("[data-tour-next]");
+  const comparison = layer.querySelector(".practice-comparison");
+  const dimensions = layer.querySelector(".practice-dimensions");
+  const stacked = matchMedia("(max-width:760px)");
+  const touch = matchMedia("(pointer:coarse)");
+  const sizeObserver = new MutationObserver(updateDimensions);
+  const preset = () => document.querySelector("[data-size-template]");
+  const disabled = new Set();
+  const observer = new ResizeObserver(schedule);
+  let course,phase,target,origin,returnTo,scroll,input,exampleFile,isExample,frame,events,describedBy;
+  let reviewing=false,usedSlide=false,freeFormula=false,fromSquareButton=false;
+  const originalPlaceholder=$("expression").placeholder;
+  const formulaControls="#formula-pane,#plot-submit,#series-error";
+  const appearanceControls=".series-name-field,#swatches,#line-style,.series-width-field,#plot-submit,#series-error";
+  const steps=["open","plot","draw","pick","color","apply","figure","size","export"];
+  const isPlot=()=>phase==="plot"||phase==="square"||phase==="draw";
+  const isColor=()=>phase==="color"||phase==="apply";
+
+  function choose(from,backTo) {
+    origin=from;
+    returnTo=backTo;
+    openDialog("チュートリアル",`
+      <p class="dialog-copy">図を描いたら線の色を変え、用途に合わせてサイズを調整して保存します<br>作業中の図はそのまま残ります</p>
+      <div class="practice-choices">
+        <button type="button" data-course="csv" autofocus>
+          <i data-i="folder"></i><span><strong>CSVを読み込む</strong><small>見本や手元のCSVから横軸と縦軸の列を選ぶ</small></span><i data-i="chevron"></i>
+        </button>
+        <button type="button" data-course="formula">
+          <i data-i="function"></i><span><strong>数式を入力する</strong><small>ボタンで放物線を描くか自分の式で試す</small></span><i data-i="chevron"></i>
+        </button>
+      </div>
+      <div class="dialog-actions practice-actions">
+        <button type="button" class="text-button" id="guide-overview">画面の見方</button>
+        <button type="button" class="text-button" id="course-back">戻る</button>
+      </div>`);
+    $("course-back").onclick=returnTo;
+    $("guide-overview").onclick=()=>{dialog.close();app.guideTour.start(origin);};
+    for(const button of dialog.querySelectorAll("[data-course]"))button.onclick=()=>start(button.dataset.course);
+  }
+
+  function start(kind) {
+    dialog.close();
+    course=kind;
+    scroll=[window.scrollX,window.scrollY];
+    app.begin(course);
+    document.body.dataset.practice=course;
+    events=new AbortController();
+    const {signal}=events;
+    stacked.addEventListener("change",()=>refreshPick(),{signal});
+    touch.addEventListener("change",()=>refreshPick(),{signal});
+    window.addEventListener("resize",schedule,{signal});
+    window.addEventListener("scroll",schedule,{capture:true,signal});
+    window.visualViewport?.addEventListener("resize",schedule,{signal});
+    window.visualViewport?.addEventListener("scroll",schedule,{signal});
+    document.addEventListener("keydown",keys,{capture:true,signal});
+    $("series-form").addEventListener("input",e=>{
+      reviewing=false;
+      if(e.target===$("expression"))fromSquareButton=false;
+    },{signal});
+    if(course==="formula"){
+      $("expression").placeholder="";
+      $("expression").addEventListener("pointerdown",()=>{
+        if(phase==="plot"&&!freeFormula)enterOwnFormula(true);
+      },{signal});
+      // Follow the actual keypad edits, without replacing the user's input.
+      $("keypad").addEventListener("click",e=>{
+        if(freeFormula||!isPlot())return;
+        const token=e.target.closest("[data-insert]")?.dataset.insert;
+        if(token==="x"&&$("expression").value==="x")show("square");
+        else if(token==="^2"&&phase==="square"&&$("expression").value==="x^2"){
+          fromSquareButton=true;
+          $("plot-submit").focus({preventScroll:true});
+        }
+      },{signal});
+    }
+    document.addEventListener("change",changed,{signal});
+    dialog.addEventListener("close",onClose,{signal});
+    show(course==="csv"?"open":"plot");
+  }
+
+  // The highlighted controls stay native, including the keyboard, touch and
+  // assistive technology paths. Leave the modal file and export dialogs alone.
+  function release() {
+    for(const el of disabled)el.inert=false;
+    disabled.clear();
+    observer.disconnect();
+    sizeObserver.disconnect();
+    if(target){
+      if(describedBy)target.setAttribute("aria-describedby",describedBy);
+      else target.removeAttribute("aria-describedby");
+    }
+    target=null;
+  }
+  function restrict(selectors) {
+    const allowed=[...document.querySelectorAll(selectors)];
+    function visit(node) {
+      if(allowed.includes(node)||node.inert)return;
+      if(allowed.some(el=>node.contains(el))){
+        for(const child of node.children)visit(child);
+      }else if(node instanceof HTMLElement){
+        node.inert=true;
+        disabled.add(node);
+      }
+    }
+    for(const el of document.querySelectorAll("body > header,body > main,body > .skip"))visit(el);
+  }
+  function schedule() {
+    if(frame||!course)return;
+    frame=requestAnimationFrame(()=>{frame=0;position();});
+  }
+  function position() {
+    if(!target||layer.hidden||dialog.open)return;
+    const keepClear=phase==="draw"?$(course==="formula"?"formula-pane":"data-mapping"):
+      (phase==="square"||phase==="plot"&&course==="formula"&&!freeFormula)?$("formula-pane"):
+      isColor()?$("series-appearance"):phase==="plot"?$("plot-submit"):
+      phase==="slide"?document.querySelector(stacked.matches?".preview-foot":".fi-dimensions"):null;
+    placeGuide(layer,ring,card,pointer,target,keepClear);
+  }
+  function updateDimensions(){
+    const size=phase==="slide"?$("slide-grip").getAttribute("aria-valuetext"):$("sheet-size").textContent;
+    dimensions.textContent="出力サイズ　"+size;
+  }
+  function appearanceChanges(item,original){
+    const changes=[];
+    if(item.color!==original.color)changes.push("色");
+    if(item.widthPt!==original.widthPt)changes.push("線幅");
+    if(item.style!==original.style)changes.push("線種");
+    if(item.name!==original.name||item.autoLegend!==original.autoLegend)changes.push("凡例名");
+    return changes;
+  }
+  function previewAppearance(item,original,changes){
+    const message=changes.length===1?"プレビューの"+changes[0]+"が確定します":"プレビュー中の変更が確定します";
+    if($("practice-copy").textContent!==message)$("practice-copy").textContent=message;
+    const wasHidden=comparison.hidden;
+    comparison.hidden=item.color===original.color;
+    // Adding or removing the comparison row changes the space above the inspector.
+    if(comparison.hidden!==wasHidden)position();
+    if(comparison.hidden)return;
+    const color=item.color;
+    const name=value=>Array.from($("swatches").querySelectorAll("[data-color]"))
+      .find(button=>button.dataset.color.toUpperCase()===value.toUpperCase())?.title||value;
+    comparison.style.setProperty("--before",original.color);
+    comparison.style.setProperty("--after",color);
+    comparison.dataset.kind=original.kind;
+    comparison.setAttribute("aria-label","変更前は"+name(original.color)+"、プレビューは"+name(color));
+  }
+  function pickText(miss){
+    const points=app.series().kind==="scatter";
+    const mark=points?"点":"線";
+    const verb=touch.matches?"タップ":"クリック";
+    const place=stacked.matches?"図の下":"右側";
+    const action="図の"+mark+"を"+verb+"してください";
+    const options=points?"点の色や凡例名":"線の色や太さ、凡例名";
+    const result=place+"に「凡例と見た目」が開きます\n選んだ"+options+"を変えられます";
+    const missed={axis:"軸",title:"タイトル",figure:"余白"}[miss];
+    if(missed){
+      return [action,"今"+verb+"したのは"+missed+"です\n黄色く光る"+mark+"を選ぶと"+place+"に設定が開きます"];
+    }
+    return [action,result];
+  }
+  function refreshPick(miss){
+    if(phase!=="pick")return;
+    const [action,result]=pickText(miss);
+    $("practice-action").textContent=action;
+    $("practice-copy").textContent=result;
+    schedule();
+  }
+  function guide(title,copy,selector,allowed,focus,action,run) {
+    const offset=course==="csv"?0:1;
+    const label=course==="csv"?"CSV":"数式";
+    const sequence=steps.slice();
+    if(course==="formula"&&!freeFormula)sequence.splice(sequence.indexOf("draw"),0,"square");
+    if(usedSlide)sequence.splice(sequence.indexOf("export"),0,"slide");
+    layer.querySelector(".guide-tour-step").textContent=label+"　"+(sequence.indexOf(phase)+1-offset)+" / "+(sequence.length-offset);
+    $("practice-action").textContent=title;
+    $("practice-copy").textContent=copy;
+    comparison.hidden=true;
+    dimensions.hidden=phase!=="slide"&&phase!=="export";
+    if(!dimensions.hidden)updateDimensions();
+    if(phase==="slide")sizeObserver.observe($("slide-grip"),{attributes:true,attributeFilter:["aria-valuetext"]});
+    card.scrollTop=0;
+    next.hidden=!action;
+    next.textContent=action||"";
+    next.onclick=run||null;
+    layer.hidden=false;
+    target=document.querySelector(selector);
+    restrict(allowed||selector);
+    describedBy=target.getAttribute("aria-describedby");
+    target.setAttribute("aria-describedby",[describedBy,"practice-action","practice-copy"].filter(Boolean).join(" "));
+    observer.observe(target);
+    observer.observe(card);
+    // Moving the cue after a valid preview must not interrupt typing or move the caret.
+    if(focus!==false){
+      const field=focus?document.querySelector(focus):target;
+      field?.focus({preventScroll:true});
+    }
+    // Keep the name, style and width fields in view when their drafts update.
+    if(isColor()){
+      if(stacked.matches){
+        const top=$("series-appearance").getBoundingClientRect().top;
+        const bottom=$("plot-submit").getBoundingClientRect().bottom;
+        const room=(window.visualViewport?.height??innerHeight)-(bottom-top);
+        const start=Math.max(card.offsetHeight+24,Math.min(room-10,innerHeight*.4));
+        if(!typingAppearance())window.scrollBy({top:top-start,behavior:"instant"});
+      }else if(phase==="color"&&focus!==false){
+        $("edit-target").closest(".controls").scrollTop=0;
+        target.scrollIntoView({block:"nearest",inline:"nearest",behavior:"instant"});
+      }else if(!typingAppearance())target.scrollIntoView({block:"nearest",behavior:"instant"});
+    }else target.scrollIntoView({block:focus===false?"nearest":"center",inline:"nearest",behavior:"instant"});
+    position();
+    schedule();
+  }
+  function typingAppearance(){
+    return document.activeElement?.matches("#series-name,#series-width");
+  }
+  function enterOwnFormula(keepFocus=false) {
+    freeFormula=true;
+    $("expression").placeholder="sin(x)";
+    show("plot",keepFocus);
+  }
+  function show(name,keepFocus=false) {
+    release();
+    phase=name;
+    layer.dataset.step=phase;
+    switch(phase){
+      case "open":
+        return guide("「CSVを開く」を押してください","読み込むファイルを選ぶ画面が開きます\n手元にデータがなくても見本で試せます","#open-csv");
+      case "plot": {
+        if(course==="formula"){
+          if(!freeFormula)return guide("「x」を押してください","数式欄に x が入り、プレビューに直線 y = x が現れます",
+            '#basic-keys [data-insert="x"]',formulaControls,keepFocus?false:null,"自分の式を入力",()=>enterOwnFormula());
+          return guide("数式を入力してください","例えば sin(x) と入力すると波形が現れます\n式を書き換えるたびに図も変わります",
+            "#expression",formulaControls,keepFocus?false:null);
+        }
+        const sampled=$("data-mode").value==="sampled";
+        const mapping=isExample?"#data-mapping .data-columns":"#data-mapping";
+        const fixX=isExample&&$("x-column").value!=="0";
+        const action=fixX?"横軸を Time (s) に戻してください":isExample
+          ?"縦軸に Force (N) を選んでください"
+          :sampled?"サンプリングレートを入力してください":"横軸と縦軸の列を選んでください";
+        const result=fixX?"横軸に測定時刻が並び、時間に沿って値の変化を追えます":isExample
+          ?"横軸の時間はそのままで、縦軸が位置から力に変わります"
+          :sampled?"1秒あたりの測定回数を Hz で入力すると、横軸が秒単位になります"
+          :"選んだ2列の関係が図に現れます\n下の表でも使う列を確認できます";
+        return guide(action,result,
+          isExample?(fixX?"#x-column":"#y-column"):mapping,
+          mapping+",#data-preview,#series-error,#plot-submit,#data-inspect-error",
+          keepFocus?false:isExample?null:sampled?"#sample-rate":"#x-column");
+      }
+      case "square":
+        return guide("「x²」を押してください","先ほどの x が二乗され、直線が放物線に変わります",
+          '#basic-keys [data-insert="^2"]',formulaControls,keepFocus?false:null);
+      case "draw":
+        return guide(course==="formula"?"「図に追加」を押してください":"「この設定で描く」を押してください",
+          (course==="formula"?"入力した式":"選んだ列")+"が確定し、図の線や点を選んで編集できるようになります","#plot-submit",
+          (course==="formula"?"#formula-pane":isExample?"#data-mapping .data-columns":"#data-mapping")+
+          ",#data-preview,#series-error,#plot-submit,#data-inspect-error",false);
+      case "pick":
+        app.selectFigure();
+        return guide(...pickText(),"#sheet","#artboard,.series-row .row-name",
+          "#practice [data-tour-next]",app.series().kind==="scatter"?"点を選ぶ":"線を選ぶ",()=>select());
+      case "color":
+        if(!keepFocus)app.selectSeries();
+        $("series-appearance").open=true;
+        return guide("別の色を選んでください","「凡例と見た目」が開きました\n選んだ色を図の"+(app.series().kind==="scatter"?"点":"線")+"でプレビューできます",
+          "#swatches",appearanceControls,keepFocus?false:"#swatches button[aria-pressed=true]");
+      case "apply":
+        return guide("「変更を反映」を押してください","プレビュー中の変更が確定します",
+          "#plot-submit",appearanceControls,false);
+      case "figure":
+        return guide("「図全体」を選んでください","「編集対象」を切り替えると、図の幅や高さ、文字サイズを調整できます","#edit-target");
+      case "size":
+        return guide("テンプレートを選んでください","Word なら原稿の段幅に図を合わせられます\nPowerPoint ならスライド上で調整できます",
+          "[data-size-template]",null,null,/^(word|powerpoint)-/.test(preset().value)?"次へ":null,chooseSize);
+      case "slide":
+        app.showSlide(true);
+        return guide("右下の四角をドラッグしてください","縦横比を保ったまま図の大きさが変わります\n見出しや本文と比べてみてください",
+          "#preview-page","#artboard,#slide-tools,.fi-dimensions","#slide-grip","次へ",()=>show("export"));
+      case "export":
+        return guide("「図を出力」を押してください",usedSlide
+          ?"保存形式を選ぶ画面が開きます\nスライドの見本は含めず図だけを保存できます"
+          :"保存形式を選ぶ画面が開きます\nファイルを保存せずに練習を終えることもできます","#export");
+    }
+  }
+  function chooseSize() {
+    if(!/^(word|powerpoint)-/.test(preset().value))return;
+    usedSlide=preset().value.startsWith("powerpoint-");
+    if(!usedSlide)app.showSlide(false);
+    show(usedSlide?"slide":"export");
+  }
+  function changed(e) {
+    if(isPlot()&&course==="csv"&&e.target===$("data-mode"))show("plot");
+    else if(isPlot()&&isExample&&e.target===$("x-column"))show("plot",true);
+    else if(phase==="figure"&&e.target===$("edit-target")&&e.target.value==="figure")show("size");
+    else if(phase==="size"&&e.target===preset())chooseSize();
+  }
+  function select(part) {
+    if(phase!=="pick")return;
+    if(part?.type&&part.type!=="series")return refreshPick(part.type);
+    show("color");
+  }
+  function matchesSample(item) {
+    return !isExample||(item.mapping?.mode==="columns"&&item.mapping.xColumn===0&&item.mapping.yColumn===2);
+  }
+  function confirmInput() {
+    $("practice-action").textContent=course==="formula"?"式を確認してください":"使う列を確認してください";
+    $("practice-copy").textContent=course==="formula"
+      ?"式を書き換えるとプレビューも変わります\nこのままでよければ「この式で進む」を押してください"
+      :"列を変えるとプレビューも変わります\nこのままでよければ「この列で進む」を押してください";
+    next.hidden=false;
+    next.textContent=course==="formula"?"この式で進む":"この列で進む";
+    next.onclick=()=>{reviewing=false;show("draw");};
+  }
+  function preview(item) {
+    if(isColor()){
+      const original=app.series();
+      const changes=item?appearanceChanges(item,original):[];
+      const step=changes.length?"apply":"color";
+      if(step!==phase)show(step,true);
+      if(step==="apply")previewAppearance(item,original,changes);
+    }else if(isPlot()){
+      if(course==="formula"&&!freeFormula){
+        const text=$("expression").value.trim();
+        if(phase==="square"&&text==="x")return;
+        if(text&&!fromSquareButton){
+          freeFormula=true;
+          if(!item&&phase==="plot")show("plot",true);
+        }
+      }
+      const valid=Boolean(item&&matchesSample(item));
+      const step=valid&&!reviewing?"draw":"plot";
+      if(step!==phase)show(step,true);
+      // The user's own CSV can already have the right columns upon loading.
+      if(valid&&reviewing)confirmInput();
+      else if(phase==="plot"&&(freeFormula||course==="csv"))next.hidden=true;
+    }
+  }
+  function validate(item,old) {
+    if(isPlot()&&course==="formula"&&!fromSquareButton)freeFormula=true;
+    if(isPlot()&&!matchesSample(item)){
+      throw Error("横軸に Time (s)、縦軸に Force (N) を選んでください");
+    }
+    if(isColor()&&!appearanceChanges(item,old).length)throw Error("今と違う色を選んでください");
+  }
+  function plotted(editor) {
+    if(editor){input=editor;show("pick");}
+    else if(isColor())show("figure");
+  }
+  function csvDialog(load) {
+    const button=document.createElement("button");
+    button.type="button";
+    button.id="practice-sample";
+    button.className="text-button practice-cue";
+    button.textContent="見本CSVを読み込む";
+    button.onclick=()=>{
+      $("csv-start-row").value="";
+      exampleFile=new File([sample],"force.csv",{type:"text/csv"});
+      load([exampleFile]);
+    };
+    $("csv-browse").after(button);
+    $("csv-drop-title").textContent="「見本CSVを読み込む」を押してください";
+    $("csv-drop").querySelector(".field-hint").textContent="時間・位置・力の3列が読み込まれます";
+    $("csv-browse").textContent="手元のCSVを選ぶ（50 MBまで）";
+    if(course)button.focus();
+  }
+  function loaded(file) {
+    isExample=file===exampleFile;
+    reviewing=!isExample;
+    exampleFile=null;
+    show("plot");
+  }
+  function exportDialog() {
+    const hint=document.createElement("p");
+    hint.className="practice-export-hint";
+    hint.setAttribute("role","status");
+    hint.textContent="保存形式を選んでください　拡大して使うなら SVG、画像として貼るなら PNG が便利です";
+    dialog.querySelector(".dialog-copy").after(hint);
+    const formats=dialog.querySelector(".format-grid");
+    const save=$("export-go");
+    formats.classList.add("practice-cue");
+    formats.addEventListener("click",event=>{
+      const choice=event.target.closest("[data-format]");
+      if(!choice)return;
+      formats.classList.remove("practice-cue");
+      save.classList.add("practice-cue");
+      const format=choice.dataset.format;
+      hint.textContent=format==="pdf"
+        ?"「印刷画面へ」を押すと印刷設定が開きます　送信先で「PDF に保存」を選んでください"
+        :"「保存する」を押すと "+format.toUpperCase()+" 形式の図をダウンロードします";
+      save.scrollIntoView({block:"nearest",behavior:"instant"});
+    });
+    const finish=document.createElement("button");
+    finish.type="button";
+    finish.className="text-button";
+    finish.id="practice-no-save";
+    finish.textContent="保存せずに完了";
+    finish.onclick=()=>completed("none");
+    const actions=$("export-go").closest(".dialog-actions");
+    actions.classList.add("practice-actions");
+    actions.prepend(finish);
+  }
+  function completed(result) {
+    phase="done";
+    release();
+    layer.hidden=true;
+    const canKeep=app.canKeep();
+    const message=result==="print"?"印刷画面からPDFに保存できます":
+      result==="download"?"図の保存を開始しました":"ファイルは保存していません";
+    openDialog("チュートリアル完了",`
+      <p class="dialog-copy">${message}<br>${canKeep?"練習した図を新しいタブに残して編集できます":"元の画面に戻ると練習用の図は消えます"}</p>
+      <div class="guide-entrypoints">
+        <button type="button" class="text-button small" id="practice-other">${course==="csv"?"数式入力":"CSVの読み込み"}も試す</button>
+        <button type="button" class="text-button small" id="practice-reexport">もう一度出力</button>
+      </div>
+      <div class="dialog-actions practice-finish-actions">
+        <button type="button" class="${canKeep?"text-button":"action-primary"}" id="practice-finish" autofocus>元の画面に戻る</button>
+        ${canKeep?'<button type="button" class="action-primary" id="practice-keep">図を残して編集</button>':""}
+      </div>`);
+    $("practice-finish").onclick=()=>end();
+    if(canKeep)$("practice-keep").onclick=()=>end(true);
+    $("practice-other").onclick=()=>{
+      const other=course==="csv"?"formula":"csv";
+      end();
+      start(other);
+    };
+    $("practice-reexport").onclick=()=>{dialog.close();show("export");};
+  }
+  function previous() {
+    switch(phase){
+      case "open":
+      case "plot":
+        if(phase==="plot"&&course==="csv"){
+          release();app.reset(course);show("open");
+        }else{
+          end();choose(origin,returnTo);
+        }
+        break;
+      case "square":
+        $("expression").value="";
+        $("expression").dispatchEvent(new Event("input",{bubbles:true}));
+        show("plot");
+        break;
+      case "draw":
+        if(course==="formula"&&!freeFormula&&$("expression").value==="x^2"){
+          $("expression").value="x";
+          $("expression").dispatchEvent(new Event("input",{bubbles:true}));
+          show("square");
+        }else{
+          reviewing=true;show("plot");confirmInput();
+        }
+        break;
+      case "pick":
+        release();reviewing=!fromSquareButton;app.reset(course,input);
+        show(fromSquareButton?"draw":"plot");break;
+      case "color": app.discard();show("pick");break;
+      case "apply": app.discard();show("color");break;
+      case "figure": show("color");break;
+      case "size": app.selectSeries();show("figure");break;
+      case "slide": show("size");break;
+      case "export": show(usedSlide?"slide":"size");break;
+    }
+  }
+  function keys(e) {
+    if(dialog.open||$("slide-frame").classList.contains("adjusting"))return;
+    if(e.key==="Escape"){
+      e.preventDefault();
+      e.stopPropagation();
+      end();
+    }else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="s")e.preventDefault();
+  }
+  function onClose() {
+    if(dialog.open)return;
+    if(phase==="done")end();
+    else schedule();
+  }
+  function end(keep=false) {
+    if(!course)return;
+    events.abort();
+    release();
+    cancelAnimationFrame(frame);frame=0;
+    layer.hidden=true;
+    if(dialog.open)dialog.close();
+    delete document.body.dataset.practice;
+    course=phase=input=exampleFile=null;
+    $("expression").placeholder=originalPlaceholder;
+    isExample=reviewing=usedSlide=freeFormula=fromSquareButton=false;
+    app.restore(keep);
+    if(!keep)window.scrollTo({left:scroll[0],top:scroll[1],behavior:"instant"});
+    (keep?$("edit-target"):origin)?.focus({preventScroll:true});
+  }
+  skip.onclick=()=>end();
+  back.onclick=previous;
+  return {choose,csvDialog,loaded,preview,validate,plotted,select,exportDialog,completed};
+}
+
+return {mountPractice};})();
+modules["series-order"]=(()=>{
+let nextOrderPanel = 0;
+
+function mountSeriesOrder(list,{onMove}) {
+  const doc = list.ownerDocument, view = doc.defaultView;
+  const rowSelector = ".series-row[data-id]";
+  const rows = () => Array.from(list.children).filter(el=>el.matches(rowSelector));
+  const gripFor = row => row?.querySelector(".series-order-grip");
+  const nameFor = row => row.querySelector(".row-name")?.textContent.trim() || "系列";
+  list.classList.add("series-order-list");
+
+  const panel = doc.createElement("div");
+  panel.className = "series-order-menu";
+  panel.id = "series-order-menu-" + ++nextOrderPanel;
+  panel.setAttribute("role","dialog");
+  panel.hidden = true;
+  panel.innerHTML = '<button type="button" data-step="-1">↑ 上に移動</button><button type="button" data-step="1">↓ 下に移動</button>';
+  const message = doc.createElement("span");
+  message.className = "visually-hidden";
+  message.setAttribute("role","status");
+  const ghost = doc.createElement("span");
+  ghost.className = "series-order-ghost";
+  ghost.setAttribute("aria-hidden","true");
+  ghost.hidden = true;
+  doc.body.append(panel,message,ghost);
+
+  let menuGrip = null, drag = null, marker = null, frame = 0, ignoreClick = null;
+
+  function closePanel(restoreFocus = false) {
+    if (!menuGrip) return;
+    const grip = menuGrip;
+    menuGrip = null;
+    grip.setAttribute("aria-expanded","false");
+    panel.hidden = true;
+    if (restoreFocus && grip.isConnected) grip.focus({preventScroll:true});
+  }
+
+  function showPanel(grip) {
+    if (menuGrip === grip) { closePanel(true); return; }
+    closePanel();
+    const ordered = rows(), row = grip.closest(rowSelector), i = ordered.indexOf(row);
+    if (ordered.length < 2 || i < 0) return;
+    menuGrip = grip;
+    grip.setAttribute("aria-controls",panel.id);
+    grip.setAttribute("aria-expanded","true");
+    panel.setAttribute("aria-label",nameFor(row)+"の並べ替え");
+    panel.firstElementChild.disabled = i === 0;
+    panel.lastElementChild.disabled = i === ordered.length-1;
+    panel.hidden = false;
+    const r = grip.getBoundingClientRect(), p = panel.getBoundingClientRect();
+    panel.style.left = Math.max(6,Math.min(r.left,doc.documentElement.clientWidth-p.width-6))+"px";
+    panel.style.top = (r.bottom+p.height+6 <= view.innerHeight ? r.bottom+3 : Math.max(6,r.top-p.height-3))+"px";
+    panel.querySelector("button:enabled").focus({preventScroll:true});
+  }
+
+  function move(row,beforeId,keyboard) {
+    const ordered = rows(), index = ordered.indexOf(row), id = row.dataset.id;
+    if (index < 0 || (ordered[index+1]?.dataset.id ?? null) === beforeId) return;
+    onMove(id,beforeId);
+    const updated = rows(), moved = updated.find(el=>el.dataset.id === id);
+    if (!moved) return;
+    message.textContent = nameFor(moved)+"、"+updated.length+"件中"+(updated.indexOf(moved)+1)+"番目";
+    if (keyboard) {
+      const grip = gripFor(moved);
+      grip?.focus({preventScroll:true});
+      grip?.scrollIntoView({block:"nearest",inline:"nearest"});
+    }
+  }
+
+  function nudge(row,step) {
+    const ordered = rows(), i = ordered.indexOf(row);
+    if (i < 0) return;
+    const to = Math.min(ordered.length-1,Math.max(0,i+step));
+    if (to !== i) move(row,ordered.filter(el=>el!==row)[to]?.dataset.id ?? null,true);
+  }
+
+  function clearMarker() {
+    if (marker) { marker.classList.remove("order-before","order-after"); marker = null; }
+  }
+
+  function finishDrag() {
+    if (!drag) return;
+    const {source,row,id,active} = drag;
+    drag = null;
+    if (frame) view.cancelAnimationFrame(frame);
+    frame = 0;
+    clearMarker();
+    row.classList.remove("order-source");
+    ghost.hidden = true;
+    if (active) ignoreClick = source;
+    if (source.hasPointerCapture(id)) source.releasePointerCapture(id);
+  }
+
+  function destination() {
+    const {x,y,row} = drag, box = list.getBoundingClientRect();
+    if (!list.contains(row) || x < box.left-12 || x > box.right+12 || y < box.top-18 || y > box.bottom+18) return;
+    const others = rows().filter(el=>el !== row);
+    const before = others.find(el=>{
+      const r = el.getBoundingClientRect();
+      return y < r.top+r.height/2;
+    });
+    return {beforeId:before?.dataset.id ?? null, target:before ?? others.at(-1), edge:before ? "order-before" : "order-after"};
+  }
+
+  function paintDrag() {
+    if (!drag?.active) return;
+    const drop = destination();
+    clearMarker();
+    if (drop?.target) { marker = drop.target; marker.classList.add(drop.edge); }
+    ghost.style.left = Math.max(4,Math.min(drag.x+14,doc.documentElement.clientWidth-ghost.offsetWidth-4))+"px";
+    ghost.style.top = Math.max(4,Math.min(drag.y-ghost.offsetHeight-12,view.innerHeight-ghost.offsetHeight-4))+"px";
+  }
+
+  function autoscroll() {
+    frame = 0;
+    if (!drag?.active) return;
+    if (!list.contains(drag.row)) { finishDrag(); return; }
+    for (const scroller of drag.scrollers) {
+      const root = scroller === doc.scrollingElement;
+      const box = root ? {top:0,bottom:view.innerHeight,left:0,right:doc.documentElement.clientWidth} : scroller.getBoundingClientRect();
+      if (drag.x < box.left-12 || drag.x > box.right+12) continue;
+      const top = Math.max(0,box.top), bottom = Math.min(view.innerHeight,box.bottom);
+      const edge = Math.min(30,(bottom-top)/3);
+      if (edge <= 0) continue;
+      const distance = drag.y < top+edge ? drag.y-top-edge : Math.max(0,drag.y-bottom+edge);
+      const speed = Math.sign(distance)*Math.ceil(Math.min(1,Math.abs(distance)/edge)*11);
+      if (!speed) continue;
+      const previous = scroller.scrollTop;
+      scroller.scrollTop += speed;
+      if (scroller.scrollTop !== previous) { paintDrag(); frame = view.requestAnimationFrame(autoscroll); break; }
+    }
+  }
+
+  list.addEventListener("pointerdown",e=>{
+    if (!e.isPrimary || e.button !== 0 || drag) return;
+    ignoreClick = null;
+    // Keep touch scrolling on the row. The grip always starts a drag.
+    const source = e.target.closest(".series-order-grip") ||
+      (e.pointerType === "mouse" && e.target.closest(".row-name,.row-expression"));
+    if (!source || source.disabled || rows().length < 2) return;
+    const scrollers = [];
+    for (let el=list; el; el=el.parentElement) {
+      if (el.scrollHeight > el.clientHeight && (el === doc.scrollingElement || /auto|scroll/.test(view.getComputedStyle(el).overflowY))) scrollers.push(el);
+    }
+    drag = {id:e.pointerId,row:source.closest(rowSelector),source,fromX:e.clientX,fromY:e.clientY,x:e.clientX,y:e.clientY,active:false,scrollers};
+    source.setPointerCapture(e.pointerId);
+  });
+  list.addEventListener("pointermove",e=>{
+    if (!drag || drag.id !== e.pointerId) return;
+    drag.x = e.clientX; drag.y = e.clientY;
+    if (!drag.active) {
+      if (Math.hypot(drag.x-drag.fromX,drag.y-drag.fromY) < 5) return;
+      closePanel();
+      drag.active = true;
+      drag.row.classList.add("order-source");
+      ghost.textContent = nameFor(drag.row);
+      ghost.hidden = false;
+    }
+    paintDrag();
+    if (!frame) frame = view.requestAnimationFrame(autoscroll);
+  });
+  list.addEventListener("pointerup",e=>{
+    if (!drag || drag.id !== e.pointerId) return;
+    drag.x = e.clientX; drag.y = e.clientY;
+    const row = drag.row, drop = drag.active && destination();
+    finishDrag();
+    if (drop) move(row,drop.beforeId,false);
+  });
+  for (const type of ["pointercancel","lostpointercapture"]) doc.addEventListener(type,e=>{
+    if (e.pointerId === drag?.id) finishDrag();
+  },true);
+  list.addEventListener("click",e=>{
+    if (e.detail && ignoreClick?.contains(e.target)) {
+      ignoreClick = null;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      return;
+    }
+    const grip = e.target.closest(".series-order-grip");
+    if (grip) showPanel(grip);
+  },true);
+  list.addEventListener("keydown",e=>{
+    const grip = e.target.closest(".series-order-grip");
+    if (!grip || e.ctrlKey || e.altKey || e.metaKey || drag?.active) return;
+    const distance = {ArrowUp:-1,ArrowDown:1,Home:-Infinity,End:Infinity}[e.key];
+    if (distance === undefined) return;
+    e.preventDefault(); e.stopPropagation();
+    nudge(grip.closest(rowSelector),distance);
+  });
+  panel.addEventListener("click",e=>{
+    const button = e.target.closest("[data-step]");
+    if (!button || !menuGrip) return;
+    const row = menuGrip.closest(rowSelector);
+    closePanel(true);
+    nudge(row,Number(button.dataset.step));
+  });
+  doc.addEventListener("keydown",e=>{
+    if (e.key !== "Escape" || (!drag && !menuGrip)) return;
+    e.preventDefault(); e.stopPropagation(); finishDrag(); closePanel(true);
+  },true);
+  doc.addEventListener("pointerdown",e=>{
+    if (menuGrip && !menuGrip.contains(e.target) && !panel.contains(e.target)) closePanel();
+  },true);
+  doc.addEventListener("focusin",e=>{
+    if (menuGrip && !panel.contains(e.target) && e.target !== menuGrip) closePanel();
+  });
+  view.addEventListener("scroll",()=>{if (menuGrip) closePanel(true); if (drag?.active) paintDrag();},true);
+  view.addEventListener("resize",()=>{closePanel(true);finishDrag();});
+  view.addEventListener("blur",()=>{closePanel();finishDrag();});
+}
+
+return {mountSeriesOrder};})();
+modules["bulk-style"]=(()=>{
+const dashNames = {solid:"実線",dashed:"破線",dotted:"点線"};
+
+function openBulkStyle(series, defaultWidth, {openDialog, preview, apply, cancel}) {
+  if (!series.length) return;
+  openDialog("系列の線をまとめて編集", `
+    <form id="bulk-style-form" novalidate>
+      <fieldset class="bulk-targets">
+        <legend>対象の系列</legend>
+        <div class="bulk-target-head"><label><input type="checkbox" id="bulk-check-all" checked>すべて選択</label><output id="bulk-style-count" aria-live="polite"></output></div>
+        <div class="bulk-target-list" id="bulk-target-list"></div>
+      </fieldset>
+      <fieldset class="bulk-properties">
+        <legend>変更する項目</legend>
+        <div class="bulk-property">
+          <label><input type="checkbox" id="bulk-use-width">線幅</label>
+          <div class="bulk-width-fields"><input type="range" id="bulk-width-range" min="0.05" max="4" step="0.05" aria-label="線幅を調整 (pt)">
+            <label class="bulk-value-unit"><input type="number" id="bulk-width-value" min="0.05" max="30" step="any" inputmode="decimal" aria-label="線幅の値 (pt)">pt</label>
+          </div>
+        </div>
+        <div class="bulk-property">
+          <label><input type="checkbox" id="bulk-use-style">線種</label>
+          <select id="bulk-dash-value" aria-label="設定する線種"><option value="">個別の設定</option><option value="solid">実線</option><option value="dashed">破線</option><option value="dotted">点線</option></select>
+        </div>
+        <div class="bulk-property">
+          <label><input type="checkbox" id="bulk-use-color">線の色</label>
+          <div class="bulk-color-fields"><input type="color" id="bulk-color-picker" aria-label="線の色を選ぶ"><input type="text" id="bulk-color-value" aria-label="線の色のカラーコード" maxlength="7" spellcheck="false" autocomplete="off"></div>
+        </div>
+      </fieldset>
+      <p class="form-error" id="bulk-style-error" role="alert" hidden></p>
+      <div class="dialog-actions"><button type="button" class="text-button" data-close>キャンセル</button><button type="submit" class="action-primary" id="bulk-style-apply" disabled>適用</button></div>
+    </form>`);
+  const form = document.getElementById("bulk-style-form");
+  const dialog = form.closest("dialog");
+  const field = id => form.querySelector("#bulk-" + id);
+  const all = field("check-all"), list = field("target-list"), count = field("style-count");
+  const useWidth = field("use-width"), useDash = field("use-style"), useColor = field("use-color");
+  const range = field("width-range"), width = field("width-value"), dash = field("dash-value");
+  const picker = field("color-picker"), color = field("color-value");
+  const submit = field("style-apply"), error = field("style-error");
+  let frame = 0, accepted = false;
+
+  const rows = series.map(curve => {
+    const label = document.createElement("label");
+    const check = document.createElement("input");
+    check.type = "checkbox";
+    check.checked = true;
+    const sample = document.createElement("span");
+    sample.className = "bulk-line-sample";
+    sample.setAttribute("aria-hidden","true");
+    const title = document.createElement("span");
+    title.className = "bulk-target-name";
+    title.textContent = curve.name;
+    title.title = curve.name;
+    const detail = document.createElement("span");
+    detail.className = "bulk-target-detail";
+    label.append(check,sample,title,detail);
+    if (!curve.visible) {
+      const state = document.createElement("small");
+      state.textContent = "非表示";
+      title.append(" ",state);
+    }
+    list.append(label);
+    return {curve,check,sample,detail};
+  });
+
+  function syncDefaults() {
+    const selected = rows.filter(row => row.check.checked).map(row => row.curve);
+    const common = accessor => {
+      const value = selected.length ? accessor(selected[0]) : undefined;
+      return selected.every(curve => accessor(curve) === value) ? value : undefined;
+    };
+    if (!useWidth.checked) {
+      width.value = common(curve => curve.widthPt ?? defaultWidth) ?? "";
+      width.placeholder = "個別";
+      range.max = Math.max(4, width.valueAsNumber || defaultWidth);
+      range.value = width.value || defaultWidth;
+    }
+    if (!useDash.checked) dash.value = common(curve => curve.style) || "";
+    if (!useColor.checked) {
+      const sharedColor = common(curve => curve.color.toUpperCase());
+      color.value = sharedColor || "";
+      color.placeholder = "個別の設定";
+      picker.value = sharedColor || selected[0]?.color || "#000000";
+    }
+  }
+
+  function patchValues() {
+    const patch = {};
+    if (useWidth.checked) {
+      if (!width.value || !width.validity.valid) throw Error("線幅は 0.05〜30 pt で指定してください。");
+      patch.widthPt = width.valueAsNumber;
+    }
+    if (useDash.checked) patch.style = dash.value;
+    if (useColor.checked) {
+      const hex = color.value.trim().replace(/^#/,"");
+      if (!/^[\da-f]{6}$/i.test(hex)) throw Error("線の色は6桁のカラーコードで指定してください。");
+      patch.color = "#" + hex.toUpperCase();
+    }
+    return patch;
+  }
+
+  function collect(patch) {
+    const updates = new Map();
+    for (const {curve,check} of rows) {
+      if (check.checked && Object.entries(patch).some(([key,value]) => curve[key] !== value)) {
+        updates.set(curve.id,patch);
+      }
+    }
+    return updates;
+  }
+
+  function refresh() {
+    cancelAnimationFrame(frame);
+    error.hidden = true;
+    let patch = {};
+    try { patch = patchValues(); }
+    catch (cause) { error.textContent = cause.message; error.hidden = false; }
+    const updates = collect(patch);
+    let selected = 0;
+    for (const {curve,check,sample,detail} of rows) {
+      if (check.checked) selected++;
+      const update = updates.get(curve.id) || {};
+      const weight = update.widthPt ?? curve.widthPt ?? defaultWidth;
+      const style = update.style || curve.style;
+      sample.style.borderTop = Math.min(12, Math.max(.7, weight * 96 / 72)) + "px " + style + " " + (update.color || curve.color);
+      detail.textContent = weight + " pt · " + dashNames[style];
+      detail.title = detail.textContent + " · " + (update.color || curve.color).toUpperCase();
+    }
+    all.checked = selected === rows.length;
+    all.indeterminate = selected > 0 && selected < rows.length;
+    count.textContent = selected + " / " + rows.length + " 系列";
+    submit.disabled = updates.size === 0;
+    // Coalesce slider input so the graph only redraws once per animation frame.
+    frame = requestAnimationFrame(() => {
+      if (!dialog.open || !form.isConnected) return;
+      try { preview(updates); }
+      catch (cause) { error.textContent = cause.message; error.hidden = false; submit.disabled = true; }
+    });
+  }
+
+  form.addEventListener("input", event => {
+    const target = event.target;
+    if (target === all || list.contains(target)) {
+      if (target === all) for (const row of rows) row.check.checked = all.checked;
+      syncDefaults();
+    } else if (target === range || target === width) {
+      useWidth.checked = true;
+      if (target === range) width.value = range.value;
+      else if (width.value && width.validity.valid) {
+        range.max = Math.max(4, width.valueAsNumber);
+        range.value = width.value;
+      }
+    } else if (target === dash) {
+      useDash.checked = !!dash.value;
+    } else if (target === picker || target === color) {
+      useColor.checked = true;
+      if (target === picker) color.value = picker.value.toUpperCase();
+      else if (/^#?[\da-f]{6}$/i.test(color.value.trim())) picker.value = "#" + color.value.trim().replace(/^#/,"");
+    } else {
+      if (target === useWidth && useWidth.checked && !width.value) width.value = range.value;
+      if (target === useDash && useDash.checked && !dash.value) dash.value = "solid";
+      if (target === useColor && useColor.checked && !color.value) color.value = picker.value.toUpperCase();
+      syncDefaults();
+    }
+    refresh();
+  });
+  form.addEventListener("submit", event => {
+    event.preventDefault();
+    if (submit.disabled) return;
+    cancelAnimationFrame(frame);
+    try {
+      apply(collect(patchValues()));
+      accepted = true;
+      dialog.close();
+    } catch (cause) { error.textContent = cause.message; error.hidden = false; }
+  });
+  dialog.addEventListener("close", () => {
+    cancelAnimationFrame(frame);
+    if (!accepted) cancel();
+  }, {once:true});
+  syncDefaults();
+  refresh();
+}
+
+return {openBulkStyle};})();
 modules["app"]=(()=>{
 const { icon,icons } = modules["icons"];
 const { bindExpressionInput,inspectDataTable,readDataFile,readPastedCells } = modules["input"];
@@ -7130,12 +8857,16 @@ const { projectModel } = modules["project"];
 const { mountParameters } = modules["parameters"];
 const { renderFigure,saveFigure,rasterDimensions } = modules["figure"];
 const { mountPreviewPan } = modules["preview-pan"];
+const { mountSlidePreview } = modules["slide-preview"];
 const { mountMobileSeries } = modules["mobile-series"];
 const { mountFigurePlacement } = modules["figure-placement"];
 const { mountPreviewEdit } = modules["preview-edit"];
 const { mountControlHelp } = modules["control-help"];
 const { mountGuideTour } = modules["guide-tour"];
+const { mountPractice } = modules["practice"];
 const { mountGraphTabs } = modules["graph-tabs"];
+const { mountSeriesOrder } = modules["series-order"];
+const { openBulkStyle } = modules["bulk-style"];
 const { repairFunctionCalls } = modules["math"];
 function start(){
  const $=id=>document.getElementById(id);
@@ -7143,27 +8874,75 @@ function start(){
  const KEY="plotpress.project.v1",STYLE_KEY="plotpress.style.v1",GUIDE_KEY="plotpress.guide.v1";
  const {palette,chartLabels,newChart,example,compute,encodeWorkspace,decodeWorkspace,usesCategories,mergeProjects,maxTabs,styleOnly,fontLayoutFor,legendPositionFor,axisDirectionsFor,textOverridesFor,axisWidthsFor,isCategorical,filterComparisons,lineWidthFor,styleSeries,maxComparisons}=projectModel;
  let opened={projects:[example("blank")],active:0}, initialMessage="", tabSerial=0;
+ const siteTitle=document.title, blankProjectName=opened.projects[0].name;
+ function updateFigureName(name){
+   $("pname").textContent=name;
+   document.title=name===blankProjectName?siteTitle:`${name} | Plotpress`;
+ }
  let hasSavedProject=false;
  try{const raw=localStorage.getItem(KEY);if(raw){opened=decodeWorkspace(JSON.parse(raw));hasSavedProject=true;}}catch{initialMessage="保存した図を読み込めませんでした";}
  const editLabels={figure:"図全体",x:"横軸",y:"左の縦軸",y2:"右の縦軸",legend:"凡例",title:"図タイトル"};
  function tabFor(project){
    return {id:String(++tabSerial),project,selection:project.series[0]?.id??null,
-     editTarget:{type:project.series.length?"figure":"series"},seriesDrafts:new Map(),past:[],future:[],zoom:1};
+     editTarget:{type:project.series.length?"figure":"series"},seriesDrafts:new Map(),past:[],future:[],zoom:1,
+     slide:{enabled:false,size:"wide",reference:"talk",x:0,y:0}};
  }
  let tabs=opened.projects.map(tabFor),activeTab=tabs[opened.active],project=activeTab.project,graphTabs;
  let selection=project.series[0]?.id??null,source="formula",color=palette[0],lastView=compute(project),inspector,zoom=1,format="svg",toastTimer;
- let past=[],future=[],lastGroup="",lastEdit=0,lastRows=null;
+ let past=[],future=[],lastGroup="",lastEdit=0,lastRows=null,lastLineWidth=null;
  let exportDpi=600;
  let parameterEditor,dataEditor,dataFileName="",kindChosen=false,mayRefit=false;
  let controlHelp,manualDraft=null,figurePlacement,previewEdit;
+ let seriesPreview=null, pendingSeries=false, previewTimer=0, editorBaseline;
+ const decision=$("series-decision");
  let listedSeries,listedSecondAxis,legendSeries,shownLegendId,shownLegendTab;
  const dialog=$("dialog");
  const guideTour=mountGuideTour();
+ let practiceWorkspace=null;
+ const practice=mountPractice({
+   dialog,openDialog,guideTour,begin:beginPractice,restore:restoreWorkspace,
+   reset:resetPractice,selectFigure:()=>targetEditor({type:"figure"},false),
+   series:()=>project.series[0],
+   selectSeries:()=>targetEditor({type:"series",id:project.series[0].id},false),
+   discard:discardSeries,canKeep:()=>practiceWorkspace.canKeep,
+   showSlide:enabled=>slidePreview.toggle(enabled)
+ });
  const minZoom=.5,maxZoom=2;
  const previewPan=mountPreviewPan($("artboard"),{onWheelZoom:factor=>setZoom(zoom*factor)});
+ let slideDraft=null;
+ const canResizeSlide=()=>!manualDraft&&!pendingSeries;
+ const slidePreview=mountSlidePreview({
+   getTab:()=>activeTab,canResize:canResizeSlide,
+   onViewChange:openSize=>{
+     if(openSize&&canResizeSlide())targetEditor({type:"figure"},false);
+     zoom=1;refreshFigure();previewPan.center();
+   },
+   resize:(widthMm,heightMm)=>{
+     if(!canResizeSlide())return;
+     const settings={...project.settings,widthMm,heightMm};
+     const next={...project,settings};
+     try{
+       slideDraft={project:next,view:compute(next)};
+     }catch(error){notify(error.message);return;}
+     inspector.setSettings(settings);
+     refreshFigure();
+   },
+   finish:save=>{
+     if(!slideDraft)return;
+     const {project:next,view}=slideDraft;
+     slideDraft=null;
+     if(save&&canResizeSlide()&&(next.settings.widthMm!==project.settings.widthMm||next.settings.heightMm!==project.settings.heightMm)){
+       commit(next,"",view);
+     }else{
+       inspector.setSettings(project.settings);
+       refreshFigure();
+     }
+   }
+ });
  const rowMap=new Map();
  const number=n=>Number(n.toFixed(2)).toString();
  function notify(text){
+   if(practiceWorkspace)return;
    $("toast").querySelector("span").textContent=text;$("toast").classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>$("toast").classList.remove("show"),2600);
  }
  function showSaveStatus(message,description=message){
@@ -7174,6 +8953,7 @@ function start(){
  }
  function persist(){
    activeTab.project=project;
+   if(practiceWorkspace){showSaveStatus("練習中 · 自動保存なし");return;}
    try{localStorage.setItem(KEY,JSON.stringify(encodeWorkspace(tabs,activeTab.id)));hasSavedProject=true;showSaveStatus("この端末に保存済み");}
    catch{showSaveStatus("ファイルに保存してください","ブラウザーに保存できませんでした。「ファイル」からプロジェクトを保存できます");}
  }
@@ -7201,9 +8981,9 @@ function start(){
      : '<button class="text-button" type="button" data-close autofocus>閉じる</button>';
    openDialog(firstVisit?"Plotpressの使い方":"使い方",`
      <ol class="quick-guide">
-       <li><strong>図を作る</strong><span>「新しい図」で種類と入力方法を選ぶ</span></li>
-       <li><strong>図を整える</strong><span>図上の線や軸を選び、編集欄で変更する</span></li>
-       <li><strong>図を保存</strong><span>「図を出力」で形式を選んで保存する</span></li>
+       <li><strong>図を作る</strong><span>「新しい図」でグラフの種類と入力方法を選べます</span></li>
+       <li><strong>図を整える</strong><span>図の線や軸を選ぶと、その部分の設定が開きます</span></li>
+       <li><strong>図を保存</strong><span>「図を出力」で保存形式とファイル名を指定できます</span></li>
      </ol>
      ${details}
      <div class="guide-entrypoints">
@@ -7211,10 +8991,7 @@ function start(){
        ${firstVisit?"":'<button id="guide-detail" class="text-button small" type="button">詳しい使い方</button>'}
      </div>
      <div class="dialog-actions">${actions}</div>`);
-   $("guide-tour-start").onclick=()=>{
-     dialog.close();
-     guideTour.start(firstVisit?$("new-chart"):origin);
-   };
+   $("guide-tour-start").onclick=()=>practice.choose(firstVisit?$("new-chart"):origin,()=>openHelp(firstVisit,origin));
    if(firstVisit)$("guide-start").onclick=()=>showNew(false,true);
    else $("guide-detail").onclick=()=>openGuideManual(origin);
  }
@@ -7249,9 +9026,8 @@ function start(){
    const stage=$("artboard");
    stage.classList.toggle("preview-zoomed",zoom>1);
    const p=getComputedStyle(stage),usableW=stage.clientWidth-parseFloat(p.paddingLeft)-parseFloat(p.paddingRight),usableH=stage.clientHeight-parseFloat(p.paddingTop)-parseFloat(p.paddingBottom);
-   const {widthMm,heightMm}=(manualDraft?.project??project).settings;
-   const factor=Math.min(usableW/widthMm,usableH/heightMm)*zoom;
-   $("sheet").style.width=widthMm*factor+"px";$("sheet").style.height=heightMm*factor+"px";
+   const shown=slideDraft??manualDraft??seriesPreview;
+   slidePreview.layout((shown?.project??project).settings,usableW,usableH,zoom);
    previewPan.layout(zoom);
    $("zoom-fit").textContent=Math.round(zoom*100)+"%";$("zoom-out").disabled=zoom<=minZoom;$("zoom-in").disabled=zoom>=maxZoom;
  }
@@ -7305,14 +9081,16 @@ function start(){
      const field=$("series-name");
      if(field.value===(series.autoLegend?"":series.name))field.value=name;
      field.placeholder="系列名";
+     editorBaseline=editorValues();
    }
    const saved=activeTab.seriesDrafts.get(series.id);
    if(saved && saved.values["series-name"]===(series.autoLegend?"":series.name))saved.values["series-name"]=name;
    return true;
  }
  function refreshFigure(){
-   const shown=manualDraft?.project??project,s=shown.settings;
-   const view=manualDraft?.view??lastView;
+   const draft=slideDraft??manualDraft??seriesPreview;
+   const shown=draft?.project??project,s=shown.settings;
+   const view=draft?.view??lastView;
    $("sheet").innerHTML=view.svg+ruler("x",s.widthMm)+ruler("y",s.heightMm);
    const root=$("sheet").querySelector("svg");
    $("sheet-size").textContent=`${number(s.widthMm)} × ${number(s.heightMm)} mm`;
@@ -7343,7 +9121,10 @@ function start(){
    }
  }
  function rowHtml(){
-   return `<button type="button" class="row-style" data-op="appearance"><i class="swatch-line"></i></button><button class="row-name" data-op="edit"></button><span class="row-expression"></span><div class="row-tools"><button class="icon-button eye" data-op="eye">${icon("eye")}</button><button class="icon-button" data-op="edit">${icon("edit")}</button><button class="icon-button" data-op="delete">${icon("trash")}</button></div>`;
+   return `<button type="button" class="series-order-grip" aria-haspopup="dialog"></button>
+     <button type="button" class="row-style" data-op="appearance"><i class="swatch-line"></i></button>
+     <button class="row-name" data-op="edit"></button><span class="row-expression"></span>
+     <div class="row-tools"><button class="icon-button eye" data-op="eye">${icon("eye")}</button><button class="icon-button" data-op="edit">${icon("edit")}</button><button class="icon-button" data-op="delete">${icon("trash")}</button></div>`;
  }
  function symbolText(name){return name==="lambda"?"λ":name;}
  function assignments(parameters={}){
@@ -7372,13 +9153,19 @@ function start(){
    document.querySelector("[data-file='csv'] [data-csv-label]").textContent=hasSeries?"今の図にCSVを追加":"CSVファイルを開く";
    for(const [id,row] of rowMap){if(!project.series.some(c=>c.id===id)){row.remove();rowMap.delete(id);}}
    $("series-list").querySelector(".empty")?.remove();
-   project.series.forEach((c,i)=>{
+   project.series.forEach((record,i)=>{
+     const c=seriesPreview?.project.series[i]??record;
      let row=rowMap.get(c.id);
      if(!row){row=document.createElement("div");row.className="series-row";row.dataset.id=c.id;row.innerHTML=rowHtml();rowMap.set(c.id,row);}
      if($("series-list").children[i]!==row)$("series-list").insertBefore(row,$("series-list").children[i]??null);
      const selected=activeTab.editTarget.type==="series"&&c.id===selection;
+     const grip=row.querySelector(".series-order-grip");
+     grip.disabled=project.series.length<2;
+     grip.setAttribute("aria-label",c.name+"を並べ替え");
+     grip.title="ドラッグで並べ替え（↑・↓キーでも移動）";
      row.classList.toggle("active",selected);row.classList.toggle("off",!c.visible);
      const stroke=row.querySelector(".swatch-line");stroke.style.borderColor=c.color;stroke.style.borderTopStyle=c.style;
+     stroke.style.borderTopWidth=Math.max(1,Math.min(8,(c.widthPt??project.settings.lineWidthPt)*1.8))+"px";
      const name=row.querySelector(".row-name");name.textContent=c.name;name.setAttribute("aria-pressed",String(selected));
      const desc=row.querySelector(".row-expression");
      if(c.source==="data"){
@@ -7401,15 +9188,18 @@ function start(){
    });
    if(!project.series.length)$("series-list").insertAdjacentHTML("beforeend",'<p class="empty">数式や表データを入力して系列を追加します。</p>');
    $("bulk").disabled=!project.series.length;
+   $("bulk-style").hidden=project.series.length<2;
    const any=project.series.some(c=>c.visible);
    $("bulk").textContent=any?"すべて非表示":"すべて表示";
  }
  function refresh(){
    const name=(manualDraft?.project??project).name;
-   $("pname").textContent=name;document.title=name+" | Plotpress";refreshFigure();
+   updateFigureName(name);refreshFigure();
    activeTab.project=project;
    renderGraphTabs();
-   if(lastRows!==project.series){refreshRows();lastRows=project.series;}
+   if(lastRows!==project.series||lastLineWidth!==project.settings.lineWidthPt){
+     refreshRows();lastRows=project.series;lastLineWidth=project.settings.lineWidthPt;
+   }
    const editing=Boolean(manualDraft);
    $("undo").disabled=editing||!past.length;$("redo").disabled=editing||!future.length;
    $("expand").disabled=$("font-shortcut").disabled=$("open-csv").disabled=editing;
@@ -7490,8 +9280,7 @@ function start(){
    activeTab.legendId=item.id;
    picker.value=item.id;
  }
- function commit(next,group=""){
-   const rendered=compute(next);
+ function commit(next,group="",rendered=compute(next)){
    if(manualDraft){
      manualDraft=null;$("manual-entry-pane").replaceChildren();
    }
@@ -7501,6 +9290,7 @@ function start(){
  }
  function activateTab(tab){
    if(!tab||tab===activeTab)return;
+   slidePreview.cancel();
    const view=tab.view??compute(tab.project);
    const pane=$("manual-entry-pane");
    Object.assign(activeTab,{project,view:lastView,selection,past,future,zoom,
@@ -7513,6 +9303,44 @@ function start(){
    if(tab.editor)restoreSeriesEditor(tab.editor);
    refresh();$("edit-target").closest(".controls").scrollTop=0;previewPan.center();persist();
    if(manualDraft)showManualStatus();
+ }
+ // Practice uses the normal editors and renderers, in a temporary tab list.
+ // Keep the original objects (including drafts, manual form nodes and history).
+ function beginPractice(course){
+   const status=$("save-status");
+   practiceWorkspace={
+     tabs,activeTab,format,exportDpi,pendingSeries,editorBaseline,
+     status:status.querySelector("span").textContent,description:status.title,
+     legendName:$("legend-entry-name").value,scroll:$("edit-target").closest(".controls").scrollTop,
+     canKeep:!manualDraft&&!pendingSeries&&tabs.length<maxTabs
+   };
+   clearTimeout(toastTimer);$("toast").classList.remove("show");
+   format="svg";
+   resetPractice(course);
+ }
+ function resetPractice(course,editor){
+   const blank=newChart("xy");
+   blank.name=course==="csv"?"CSVの練習":"数式の練習";
+   const tab=tabFor(blank);
+   if(editor)tab.editor=editor;
+   tabs=[tab];
+   activateTab(tab);
+   if(editor)queuePreview();
+ }
+ function restoreWorkspace(keep){
+   const saved=practiceWorkspace,exercise=project,slide=activeTab.slide;
+   tabs=saved.tabs;format=saved.format;exportDpi=saved.exportDpi;
+   activateTab(saved.activeTab);
+   editorBaseline=saved.editorBaseline;
+   $("legend-entry-name").value=saved.legendName;
+   $("edit-target").closest(".controls").scrollTop=saved.scroll;
+   showSaveStatus(saved.status,saved.description);
+   practiceWorkspace=null;
+   if(saved.pendingSeries)queuePreview();
+   if(keep&&saved.canKeep){
+     appendPlots([exercise],{replaceBlank:true});
+     if(slide.enabled){activeTab.slide=slide;refreshFigure();}
+   }
  }
  function renderGraphTabs(){
    graphTabs?.render(tabs.map(tab=>({id:tab.id,name:displayedProject(tab).name})),activeTab.id);
@@ -7535,7 +9363,7 @@ function start(){
      if(name!==original.name){
        if(draftForTab(tab)){
          original.name=name;
-         if(tab===activeTab){$("pname").textContent=name;document.title=name+" | Plotpress";}
+         if(tab===activeTab)updateFigureName(name);
          renderGraphTabs();
        }else if(tab===activeTab){
          commit({...project,name});
@@ -7594,9 +9422,12 @@ function start(){
      <button type="button" class="action-primary" id="close-graph-tab">閉じる</button></div>`);
    $("close-graph-tab").onclick=()=>{dialog.close();remove();};
  }
- function duplicateTab(){
-   if(manualDraft){notify("入力中の表を作図してから複製してください");return;}
-   try{appendPlots([{...structuredClone(project),name:project.name.slice(0,94)+"（コピー）"}]);}
+ function duplicateTab(id=activeTab.id){
+   const tab=tabs.find(entry=>entry.id===id);
+   if(!tab)return;
+   if(draftForTab(tab)){notify("入力中の表を作図してから複製してください");return;}
+   const original=tab.project;
+   try{appendPlots([{...structuredClone(original),name:original.name.slice(0,94)+"（コピー）"}],{after:tab});}
    catch(error){notify(error.message);}
  }
  function openGraphOverview(){
@@ -7715,6 +9546,7 @@ function start(){
    return first?(isCategorical(first)?first.kind:"xy"):(project.chartKind??"xy");
  }
  function loadEditor(id){
+   clearPreview();
    const c=project.series.find(s=>s.id===id);
    const kind=preferredChart();
    dataFileName=c?.dataFileName??"";kindChosen=!!c;mayRefit=false;
@@ -7737,6 +9569,7 @@ function start(){
      const range=dataRange(table.points);
      mayRefit=range.xMin===project.settings.xMin && range.xMax===project.settings.xMax;
    }
+   editorBaseline=editorValues();
    refreshRows();
  }
  const draftFields=["expression","dependent","series-y-axis","series-name","line-kind","line-style","series-width"];
@@ -7775,9 +9608,152 @@ function start(){
    title.closest(".preview").scrollIntoView({block:"start"});
    title.focus({preventScroll:true});
  }
- function submitSeries(e){
-   e?.preventDefault();
+ function mappingValues(){
+   const fields=["data-chart-kind","data-mode","header-mode","data-start-row","sample-rate",
+     "group-column","x-column","y-column","lower-column","upper-column"];
+   return JSON.stringify([...fields.map(id=>$(id).value),$("bar-intervals").checked]);
+ }
+ function editorValues(){
+   // Keep the potentially large CSV string out of the serialized form state.
+   const formula=source==="formula";
+   const common=[source,color,$("series-name").value.trim(),$("series-width").value,
+     $("series-width").validity.badInput,$("line-style").value,$("line-kind").value,$("series-y-axis").value];
+   if(formula){
+     common.push($("expression").value.trim(),$("independent").value,$("dependent").value);
+     for(const field of $("parameter-fields").querySelectorAll("input")){
+       common.push(field.dataset.parameter,field.value.trim());
+     }
+   }else common.push($("data-fit").checked);
+   return {fields:JSON.stringify(common),mapping:formula?"":mappingValues(),text:formula?"":dataEditor.sourceText()};
+ }
+ function warnBeforeLeaving(event){
+   event.preventDefault();
+   event.returnValue=true;
+ }
+ function setPending(changed){
+   if(!practiceWorkspace&&changed!==pendingSeries){
+     if(changed)window.addEventListener("beforeunload",warnBeforeLeaving);
+     else window.removeEventListener("beforeunload",warnBeforeLeaving);
+   }
+   pendingSeries=changed;
+   $("series-preview-note").hidden=!changed;
+   $("reset-series").hidden=!changed;
+   $("save-status").style.visibility=changed?"hidden":"";
+ }
+ function clearPreview(){
+   clearTimeout(previewTimer);
+   seriesPreview=null;
+   setPending(false);
+ }
+ function showDraft(next){
+   seriesPreview=next?{project:next,view:compute(next)}:null;
+   const selected=(next??project).series.find(c=>c.id===selection);
+   if(selected&&activeTab.editTarget.type==="series"){
+     $("series-input-summary").textContent=selected.source==="formula"?selected.expression:selected.dataFileName||"表データ";
+     $("series-name").placeholder=selected.autoLegend?selected.name:"系列名";
+   }
+   refreshRows();
+   refreshFigure();
+ }
+ function updatePreview(){
+   if(!pendingSeries)return;
+   let candidate=null;
    try{
+     const {next,item,incompatible}=readSeriesChange(true);
+     if(incompatible)throw Error("横軸の種類が異なるため、新しい図に描きます");
+     showDraft(next);
+     showError();
+     candidate=item;
+   }catch(error){
+     // An incomplete expression must never replace the committed graph.
+     if(seriesPreview)showDraft(null);
+     showError(error);
+   }
+   if(practiceWorkspace)practice.preview(candidate);
+ }
+ function queuePreview(event){
+   if(manualDraft||activeTab.editTarget.type!=="series")return;
+   clearTimeout(previewTimer);
+   showError();
+   const state=editorValues();
+   const changed=state.fields!==editorBaseline.fields||state.text!==editorBaseline.text||state.mapping!==editorBaseline.mapping;
+   const hasInput=selection!==null||Boolean(source==="formula"?$("expression").value.trim():state.text);
+   setPending(changed&&hasInput);
+   if(!pendingSeries){
+     if(seriesPreview)showDraft(null);
+     if(practiceWorkspace)practice.preview(null);
+     return;
+   }
+   if(event?.isComposing)return;
+   const typing=event?.target.matches("textarea,input[type=text],input:not([type]),input[type=number]");
+   previewTimer=setTimeout(updatePreview,typing?110:0);
+ }
+ function discardSeries(){
+   const inputOpen=$("series-input").open,optionsOpen=$("series-appearance").open;
+   activeTab.seriesDrafts.delete(selection);
+   loadEditor(selection);
+   $("series-input").open=inputOpen;
+   $("series-appearance").open=optionsOpen;
+   refreshFigure();
+ }
+ function afterSeriesDecision(action){
+   if(!pendingSeries)return action();
+   if(decision.open)return;
+   const item=project.series.find(c=>c.id===selection);
+   $("decision-title").textContent=item?"変更を反映しますか？":"系列を追加しますか？";
+   $("decision-description").textContent=item?"「"+item.name+"」を編集中です":"入力した系列はまだ図に追加されていません";
+   $("decision-apply").textContent=item?"反映":"追加";
+   $("decision-stay").onclick=()=>decision.close();
+   $("decision-discard").onclick=()=>{
+     decision.close();
+     discardSeries();
+     action();
+   };
+   $("decision-apply").onclick=()=>{
+     decision.close();
+     if(submitSeries())action();
+   };
+   decision.showModal();
+ }
+ function guardSeries(action){
+   return (...args)=>afterSeriesDecision(()=>action(...args));
+ }
+ function reorderSeries(id,beforeId){
+   const moving=project.series.find(c=>String(c.id)===id);
+   if(!moving||id===beforeId)return;
+   const reordered=project.series.filter(c=>c!==moving);
+   const index=beforeId==null?reordered.length:reordered.findIndex(c=>String(c.id)===beforeId);
+   if(index<0||index===project.series.indexOf(moving))return;
+   reordered.splice(index,0,moving);
+   mutateSeries(reordered);
+ }
+ function editSeriesTogether(){
+   function updatedProject(updates){
+     const series=project.series.map(c=>updates.has(c.id)?styleSeries(c,updates.get(c.id)):c);
+     return {...project,series};
+   }
+   openBulkStyle(project.series,project.settings.lineWidthPt,{
+     openDialog,
+     preview:updates=>showDraft(updates.size?updatedProject(updates):null),
+     cancel:()=>showDraft(null),
+     apply:updates=>{
+       const next=updatedProject(updates);
+       const view=compute(next);
+       seriesPreview=null;
+       commit(next,"",view);
+       for(const id of updates.keys())activeTab.seriesDrafts.delete(id);
+       if(updates.has(selection)){
+         const selected=project.series.find(c=>c.id===selection);
+         selectColor(selected.color);
+         $("line-style").value=selected.style;
+         $("series-width").value=selected.widthPt??"";
+         editorBaseline=editorValues();
+       }
+       notify(updates.size+"系列の線を変更しました");
+     }
+   });
+ }
+ function readSeriesChange(preview=false){
      if(selection===null&&project.series.length>=80)throw Error("1 つの図には最大 80 系列まで追加できます。");
      let expression=repairFunctionCalls($("expression").value.trim());
      const old=project.series.find(c=>c.id===selection);
@@ -7789,7 +9765,7 @@ function start(){
      const axisLabel=right?"y2Label":"yLabel";
      if(source==="formula"){
        if(!expression)throw Error("数式を入力してください。");
-       details={...parameterEditor.read(),autoLegend:!name};
+       details={...parameterEditor.read({focusErrors:!preview}),autoLegend:!name};
        const assigned=formulaLeftSide(expression);
        const output=assigned||$("dependent").value.trim().normalize("NFKC");
        if(!formulaOutputSymbol(output))throw Error("縦軸の変数には A などの1文字、または f(x) の形を入力してください。");
@@ -7800,8 +9776,9 @@ function start(){
        if(separator>=0)expression=expression.slice(separator+1).trim();
        name=name||formulaCaption(expression,details.parameters);
      }else{
-       parsed=dataEditor.read();
        data=dataEditor.sourceText();
+       const reuseTable=old?.source==="data"&&old.data===data&&editorBaseline.mapping===mappingValues();
+       parsed=reuseTable?projectModel.tableFor(old):dataEditor.read();
        details={mapping:parsed.mapping,autoLegend:!name};
        if(dataFileName)details.dataFileName=dataFileName;
        const columnName="列 "+(parsed.mapping.yColumn+1);
@@ -7848,12 +9825,27 @@ function start(){
        if(settings.y2Label==="f("+previous+")")settings.y2Label="f("+symbol+")";
      }
      if(item.source==="formula")projectModel.pointsFor(item,settings);
-     const finish=next=>{
+     const comparisons=filterComparisons(project.comparisons,records);
+     const next={...project,chartKind:categorical?records[0].kind:"xy",settings,series:records,comparisons};
+     return {next,item,old,incompatible,categorical};
+ }
+ function submitSeries(e){
+   e?.preventDefault();
+   try{
+     const {next,item,old,incompatible,categorical}=readSeriesChange();
+     if(practiceWorkspace)practice.validate(item,old);
+     const finish=updated=>{
        const inputOpen=$("series-input").open,optionsOpen=$("series-appearance").open;
+       if(incompatible&&tabs.length>=maxTabs)throw Error(`図のタブは${maxTabs}個まで開けます。`);
+       const view=compute(updated);
+       const practiceInput=practiceWorkspace&&!old?captureSeriesEditor():null;
        activeTab.seriesDrafts.delete(selection);
-       if(incompatible)updateProject(next);
-       else commit(next);
-       inspector.setSettings(next.settings);
+       clearPreview();
+       if(incompatible){
+         loadEditor(selection);
+         updateProject(updated);
+       }else commit(updated,"",view);
+       inspector.setSettings(updated.settings);
        loadEditor(item.id);
        $("series-input").open=Boolean(old)&&inputOpen;
        $("series-appearance").open=Boolean(old)&&optionsOpen||!old;
@@ -7861,9 +9853,10 @@ function start(){
        refreshEditor();
        notify(incompatible?"新しい図に描きました":old?"変更を反映しました":"系列を追加しました");
        if(!old&&!dialog.open)showPlottedOnPhone();
+       if(practiceWorkspace)practice.plotted(practiceInput);
      };
      if(incompatible){
-       const targetKind=categorical?kind:"xy";
+       const targetKind=categorical?item.kind:"xy";
        const plotName=chartLabels[targetKind];
        openDialog("新しい図に描く",`<p class="dialog-copy">横軸の種類が変わるため、${plotName}を新しい図に描きます</p>
          <p class="field-hint">前の図は元のタブに残ります</p>
@@ -7871,7 +9864,7 @@ function start(){
          <div class="dialog-actions"><button type="button" class="text-button" data-close>キャンセル</button><button type="button" class="action-primary" id="switch-plot">新しい図に描く</button></div>`);
        $("switch-plot").onclick=()=>{
          try{
-           finish({name:plotName,chartKind:targetKind,settings:{...settings,title:""},series:[{...item,visible:true}],comparisons:[]});
+           finish({name:plotName,chartKind:targetKind,settings:{...next.settings,title:""},series:[{...item,visible:true}],comparisons:[]});
            dialog.close();
            showPlottedOnPhone();
          }catch(err){
@@ -7881,9 +9874,9 @@ function start(){
        };
        return;
      }
-     const comparisons=filterComparisons(project.comparisons,records);
-     finish({...project,chartKind:categorical?records[0].kind:"xy",settings,series:records,comparisons});
-   }catch(error){showError(error);}
+     finish(next);
+     return true;
+   }catch(error){showError(error);return false;}
  }
  function mutateSeries(records){
    try{
@@ -7916,6 +9909,7 @@ function start(){
      dataEditor.load(current.data,{...mapping,yColumn:next},false,{fileName:dataFileName});
      $("line-kind").value=current.kind;
      $("data-fit").checked=false;
+     queuePreview();
      $("y-column").focus();
    }catch(err){showError(err);}
  }
@@ -7927,11 +9921,14 @@ function start(){
  function setupEditor(){
    $("edit-target").onchange=event=>{
      const value=event.target.value;
-     if(value.startsWith("series:")){
-       targetEditor({type:"series",id:value==="series:new"?null:Number(value.slice(7))},false);
-     }else if(["x","y","y2"].includes(value)){
-       targetEditor({type:"axis",id:value,role:"line"},false);
-     }else targetEditor({type:value},false);
+     event.target.value=editTargetValue();
+     afterSeriesDecision(()=>{
+       if(value.startsWith("series:")){
+         targetEditor({type:"series",id:value==="series:new"?null:Number(value.slice(7))},false);
+       }else if(["x","y","y2"].includes(value)){
+         targetEditor({type:"axis",id:value,role:"line"},false);
+       }else targetEditor({type:value},false);
+     });
    };
    $("legend-entry-select").onchange=event=>{
      activeTab.legendId=Number(event.target.value);
@@ -7951,7 +9948,7 @@ function start(){
    bindExpressionInput($("expression"),$("keypad"),()=>submitSeries());
    parameterEditor=mountParameters($("expression"),$("basic-keys").querySelector('[data-insert="x"]'));
    dataEditor=mountDataEditor($("xy-data"));
-   $("new-data-channel").onclick=nextDataChannel;
+   $("new-data-channel").onclick=guardSeries(nextDataChannel);
    $("line-kind").addEventListener("change",()=>{kindChosen=true;});
    $("expression").addEventListener("input",syncFormulaResult);
    $("series-y-axis").addEventListener("change",resetDependent);
@@ -7964,19 +9961,41 @@ function start(){
    $("swatches").innerHTML=palette.map((c,i)=>`<button type="button" class="swatch" data-color="${c}" style="--swatch:${c}" aria-label="${colorNames[i]}" title="${colorNames[i]}"></button>`).join("")+`<label class="custom-color" title="色を指定">${icon("plus")}<input type="color" id="custom-color" aria-label="任意の色"></label>`;
    $("custom-color").oninput=e=>selectColor(e.target.value);
    $("series-form").onsubmit=submitSeries;
-   $("series-form").addEventListener("input",()=>showError());
-   $("new-series").onclick=startSeries;
-   $("bulk").onclick=()=>{const visible=!project.series.some(c=>c.visible);mutateSeries(project.series.map(c=>withVisibility(c,visible)));};
+   $("series-form").addEventListener("input",queuePreview);
+   $("series-form").addEventListener("change",queuePreview);
+   $("series-form").addEventListener("compositionend",queuePreview);
+   $("reset-series").onclick=discardSeries;
+   $("new-series").onclick=guardSeries(startSeries);
+   $("bulk-style").onclick=guardSeries(editSeriesTogether);
+   $("bulk").onclick=guardSeries(()=>{
+     const visible=!project.series.some(c=>c.visible);
+     mutateSeries(project.series.map(c=>withVisibility(c,visible)));
+   });
+   mountSeriesOrder($("series-list"),{onMove:guardSeries(reorderSeries)});
    $("series-list").onclick=e=>{
-     const b=e.target.closest("[data-op]");if(!b)return;const id=Number(b.closest(".series-row").dataset.id);
-     if(b.dataset.op==="eye")mutateSeries(project.series.map(c=>c.id===id?withVisibility(c,!c.visible):c));
-     if(b.dataset.op==="edit"||b.dataset.op==="appearance")targetEditor({type:"series",id});
-     if(b.dataset.op==="delete"){
-       const c=project.series.find(s=>s.id===id);if(!mutateSeries(project.series.filter(s=>s.id!==id)))return;
-       activeTab.seriesDrafts.delete(id);
-       if(selection===id){loadEditor(null);refreshEditor();}
-       notify(`「${c.name}」を削除しました · 元に戻せます`);
+     const b=e.target.closest("[data-op]");
+     if(!b)return;
+     const id=Number(b.closest(".series-row").dataset.id);
+     const op=b.dataset.op;
+     if(practiceWorkspace){if(op==="edit")practice.select();return;}
+     if((op==="edit"||op==="appearance")&&id===selection&&activeTab.editTarget.type==="series"){
+       if(op==="appearance")$("series-appearance").open=true;
+       targetEditor({type:"series",id});
+       return;
      }
+     afterSeriesDecision(()=>{
+       if(op==="eye")mutateSeries(project.series.map(c=>c.id===id?withVisibility(c,!c.visible):c));
+       if(op==="edit"||op==="appearance"){
+         targetEditor({type:"series",id});
+         if(op==="appearance")$("series-appearance").open=true;
+       }
+       if(op==="delete"){
+         const c=project.series.find(s=>s.id===id);if(!mutateSeries(project.series.filter(s=>s.id!==id)))return;
+         activeTab.seriesDrafts.delete(id);
+         if(selection===id){loadEditor(null);refreshEditor();}
+         notify(`「${c.name}」を削除しました · 元に戻せます`);
+       }
+     });
    };
  }
  function activeCsvDrop(){
@@ -8019,9 +10038,12 @@ function start(){
      dataEditor.setSourceText(data,file.name,startRow,kind);
      dataFileName=file.name.slice(0,255);
      updateDataDefaults();
+     if(practiceWorkspace){kindChosen=true;$("line-kind").value="line-scatter";}
+     queuePreview();
      dialog.close();
      $("series-input").open=true;
      dataFocus().focus();
+     if(practiceWorkspace)practice.loaded(file);
    }catch(cause){
      if(activeCsvDrop()===drop)fail(cause.message);
    }finally{
@@ -8058,6 +10080,7 @@ function start(){
      void importCsv(chosenFiles,drop,{kind,fresh,keep,name});
    }
    $("csv-browse").onclick=()=>picker.click();
+   if(practiceWorkspace)practice.csvDialog(selectFiles);
    $("csv-retry").onclick=()=>void importCsv(chosenFiles,drop,{kind,fresh,keep,name});
    picker.onchange=()=>{
      const files=[...picker.files];
@@ -8104,16 +10127,20 @@ function start(){
    openDialog("グラフの種類を選ぶ",`<label class="chart-name-field" for="new-graph-name">図の名前<input id="new-graph-name" maxlength="100" value="${esc(name)}" placeholder="空欄なら自動で設定" autocomplete="off"></label>
      <div class="chart-choices">${cards}</div>
      ${hasProject?`<label class="data-fit"><input type="checkbox" id="keep-format" ${keep?"checked":""}> 前の図の体裁を引き継ぐ</label>`:""}
-     ${canResume||!startup?`<div class="dialog-actions">
-       ${!startup?'<button class="text-button" type="button" data-example="blank">白紙から作成</button>':""}
+     <div class="dialog-actions">
+       ${startup?'<button class="text-button" type="button" id="guide-tour-start">チュートリアル</button>':'<button class="text-button" type="button" data-example="blank">白紙から作成</button>'}
        ${canResume?`<button class="text-button" type="button" id="resume-plot">${icon("preview")}${manualDraft?"入力に戻る":startup?"前の図を開く":"今の図に戻る"}</button>`:""}
-     </div>`:""}`);
+     </div>`);
    $("dialog-content").onclick=e=>{
      const button=e.target.closest("button");
      if(!button)return;
      if(button.id==="resume-plot"){dialog.close();return;}
      const keepFormat=$("keep-format")?.checked??false;
      const chosenName=$("new-graph-name").value.trim();
+     if(button.id==="guide-tour-start"){
+       practice.choose($("new-chart"),()=>showNew(keepFormat,startup,chosenName));
+       return;
+     }
      if(button.dataset.chartKindChoice)showChartSources(button.dataset.chartKindChoice,keepFormat,startup,chosenName);
      if(button.dataset.example==="blank"){
        const next=example("blank");
@@ -8300,8 +10327,8 @@ function start(){
    }catch(error){notify(error.message);}
  }
  function setupFiles(){
-   $("open-csv").onclick=()=>openCsvUpload();
-   $("new-chart").onclick=()=>showNew();
+   $("open-csv").onclick=guardSeries(()=>openCsvUpload());
+   $("new-chart").onclick=guardSeries(()=>showNew());
    document.addEventListener("dragover",event=>{
      const drop=activeCsvDrop();
      if(!drop||!draggingFiles(event))return;
@@ -8321,7 +10348,8 @@ function start(){
      }
    };
    $("project-file").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const files=decodeWorkspace(JSON.parse(await f.text()));appendPlots(files.projects,{index:files.active,replaceBlank:true});notify("プロジェクトを開きました");}catch(err){notify(err instanceof SyntaxError?"JSON ファイルを読み込めません。":err.message);}finally{e.target.value="";}};
-   $("undo").onclick=()=>historyMove(false);$("redo").onclick=()=>historyMove(true);
+   $("undo").onclick=guardSeries(()=>historyMove(false));
+   $("redo").onclick=guardSeries(()=>historyMove(true));
  }
  function openComparisons(){
    const comparisons=project.comparisons??[];
@@ -8411,6 +10439,7 @@ function start(){
    const dpi=$("export-dpi"),error=$("export-error"),go=$("export-go");
    const pixels=$("export-pixels"),dpiField=$("dpi-field"),pdfHint=$("pdf-hint"),emfHint=$("emf-hint");
    const formatButtons=dialog.querySelectorAll("[data-format]");
+   if(practiceWorkspace)practice.exportDialog();
    dpi.value=String(exportDpi);
    function sync(){
      for(const b of formatButtons)b.setAttribute("aria-pressed",String(b.dataset.format===format));
@@ -8438,7 +10467,7 @@ function start(){
    sync();
    go.onclick=async()=>{
      const filename=stem($("export-name").value||project.name);
-     if(format==="pdf"){dialog.close();printFigure(filename);return;}
+     if(format==="pdf"){dialog.close();printFigure(filename);if(practiceWorkspace)practice.completed("print");return;}
      const chosen=format;
      go.disabled=true;
      go.textContent="書き出し中…";
@@ -8446,7 +10475,9 @@ function start(){
      dpi.disabled=true;
      try{
        await saveFigure(lastView.curves,{...project.settings,dpi:exportDpi},chosen,filename,project.comparisons);
-       if(go===$("export-go")&&dialog.open)dialog.close();
+       if(go!==$("export-go")||!dialog.open)return;
+       dialog.close();
+       if(practiceWorkspace){practice.completed("download");return;}
        notify(`${choices[chosen].label} の保存を開始しました`);
      }catch(err){
        sync();
@@ -8459,60 +10490,89 @@ function start(){
    };
  }
  function setupView(){
-   $("export").onclick=openExport;
-   $("manage-comparisons").onclick=openComparisons;
+   $("export").onclick=guardSeries(()=>{if(!$("export").disabled)openExport();});
+   $("manage-comparisons").onclick=guardSeries(openComparisons);
    $("help").onclick=()=>openHelp(false,$("help"));
    graphTabs=mountGraphTabs($("graph-tabs"),{
-     panel:$("graph-document"),activate:id=>activateTab(tabs.find(tab=>tab.id===id)),add:()=>showNew(),
-     rename:renameTab,duplicate:duplicateTab,close:closeTab,merge:()=>openGraphMerge(),overview:openGraphOverview,
-     reorder:reorderTab,mergeDrop:mergeDroppedTab,previewTarget:$("artboard")
+     panel:$("graph-document"),
+     activate:id=>{if(id!==activeTab.id)afterSeriesDecision(()=>activateTab(tabs.find(tab=>tab.id===id)));},
+     add:guardSeries(()=>showNew()),rename:guardSeries(renameTab),duplicate:guardSeries(duplicateTab),
+     close:guardSeries(closeTab),overview:guardSeries(openGraphOverview),
+     merge:guardSeries(id=>{
+       const tab=tabs.find(tab=>tab.id===id);
+       if(tab)openGraphMerge(tab);
+     }),
+     reorder:reorderTab,mergeDrop:guardSeries(mergeDroppedTab),previewTarget:$("artboard")
    });
-   $("expand").onclick=()=>openDialog("図のプレビュー",`<div class="expanded">${lastView.svg}</div>`,true);
+   $("expand").onclick=()=>{
+     const svg=(seriesPreview?.view??lastView).svg;
+     if(slidePreview.active())openDialog("スライドのプレビュー",slidePreview.expanded(svg),true);
+     else openDialog("図のプレビュー",`<div class="expanded">${svg}</div>`,true);
+   };
+   $("figure-editor").addEventListener("change",e=>{
+     if(!practiceWorkspace&&e.target.matches("[data-size-template]")&&e.target.value.startsWith("powerpoint-")){
+       // Inspector applies the selected preset in its own change handler.
+       const center=e.target.value==="powerpoint-wide";
+       queueMicrotask(()=>{
+         if(center){activeTab.slide.x=activeTab.slide.y=0;}
+         if(slidePreview.active())rescale();
+         else slidePreview.toggle(true);
+       });
+     }
+   });
    figurePlacement=mountFigurePlacement({
      stage:$("artboard"),sheet:$("sheet"),
-     getSettings:()=>project.settings,change:changePlacement,
-     onSelect:id=>{
+     getSettings:()=>project.settings,change:guardSeries(changePlacement),
+     onSelect:guardSeries(id=>{
        if(id!=null)activeTab.legendId=Number(id);
        targetEditor({type:"legend"});
-     },
-     isEnabled:()=>!manualDraft&&lastView.curves.some(c=>c.visible),
+     }),
+     isEnabled:()=>!slidePreview.active()&&!practiceWorkspace&&!manualDraft&&lastView.curves.some(c=>c.visible),
      previewPosition:legendPosition=>{
-       try{return renderFigure(lastView.curves,{...project.settings,legendPosition},project.comparisons);}
+       try{return renderFigure((seriesPreview?.view??lastView).curves,{...project.settings,legendPosition},project.comparisons);}
        catch{return null;}
      }
    });
    previewEdit=mountPreviewEdit({
      stage:$("artboard"),sheet:$("sheet"),
      getSeries:previewSeries,onSelect:target=>{
-       targetEditor(target,target.type!=="figure");
-       if(target.type==="axis")inspector.setTarget(target.id,{appearance:true});
+       if(practiceWorkspace){practice.select(target);return;}
+       if(target.type==="series"&&Number(target.id)===selection&&activeTab.editTarget.type==="series")return;
+       afterSeriesDecision(()=>{
+         targetEditor(target,target.type!=="figure");
+         if(target.type==="axis")inspector.setTarget(target.id,{appearance:true});
+       });
      },
-     isEnabled:()=>!manualDraft&&lastView.curves.some(c=>c.visible)
+     isEnabled:()=>!slidePreview.active()&&!manualDraft&&lastView.curves.some(c=>c.visible)
    });
-   $("font-shortcut").onclick=()=>{targetEditor({type:"figure"});inspector.openFont();};
+   $("font-shortcut").onclick=guardSeries(()=>{targetEditor({type:"figure"});inspector.openFont();});
    $("zoom-out").onclick=()=>setZoom(zoom-.25);
    $("zoom-in").onclick=()=>setZoom(zoom+.25);
    $("zoom-fit").onclick=()=>{setZoom(1);previewPan.center();};
    new ResizeObserver(rescale).observe($("artboard"));
-   dialog.addEventListener("close",()=>{$("dialog-content").onclick=null;});
+   dialog.addEventListener("close",()=>{if(!dialog.open)$("dialog-content").onclick=null;});
    dialog.addEventListener("click",e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close();}});
    document.addEventListener("click",e=>{
      const b=e.target.closest("button");
      if(!e.target.closest("#file-menu,#file-open"))closeMenu();
      if(!b)return;
      if(b.hasAttribute("data-close"))dialog.close();
-     if(b.dataset.file)fileAction(b.dataset.file);
-     if(b.dataset.source)selectSource(b.dataset.source,true);
-     if(b.dataset.color)selectColor(b.dataset.color);
+     if(b.dataset.file){
+       if(b.dataset.file==="help")fileAction("help");
+       else afterSeriesDecision(()=>fileAction(b.dataset.file));
+     }
+     if(b.dataset.source&&source!==b.dataset.source){selectSource(b.dataset.source,true);queuePreview();}
+     if(b.dataset.color){selectColor(b.dataset.color);queuePreview();}
    });
    document.addEventListener("keydown",e=>{
      if(e.key==="Escape"){
        if(!$("file-menu").hidden){closeMenu();$("file-open").focus();}
        return;
      }
-     if(dialog.open||!(e.ctrlKey||e.metaKey)||e.altKey||e.target.closest('input,textarea,select,[contenteditable="true"]'))return;
-     if(e.key.toLowerCase()==="z"||e.key.toLowerCase()==="y"){e.preventDefault();historyMove(e.shiftKey||e.key.toLowerCase()==="y");}
-     if(e.key.toLowerCase()==="s"){e.preventDefault();fileAction("save");}
+     if(dialog.open||decision.open||practiceWorkspace||!(e.ctrlKey||e.metaKey)||e.altKey)return;
+     if(e.key.toLowerCase()==="s"){e.preventDefault();afterSeriesDecision(()=>fileAction("save"));return;}
+     if(e.target.closest('input,textarea,select,[contenteditable="true"]'))return;
+     if(e.key.toLowerCase()==="z"||e.key.toLowerCase()==="y"){e.preventDefault();afterSeriesDecision(()=>historyMove(e.shiftKey||e.key.toLowerCase()==="y"));}
    });
    document.addEventListener("pointerdown",e=>{
      const b=e.target.closest(".key-grid button,.action-primary,.export-btn,.input-switch button");if(!b||b.disabled||matchMedia("(prefers-reduced-motion:reduce)").matches)return;

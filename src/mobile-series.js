@@ -1,13 +1,6 @@
-import { icon } from "./icons.js";
-
 export function mountMobileSeries(panel) {
-  const toggle = panel.ownerDocument.createElement("button");
-  toggle.type = "button";
-  toggle.className = "text-button small mobile-series-toggle";
-  toggle.setAttribute("aria-controls", "series-list new-series bulk");
-  toggle.innerHTML = `<span></span>${icon("chevron")}`;
+  const toggle = panel.querySelector(".mobile-series-toggle");
   const label = toggle.querySelector("span");
-  panel.querySelector(".panel-head").insertBefore(toggle, panel.querySelector("#bulk"));
 
   function setExpanded(expanded) {
     panel.dataset.mobileSeriesOpen = String(expanded);
@@ -17,5 +10,4 @@ export function mountMobileSeries(panel) {
   }
 
   toggle.addEventListener("click", () => setExpanded(toggle.getAttribute("aria-expanded") === "false"));
-  setExpanded(false);
 }

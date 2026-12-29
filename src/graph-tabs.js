@@ -39,27 +39,39 @@ export function mountGraphTabs(root, {activate, add, rename, duplicate, close, m
   menu.className = "graph-tab-menu";
   menu.id = prefix + "-actions";
   menu.hidden = true;
+  menu.setAttribute("role", "menu");
   more.setAttribute("aria-controls", menu.id);
+  more.setAttribute("aria-haspopup", "menu");
   more.setAttribute("aria-expanded", "false");
-  const viewTabs = makeButton("graph-tab-command", "図を一覧");
-  viewTabs.dataset.graphAction = "overview";
-  viewTabs.setAttribute("aria-haspopup", "dialog");
-  viewTabs.hidden = !overview;
-  const copyTab = makeButton("graph-tab-command", "図を複製");
-  const renameTab = makeButton("graph-tab-command", "名前を変更");
-  renameTab.dataset.graphAction = "rename";
-  renameTab.setAttribute("aria-haspopup", "dialog");
-  renameTab.hidden = !rename;
-  const mergeTab = makeButton("graph-tab-command", "別の図と重ねる");
-  const moveLeft = makeButton("graph-tab-command", "タブを左へ");
-  const moveRight = makeButton("graph-tab-command", "タブを右へ");
-  copyTab.dataset.graphAction = "duplicate";
-  mergeTab.dataset.graphAction = "merge";
-  moveLeft.dataset.graphAction = "move-left";
-  moveRight.dataset.graphAction = "move-right";
-  moveLeft.hidden = moveRight.hidden = !reorder;
-  mergeTab.setAttribute("aria-haspopup", "dialog");
-  menu.append(viewTabs, renameTab, copyTab, mergeTab, moveLeft, moveRight);
+  const menuHeading = doc.createElement("p");
+  menuHeading.className = "graph-tab-menu-heading";
+  menuHeading.setAttribute("aria-hidden", "true");
+  menu.append(menuHeading);
+
+  function command(action, label, callback, opensDialog = false) {
+    const button = makeButton("graph-tab-command", label);
+    button.dataset.graphAction = action;
+    button.setAttribute("role", "menuitem");
+    if (opensDialog) button.setAttribute("aria-haspopup", "dialog");
+    button.tabIndex = -1;
+    button.hidden = !callback;
+    button.addEventListener("click", () => {
+      if (!openMenu || button.disabled) return;
+      const {id} = openMenu;
+      hideMenu(true);
+      callback(id);
+    });
+    menu.append(button);
+    return button;
+  }
+
+  command("overview", "図を一覧", overview, true);
+  command("rename", "名前を変更", rename, true);
+  command("duplicate", "図を複製", duplicate);
+  const mergeTab = command("merge", "別の図と重ねる", merge, true);
+  const moveLeft = command("move-left", "タブを左へ", reorder && (id => moveTab(id, -1)));
+  const moveRight = command("move-right", "タブを右へ", reorder && (id => moveTab(id, 1)));
+  command("close", "タブを閉じる", close);
   rail.append(list, newTab);
   tools.append(more, menu);
   root.classList.add("graph-tabs");
@@ -76,8 +88,10 @@ export function mountGraphTabs(root, {activate, add, rename, duplicate, close, m
 
   const entries = new Map();
   let ids = [], activeId, nextButtonId = 0;
+  let openMenu = null;
   let drag = null, destination = null, scrollFrame = 0;
   const supportsDrag = Boolean(reorder || mergeDrop);
+  const hasCommands = Boolean(overview || rename || duplicate || merge || reorder || close);
 
   function addEntry(id) {
     const row = doc.createElement("div");
@@ -89,6 +103,7 @@ export function mountGraphTabs(root, {activate, add, rename, duplicate, close, m
     graph.removeAttribute("aria-label");
     graph.setAttribute("role", "tab");
     if (panel) graph.setAttribute("aria-controls", panel.id);
+    if (hasCommands) graph.setAttribute("aria-haspopup", "menu");
     const name = doc.createElement("span");
     name.className = "graph-tab-name";
     graph.append(name);
@@ -165,12 +180,11 @@ export function mountGraphTabs(root, {activate, add, rename, duplicate, close, m
       if (label) panel.setAttribute("aria-labelledby", label);
       else panel.removeAttribute("aria-labelledby");
     }
-    more.disabled = !ids.length;
-    if (!ids.length) hideMenu();
-    mergeTab.disabled = ids.length < 2;
-    const activeIndex = ids.indexOf(activeId);
-    moveLeft.disabled = activeIndex <= 0;
-    moveRight.disabled = activeIndex < 0 || activeIndex >= ids.length - 1;
+    more.disabled = !hasCommands || !ids.length;
+    if (openMenu) {
+      if (!liveIds.has(openMenu.id)) hideMenu(true);
+      else updateMenu();
+    }
 
     const keepFocus = wasFocused && liveIds.has(focusedId);
     setTabStop(keepFocus && focused.dataset.graphTab !== undefined ? focusedId : activeId);
@@ -183,18 +197,79 @@ export function mountGraphTabs(root, {activate, add, rename, duplicate, close, m
   }
 
   function hideMenu(returnFocus = false) {
+    if (!openMenu) return;
+    const {id, opener} = openMenu;
+    openMenu = null;
     menu.hidden = true;
-    more.setAttribute("aria-expanded", "false");
-    if (returnFocus) more.focus({preventScroll:true});
+    if (opener === more) more.setAttribute("aria-expanded", "false");
+    entries.get(id)?.row.classList.remove("is-context-target");
+    if (!returnFocus) return;
+    if (opener === more && !more.disabled) more.focus({preventScroll:true});
+    else if (entries.has(id)) focusTab(id);
+    else if (entries.has(activeId)) focusTab(activeId);
+    else newTab.focus({preventScroll:true});
   }
 
-  function moveActive(direction) {
-    const index = ids.indexOf(activeId);
+  function updateMenu() {
+    const {id, opener} = openMenu;
+    const {name, row} = entries.get(id);
+    const index = ids.indexOf(id);
+    mergeTab.disabled = ids.length < 2;
+    moveLeft.disabled = index <= 0;
+    moveRight.disabled = index >= ids.length - 1;
+    menu.setAttribute("aria-label", name.textContent + "のタブ操作");
+    menuHeading.textContent = name.textContent;
+    menuHeading.title = name.textContent;
+    menuHeading.hidden = opener === more;
+    row.classList.toggle("is-context-target", opener !== more);
+    positionMenu();
+  }
+
+  function positionMenu() {
+    const {opener, point} = openMenu;
+    const anchor = opener.getBoundingClientRect();
+    const {width, height} = menu.getBoundingClientRect();
+    const viewport = doc.documentElement;
+    const margin = 8;
+    const below = anchor.bottom + 6;
+    const x = point?.x ?? (opener === more ? anchor.right - width : anchor.left);
+    const y = point?.y ?? (below + height <= viewport.clientHeight - margin ? below : anchor.top - height - 6);
+    menu.style.left = Math.max(margin, Math.min(x, viewport.clientWidth - width - margin)) + "px";
+    menu.style.top = Math.max(margin, Math.min(y, viewport.clientHeight - height - margin)) + "px";
+  }
+
+  function availableCommands() {
+    return [...menu.querySelectorAll(".graph-tab-command:not([hidden]):not(:disabled)")];
+  }
+
+  function focusCommand(command) {
+    if (!command) return;
+    command.focus({preventScroll:true});
+    const bounds = command.getBoundingClientRect();
+    const viewport = menu.getBoundingClientRect();
+    if (bounds.top < viewport.top + 5) menu.scrollTop += bounds.top - viewport.top - 5;
+    else if (bounds.bottom > viewport.bottom - 5) menu.scrollTop += bounds.bottom - viewport.bottom + 5;
+  }
+
+  function showMenu(id, opener, point = null, last = false) {
+    if (!hasCommands || !entries.has(id)) return;
+    hideMenu();
+    openMenu = {id, opener, point};
+    if (opener === more) more.setAttribute("aria-expanded", "true");
+    menu.hidden = false;
+    menu.scrollTop = 0;
+    updateMenu();
+    const commands = availableCommands();
+    if (commands.length) focusCommand(last ? commands.at(-1) : commands[0]);
+    else hideMenu(true);
+  }
+
+  function moveTab(id, direction) {
+    const index = ids.indexOf(id);
     if (!reorder || index < 0 || index + direction < 0 || index + direction >= ids.length) return;
     const beforeId = direction < 0 ? ids[index-1] : ids[index+2] ?? null;
-    hideMenu(true);
-    reorder(activeId, beforeId);
-    keepInView(activeId);
+    reorder(id, beforeId);
+    keepInView(id);
   }
 
   function beginDrag(event, id, row) {
@@ -304,9 +379,9 @@ export function mountGraphTabs(root, {activate, add, rename, duplicate, close, m
   list.addEventListener("keydown", event => {
     const id = event.target.dataset.graphTab;
     if (id === undefined) return;
-    if (rename && (event.key === "ContextMenu" || (event.shiftKey && event.key === "F10"))) {
+    if (hasCommands && (event.key === "ContextMenu" || (event.shiftKey && event.key === "F10"))) {
       event.preventDefault();
-      if (!event.repeat) rename(id);
+      if (!event.repeat) showMenu(id, event.target);
       return;
     }
     if (event.key === "Delete") {
@@ -329,36 +404,53 @@ export function mountGraphTabs(root, {activate, add, rename, duplicate, close, m
   });
   list.addEventListener("contextmenu", event => {
     const graph = event.target.closest(".graph-tab")?.querySelector("[data-graph-tab]");
-    if (!rename || !graph) return;
+    if (!hasCommands || !graph) return;
     event.preventDefault();
-    focusTab(graph.dataset.graphTab);
-    rename(graph.dataset.graphTab);
+    const point = event.clientX || event.clientY ? {x:event.clientX, y:event.clientY} : null;
+    showMenu(graph.dataset.graphTab, graph, point);
   });
 
   newTab.addEventListener("click", () => add?.());
   more.addEventListener("click", () => {
-    if (!menu.hidden) { hideMenu(true); return; }
-    menu.hidden = false;
-    more.setAttribute("aria-expanded", "true");
-    menu.querySelector("button:not([hidden]):not(:disabled)")?.focus({preventScroll:true});
+    if (openMenu?.opener === more) hideMenu(true);
+    else showMenu(activeId, more);
   });
-  viewTabs.addEventListener("click", () => { hideMenu(true); overview?.(); });
-  renameTab.addEventListener("click", () => { hideMenu(true); rename?.(activeId); });
-  copyTab.addEventListener("click", () => { hideMenu(true); duplicate?.(activeId); });
-  mergeTab.addEventListener("click", () => { hideMenu(true); merge?.(activeId); });
-  moveLeft.addEventListener("click", () => moveActive(-1));
-  moveRight.addEventListener("click", () => moveActive(1));
-  tools.addEventListener("keydown", event => {
-    if (menu.hidden || event.key !== "Escape") return;
+  more.addEventListener("keydown", event => {
+    if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
     event.preventDefault();
-    event.stopPropagation();
-    hideMenu(true);
+    showMenu(activeId, more, null, event.key === "ArrowUp");
+  });
+  menu.addEventListener("keydown", event => {
+    if (event.key === "Tab" || event.key === "Escape") {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        event.stopPropagation();
+      }
+      hideMenu(true);
+      return;
+    }
+    const commands = availableCommands();
+    const index = commands.indexOf(doc.activeElement);
+    let next;
+    if (event.key === "ArrowDown") next = commands[(index + 1) % commands.length];
+    if (event.key === "ArrowUp") next = commands[(index - 1 + commands.length) % commands.length];
+    if (event.key === "Home") next = commands[0];
+    if (event.key === "End") next = commands.at(-1);
+    if (!next) return;
+    event.preventDefault();
+    focusCommand(next);
   });
   doc.addEventListener("pointerdown", event => {
-    if (!menu.hidden && !tools.contains(event.target)) hideMenu();
+    if (openMenu && !tools.contains(event.target)) hideMenu();
   });
-  tools.addEventListener("focusout", event => {
-    if (!menu.hidden && !tools.contains(event.relatedTarget)) hideMenu();
+  menu.addEventListener("focusout", event => {
+    if (openMenu && !tools.contains(event.relatedTarget)) hideMenu();
+  });
+  doc.addEventListener("scroll", event => {
+    if (openMenu && event.target !== menu) positionMenu();
+  }, true);
+  view.addEventListener("resize", () => {
+    if (openMenu) positionMenu();
   });
 
   return {render};

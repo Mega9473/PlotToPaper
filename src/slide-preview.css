@@ -1,0 +1,90 @@
+/* Figure and slide share the same SVG. Only the page is scaled to the viewport. */
+.preview {container-type:inline-size}
+.preview .panel-head {gap:12px}
+.preview .head-tools {margin-left:auto}
+.preview-mode {
+  display:inline-flex;align-items:stretch;flex:none;gap:2px;padding:2px;
+  border:1px solid var(--hair);border-radius:8px;background:var(--soft)
+}
+.preview-mode button {
+  min-height:27px;padding:3px 11px;border-radius:5px;
+  color:var(--muted);font-size:13px;font-weight:600;line-height:1.4
+}
+.preview-mode button:hover {color:var(--accent)}
+.preview-mode button[aria-pressed=true] {background:var(--accent);color:white}
+#preview-page {position:relative;flex:none}
+.slide-mode #preview-page,.slide-expanded {
+  background:white;overflow:hidden;box-shadow:0 0 0 1px #c3ccc6,0 3px 10px #263e2814
+}
+.slide-mode .artboard {background:#e5eae6;padding:16px}
+.slide-mode .sheet,.slide-mode #slide-frame {
+  position:absolute;left:var(--figure-left);top:var(--figure-top);box-shadow:none;z-index:1
+}
+.slide-expanded .slide-chart {z-index:1}
+#slide-reference,.slide-reference {
+  position:absolute;inset:0;pointer-events:none;line-height:0;
+  font-family:"Yu Gothic","Meiryo","Noto Sans JP",sans-serif
+}
+#slide-reference svg {display:block;width:100%;height:100%}
+.slide-mode .sheet-ruler,.slide-mode .preview-foot :is(#font-shortcut,.control-help-pair:has(#font-shortcut)) {display:none}
+#slide-frame {user-select:none;touch-action:none}
+#slide-move {position:absolute;inset:0;cursor:move;outline:1px dashed #457566;outline-offset:-1px}
+#slide-move:focus-visible,#slide-frame:is(:hover,.adjusting) #slide-move {
+  outline:2px solid var(--accent);outline-offset:-1px
+}
+#slide-grip {
+  position:absolute;bottom:-9px;right:-9px;width:32px;height:32px;
+  cursor:nwse-resize;display:grid;place-items:center;touch-action:none
+}
+#slide-grip::before {
+  content:"";width:12px;height:12px;border-radius:2px;background:var(--accent);
+  border:2px solid white;outline:1px solid var(--accent)
+}
+body:has(#practice[data-step="slide"]:not([hidden])) #slide-grip::before {
+  outline:3px solid #ffda24;outline-offset:2px
+}
+@media (prefers-reduced-motion:no-preference) {
+  body:has(#practice[data-step="slide"]:not([hidden])) #slide-grip::before {
+    animation:practice-button-glow 1.8s ease-in-out infinite
+  }
+}
+#slide-grip:focus-visible {outline:2px solid var(--accent);outline-offset:-3px}
+#slide-tools {display:flex;align-items:center;gap:10px;font-size:12px;min-width:0}
+#slide-tools label {font-weight:650;cursor:pointer}
+#slide-size,#slide-reference-mode {min-width:0;width:117px;height:30px;padding:2px 25px 2px 8px;font-size:13px}
+#slide-coverage {font-size:12px;color:var(--muted);white-space:nowrap}
+#slide-coverage.over-page {color:#943a14}
+#slide-center {font-size:12px;white-space:nowrap;padding:3px 6px;min-height:30px}
+.slide-tip {display:none;color:var(--muted)}
+@container (min-width:966px) {
+  #slide-tools:not(:has(.over-page)) .slide-tip {display:inline}
+}
+.slide-expanded {position:relative;width:100%;margin:4px auto 0}
+.slide-expanded>div {position:absolute}
+.slide-expanded svg {display:block;width:100%;height:100%}
+@container (max-width:790px) {
+  #slide-tools label {display:none}
+  .preview .panel-head {gap:7px}
+  .preview-mode button {padding-inline:8px}
+}
+@container (max-width:690px) {
+  .preview .head-title {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .slide-mode .preview-foot {display:grid;grid-template-columns:auto 1fr auto;gap:4px 8px;padding:6px 10px}
+  #slide-tools {display:contents}
+  #slide-size {grid-area:1/1}
+  #slide-reference-mode {grid-area:1/2}
+  #slide-coverage {grid-area:1/3;justify-self:end;font-size:11px}
+  #slide-center {grid-area:2/1/3/3;justify-self:start}
+  .slide-mode .zoom {grid-area:2/3;justify-self:end}
+}
+@container (max-width:449px) {
+  .preview-mode button {padding-inline:7px;min-height:32px}
+  .preview .panel-head {padding-inline:9px;flex-wrap:wrap}
+  .preview .head-tools {gap:2px}
+  .slide-mode .artboard {padding:10px}
+  .slide-mode .preview-foot {grid-template-columns:1fr auto}
+  #slide-size,#slide-reference-mode {width:100%;font-size:12px;padding-left:6px}
+  #slide-coverage {grid-area:2/1/3/3;justify-self:start}
+  #slide-center {grid-area:3/1}
+  .slide-mode .zoom {grid-area:3/2}
+}

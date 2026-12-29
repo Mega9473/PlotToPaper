@@ -1,0 +1,147 @@
+:root {
+  color-scheme: light;
+  --ink: #202b27;
+  --muted: #4f5f57;
+  --paper: #fff;
+  --surface: #f5f6f2;
+  --hair: #d6dcd5;
+  --accent: #205f53;
+  --tint: #e1eee6;
+  --reading-width: 47rem;
+  --gutter: clamp(1.15rem, 5vw, 2rem);
+  color: var(--ink);
+  background: var(--paper);
+  font-family: "Yu Gothic UI", "Hiragino Kaku Gothic ProN", Meiryo, Arial, sans-serif;
+  line-height: 1.85;
+  -webkit-text-size-adjust: 100%;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; }
+a { color: var(--accent); text-underline-offset: .17em; }
+a:hover { text-decoration-thickness: .13em; }
+a:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+::selection { color: var(--ink); background: var(--tint); }
+
+.skip {
+  position: absolute;
+  z-index: 2;
+  inset: .5rem auto auto .5rem;
+  padding: .5rem .8rem;
+  background: var(--paper);
+  transform: translateY(-180%);
+}
+.skip:focus { transform: none; }
+
+.site-header, .site-footer { background: var(--surface); }
+.site-header { border-bottom: 1px solid var(--hair); }
+.header-inner, .document, .footer-inner {
+  width: min(calc(100% - var(--gutter) * 2), var(--reading-width));
+  margin-inline: auto;
+}
+.header-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .3rem 1.25rem;
+  min-block-size: 4.05rem;
+  padding-block: .35rem;
+}
+.wordmark {
+  color: #233c32;
+  font: 600 1.7rem/1 Georgia, "Times New Roman", serif;
+  letter-spacing: -.035em;
+  text-decoration: none;
+}
+.wordmark:hover { text-decoration: underline; }
+.open-app {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 2.75rem;
+  font-size: .94rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.document { padding-block: clamp(2.35rem, 6vw, 4rem) 3rem; }
+.doc-header { margin-block-end: 1.75rem; }
+h1, h2, h3, p, ol, ul, dl, pre { margin: 0; }
+h1, h2, h3 { line-height: 1.4; text-wrap: balance; }
+h1 {
+  font-size: clamp(1.95rem, 5vw, 3rem);
+  font-weight: 750;
+  letter-spacing: -.025em;
+}
+h2 { font-size: clamp(1.27rem, 3.6vw, 1.58rem); }
+h3 { font-size: 1.05rem; }
+.doc-header p { margin-block-start: .75rem; max-inline-size: 38rem; color: var(--muted); }
+
+.contents {
+  padding: 1rem 1.18rem .75rem;
+  border: 1px solid var(--hair);
+  border-radius: 12px;
+  background: var(--surface);
+}
+.contents h2 { font-size: 1rem; }
+.contents ul {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 1.2rem;
+  list-style: none;
+  padding: .3rem 0 0;
+}
+.contents a {
+  display: flex;
+  align-items: center;
+  min-block-size: 2.75rem;
+  padding-block: .25rem;
+  font-size: .93rem;
+  line-height: 1.55;
+}
+
+.instructions { margin-block-start: 2.65rem; }
+.instructions section + section {
+  margin-block-start: 2.15rem;
+  padding-block-start: 1.9rem;
+  border-top: 1px solid var(--hair);
+}
+.instructions h2 { scroll-margin-block-start: 1.25rem; }
+.instructions h2:target { color: var(--accent); }
+.instructions :is(p, ol, dl, pre, h3) { margin-block-start: .82rem; }
+.instructions ol { padding-inline-start: 1.9em; }
+.instructions li + li, .instructions dd + dt { margin-block-start: .55rem; }
+.instructions li::marker { color: var(--accent); }
+.instructions dt { font-weight: 700; }
+.instructions dd { margin-inline-start: 0; }
+
+code {
+  font: .9em/1.65 Consolas, "BIZ UDGothic", "Courier New", monospace;
+  color: #23483d;
+}
+:not(pre)>code {
+  padding: .08em .3em;
+  border-radius: 3px;
+  background: var(--surface);
+  overflow-wrap: anywhere;
+}
+pre {
+  border: 1px solid var(--hair);
+  border-radius: 8px;
+  background: var(--surface);
+  padding: .7rem .9rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.55;
+  tab-size: 4;
+}
+
+.site-footer { border-top: 1px solid var(--hair); }
+.footer-inner { padding-block: 1.3rem 1.6rem; color: var(--muted); font-size: .9rem; }
+.footer-inner nav { display: flex; flex-wrap: wrap; gap: .15rem 1.25rem; }
+.footer-inner nav a { display: inline-flex; align-items: center; min-block-size: 2.75rem; }
+
+@media (max-width: 34em) {
+  .contents ul { grid-template-columns: minmax(0, 1fr); }
+  .instructions section + section { margin-block-start: 1.75rem; padding-block-start: 1.6rem; }
+}

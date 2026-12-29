@@ -1,3 +1,13 @@
+#graph-tabs {
+  --graph-tab-height: 36px;
+  --graph-tabs-top-padding: 5px;
+}
+
+/* Reserve the first tab row while the editor initializes. */
+#graph-tabs:empty {
+  min-block-size: calc(var(--graph-tab-height) + var(--graph-tabs-top-padding) + 2px);
+}
+
 .graph-tabs {
   position: relative;
   z-index: 3;
@@ -5,7 +15,7 @@
   align-items: flex-start;
   gap: 5px;
   min-width: 0;
-  padding: 5px 6px 0;
+  padding: var(--graph-tabs-top-padding) 6px 0;
   border: 1px solid var(--hair);
   border-radius: 12px 12px 8px 8px;
   background: #edf1eb;
@@ -36,7 +46,7 @@
   align-items: center;
   flex: 0 0 clamp(118px, 19vw, 168px);
   min-width: 0;
-  min-height: 36px;
+  min-height: var(--graph-tab-height);
   padding: 0 4px 0 0;
   border: 1px solid transparent;
   border-radius: 10px 10px 5px 5px;
@@ -49,6 +59,11 @@
   border-color: #d1dcd1;
   background: #fff;
   color: var(--ink);
+}
+
+.graph-tab.is-context-target {
+  border-color: #719d8d;
+  background: var(--tint);
 }
 
 .graph-tab.is-graph-dragging { opacity: .54; }
@@ -139,17 +154,31 @@
 .graph-tab-more { font-size: 22px; line-height: 1; }
 
 .graph-tab-menu {
-  position: absolute;
+  position: fixed;
   z-index: 1;
-  inset-block-start: calc(100% + 6px);
-  inset-inline-end: 0;
   display: grid;
-  width: 174px;
+  width: min(188px, calc(100vw - 16px));
+  max-height: calc(100dvh - 16px);
+  overflow: auto;
+  overscroll-behavior: contain;
   padding: 5px;
   border: 1px solid var(--hair);
   border-radius: 10px;
   background: var(--paper);
   box-shadow: 0 7px 22px #263b2b24;
+}
+
+.graph-tab-menu-heading {
+  min-width: 0;
+  margin: 0 0 4px;
+  padding: 5px 9px 7px;
+  overflow: hidden;
+  border-bottom: 1px solid var(--hair);
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .graph-tab-command {
@@ -163,6 +192,7 @@
 }
 
 .graph-tab-command:hover:not(:disabled) { background: var(--soft); }
+.graph-tab-command:focus-visible { background: var(--soft); outline-offset: -2px; }
 
 @media (max-width: 420px) {
   .graph-tabs { gap: 3px; padding-inline: 3px; }

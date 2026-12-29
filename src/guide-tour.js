@@ -1,13 +1,84 @@
 const guideSteps = [
-  {targets:["#new-chart"], title:"新しい図", copy:"グラフの種類を選んで、数式や手入力、CSVから作図"},
-  {targets:["#open-csv"], title:"CSVを読み込む", copy:"ファイルを選び、横軸と縦軸に使う列を指定"},
-  {targets:["#new-series",".mobile-series-toggle"], title:"系列を重ねる", copy:"別の数式や測定データを同じ図に追加",
-    fallback:"「表示」を開き、「系列を追加」で別のデータを重ねる"},
-  {targets:["#edit-target"], title:"軸や線を編集", copy:"図の軸や線をクリックすると、対応する設定がここに開く"},
-  {targets:["#export"], showDisabled:true, title:"図を出力", copy:"作図後にSVG・EMF・PNGなどの形式を選んで保存"},
-  {targets:["#help","#file-open"], title:"使い方", copy:"操作を確認したいときは、ここから手引きを開く",
-    fallback:"「ファイル」の「使い方」から手引きを開く"}
+  {targets:["#new-chart"], title:"新しい図", copy:"グラフの種類を選ぶと、数式や表など使える入力方法が表示されます"},
+  {targets:["#open-csv"], title:"CSVを読み込む", copy:"ファイルを選ぶと表が開き、横軸と縦軸に使う列を指定できます"},
+  {targets:["#new-series",".mobile-series-toggle"], title:"系列を重ねる", copy:"「系列を追加」を押すと、別の数式や測定データを同じ図に重ねられます",
+    fallback:"「表示」を押すと系列の一覧が開きます。「系列を追加」で別のデータを重ねられます"},
+  {targets:["#edit-target"], title:"軸や線を編集", copy:"図の線を選ぶと色や太さの設定が、軸を選ぶと目盛や範囲の設定がここに開きます"},
+  {targets:["#export"], showDisabled:true, title:"図を出力", copy:"図を描くとこのボタンが使えます。押すと保存形式やファイル名を選べます"},
+  {targets:["#help","#file-open"], title:"使い方", copy:"ここからチュートリアルを開くと、作業中の図を残したまま別の図で練習できます",
+    fallback:"「ファイル」の「使い方」からチュートリアルを開くと、別の図で操作を練習できます"}
 ];
+
+function viewport() {
+  const view = window.visualViewport;
+  const left = view?.offsetLeft ?? 0, top = view?.offsetTop ?? 0;
+  return {left,top,right:left+(view?.width ?? document.documentElement.clientWidth),
+    bottom:top+(view?.height ?? document.documentElement.clientHeight)};
+}
+
+export function placeGuide(dialog,ring,card,pointer,target,keepClear) {
+  const v = viewport(), root = dialog.getBoundingClientRect(), r = target.getBoundingClientRect();
+  const edge = 9, pad = 6, gap = 14;
+  const clamp = (n,low,high) => Math.max(low,Math.min(n,high));
+  const left = clamp(r.left-pad,v.left+2,v.right-3), right = clamp(r.right+pad,left+1,v.right-2);
+  const top = clamp(r.top-pad,v.top+2,v.bottom-3), bottom = clamp(r.bottom+pad,top+1,v.bottom-2);
+  Object.assign(ring.style,{left:left-root.left+"px",top:top-root.top+"px",width:right-left+"px",height:bottom-top+"px"});
+  card.style.maxWidth = Math.max(1,v.right-v.left-2*edge)+"px";
+  card.style.maxHeight = Math.max(1,v.bottom-v.top-2*edge)+"px";
+  const box = card.getBoundingClientRect();
+  const below = v.bottom-edge-bottom, above = top-v.top-edge;
+  let x = clamp((left+right-box.width)/2,v.left+edge,v.right-edge-box.width);
+  // Leave the keypad, table and Apply action below the active field accessible.
+  const preferAbove = ["plot","square","color","slide"].includes(dialog.dataset.step) && above >= box.height+gap;
+  let y = !preferAbove && (below >= box.height+gap || below >= above) ? bottom+gap : top-gap-box.height;
+  // Keep the graph visible by using the editor column whenever the hint fits.
+  const editing = ["color","apply"].includes(dialog.dataset.step);
+  const submitting = dialog.dataset.step==="draw" || editing;
+  const other = keepClear?.getBoundingClientRect();
+  const clearAbove = submitting && other ? Math.min(above,other.top-v.top-edge) : above;
+  if (Math.max(clearAbove,below) < box.height+gap) {
+    if (v.right-edge-right >= box.width+gap) { x=right+gap; y=(top+bottom-box.height)/2; }
+    else if (left-v.left-edge >= box.width+gap) { x=left-gap-box.width; y=(top+bottom-box.height)/2; }
+  }
+  y = clamp(y,v.top+edge,v.bottom-edge-box.height);
+  // On narrow screens the field and its submit button share one column.
+  // Keep the editor usable after the next action lights up.
+  if (other && other.width && x < other.right && x+box.width > other.left &&
+      y < other.bottom+gap && y+box.height > other.top-gap) {
+    const beside = x >= right || x+box.width <= left;
+    const over = (beside ? other.top : Math.min(top,other.top))-gap-box.height;
+    const under = (beside ? other.bottom : Math.max(bottom,other.bottom))+gap;
+    if (beside && under+box.height <= v.bottom-edge) y=under;
+    else if (over >= v.top+edge) y=over;
+    else if (under+box.height <= v.bottom-edge) y=under;
+  }
+  // After selecting a curve, its inspector is itself part of the lesson.
+  // Pin the hint over the heading, leaving its editable fields exposed.
+  if(editing && other){
+    const clearTop=other.top-gap-box.height;
+    if(clearTop>=v.top+edge || other.width+box.width+3*edge > v.right-v.left){
+      x=clamp((other.left+other.right-box.width)/2,v.left+edge,v.right-edge-box.width);
+      y=clamp(clearTop,v.top+edge,v.bottom-edge-box.height);
+    }else if(other.left-gap-box.width>=v.left+edge){
+      x=other.left-gap-box.width;
+      y=clamp((top+bottom-box.height)/2,v.top+edge,v.bottom-edge-box.height);
+    }
+  }
+  card.style.left = x-root.left+"px";
+  card.style.top = y-root.top+"px";
+  const side = y >= bottom+8 && y <= bottom+gap+1 ? "top"
+    : y+box.height <= top-8 && y+box.height >= top-gap-1 ? "bottom"
+    : x >= right+8 ? "left" : x+box.width <= left-8 ? "right" : "";
+  const vertical = side === "top" || side === "bottom";
+  const lo = vertical ? Math.max(x+17,left) : Math.max(y+17,top);
+  const hi = vertical ? Math.min(x+box.width-17,right) : Math.min(y+box.height-17,bottom);
+  pointer.hidden = !side || lo > hi;
+  if (!pointer.hidden) {
+    pointer.dataset.side = side;
+    pointer.style.left = (vertical ? (lo+hi)/2 : side === "left" ? x : x+box.width)-root.left+"px";
+    pointer.style.top = (vertical ? side === "top" ? y : y+box.height : (lo+hi)/2)-root.top+"px";
+  }
+}
 
 export function mountGuideTour() {
   const dialog = document.createElement("dialog");
@@ -42,13 +113,6 @@ export function mountGuideTour() {
   let steps = [], index = 0, frame = 0, activeTarget = null, returnTo = null;
   const observer = new ResizeObserver(schedule);
 
-  function viewport() {
-    const view = window.visualViewport;
-    const left = view?.offsetLeft ?? 0, top = view?.offsetTop ?? 0;
-    return {left,top,right:left+(view?.width ?? document.documentElement.clientWidth),
-      bottom:top+(view?.height ?? document.documentElement.clientHeight)};
-  }
-
   function reveal(target) {
     const r = target.getBoundingClientRect(), v = viewport();
     let clipped = r.top < v.top || r.bottom > v.bottom || r.left < v.left || r.right > v.right;
@@ -80,36 +144,7 @@ export function mountGuideTour() {
     const text = target.matches(step.targets[0]) ? step.copy : step.fallback ?? step.copy;
     if (copy.textContent !== text) copy.textContent = text;
     dialog.dataset.tourTarget = target.id || step.targets.find(selector=>target.matches(selector));
-    const v = viewport(), root = dialog.getBoundingClientRect(), r = target.getBoundingClientRect();
-    const edge = 8, pad = 4, gap = 11;
-    const clamp = (n,low,high) => Math.max(low,Math.min(n,high));
-    const left = clamp(r.left-pad,v.left+2,v.right-3), right = clamp(r.right+pad,left+1,v.right-2);
-    const top = clamp(r.top-pad,v.top+2,v.bottom-3), bottom = clamp(r.bottom+pad,top+1,v.bottom-2);
-    Object.assign(ring.style,{left:left-root.left+"px",top:top-root.top+"px",width:right-left+"px",height:bottom-top+"px"});
-    card.style.maxWidth = Math.max(1,v.right-v.left-2*edge)+"px";
-    card.style.maxHeight = Math.max(1,v.bottom-v.top-2*edge)+"px";
-    const box = card.getBoundingClientRect();
-    const below = v.bottom-edge-bottom, above = top-v.top-edge;
-    let x = clamp((left+right-box.width)/2,v.left+edge,v.right-edge-box.width);
-    let y = below >= box.height+gap || below >= above ? bottom+gap : top-gap-box.height;
-    if (Math.max(above,below) < box.height+gap) {
-      if (v.right-edge-right >= box.width+gap) { x=right+gap; y=(top+bottom-box.height)/2; }
-      else if (left-v.left-edge >= box.width+gap) { x=left-gap-box.width; y=(top+bottom-box.height)/2; }
-    }
-    y = clamp(y,v.top+edge,v.bottom-edge-box.height);
-    card.style.left = x-root.left+"px";
-    card.style.top = y-root.top+"px";
-    const side = y >= bottom+8 ? "top" : y+box.height <= top-8 ? "bottom"
-      : x >= right+8 ? "left" : x+box.width <= left-8 ? "right" : "";
-    const vertical = side === "top" || side === "bottom";
-    const lo = vertical ? Math.max(x+17,left) : Math.max(y+17,top);
-    const hi = vertical ? Math.min(x+box.width-17,right) : Math.min(y+box.height-17,bottom);
-    pointer.hidden = !side || lo > hi;
-    if (!pointer.hidden) {
-      pointer.dataset.side = side;
-      pointer.style.left = (vertical ? (lo+hi)/2 : side === "left" ? x : x+box.width)-root.left+"px";
-      pointer.style.top = (vertical ? side === "top" ? y : y+box.height : (lo+hi)/2)-root.top+"px";
-    }
+    placeGuide(dialog,ring,card,pointer,target);
   }
 
   function schedule() {

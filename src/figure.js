@@ -528,7 +528,10 @@ function padNumericAxis(axis,extrema,clearance,height) {
   const [bothLow,bothHigh]=paddedCategoryBounds(low,high,clearance,height);
   // Keep the tick values. Expand the viewport for ink only where each edge needs room.
   const oneEdge=2*share/(1-share);
-  const min=Math.max(-Number.MAX_VALUE,Math.min(axis.min,bothLow,low-(axis.max/2-low/2)*oneEdge));
+  // A zero lower tick is also the horizontal axis. Give its stroke room in
+  // the SVG clip instead of introducing a negative range for positive data.
+  const zeroBase=axis.min===0&&low>=0;
+  const min=zeroBase?0:Math.max(-Number.MAX_VALUE,Math.min(axis.min,bothLow,low-(axis.max/2-low/2)*oneEdge));
   const max=Math.min(Number.MAX_VALUE,Math.max(axis.max,bothHigh,high+(high/2-axis.min/2)*oneEdge));
   return min===axis.min&&max===axis.max?axis:{...axis,min,max};
 }
@@ -1133,31 +1136,47 @@ export function renderFigure(curves,settings={},comparisons=[]) {
   if(visibleBars&&y.min<0&&y.max>=0){
     parts.push(line(left,ty(0),right,ty(0),`class="plot-zero-baseline" stroke="#74817f" stroke-width="${fixed(Math.max(.45,tickStroke*.6))}"`));
   }
-  // Numerical clipping keeps path coordinates finite. This clip also contains thick strokes and markers at the border.
+  // On an automatic zero baseline, show the lower half of the stroke over
+  // the axis. Keep a manual range on the other scale clipped to its frame.
+  function reachesBaseline(axis,data,clearance){
+    return axis?.min===0&&data?.extrema&&data.extrema[0]>=0&&fraction(data.extrema[0],0,axis.max)*axisHeight<clearance;
+  }
+  const leftBase=Boolean(reachesBaseline(y,leftData,leftClearance));
+  const rightBase=Boolean(reachesBaseline(y2,secondary,rightClearance));
+  const onBase=leftBase||rightBase;
+  const splitClip=showLeft&&y2&&leftBase!==rightBase;
+  const extra=onBase?Math.min(axisInk.x.outside+artwork.xTicks.size*.25,
+    Math.max(leftBase?leftClearance:0,rightBase?rightClearance:0)-horizontalStroke/2):0;
   const clipId='figure-clip-'+(++figureSerial);
-  parts.push(`<defs><clipPath id="${clipId}"><rect x="${fixed(left)}" y="${fixed(top)}" width="${fixed(axisWidth)}" height="${fixed(axisHeight)}"/></clipPath></defs><g class="plot-data" clip-path="url(#${clipId})">`);
+  const clip=(id,extend)=>`<clipPath id="${id}"><rect x="${fixed(left)}" y="${fixed(top)}" width="${fixed(axisWidth)}" height="${fixed(axisHeight+extend)}"/></clipPath>`;
+  parts.push(`<defs>${clip(clipId,extra)}${splitClip?clip(clipId+'-frame',0):''}</defs>`);
+  const data=[`<g class="plot-data" clip-path="url(#${clipId})">`];
   for(const curve of series){
-    parts.push('<g class="plot-series" data-name="'+escapeXml(curve.name)+'" data-series-id="'+escapeXml(curve.id??'')+'">');
+    const useRight=y2&&curve.yAxis==='right';
+    const strict=splitClip&&!(useRight?rightBase:leftBase)?` clip-path="url(#${clipId}-frame)"`:'';
+    data.push('<g class="plot-series" data-name="'+escapeXml(curve.name)+'" data-series-id="'+escapeXml(curve.id??'')+'"'+strict+'>');
     if(categorical){
-      for(const placement of curve.placements)parts.push(statisticalMark(curve,placement,tx,y,ty,font));
+      for(const placement of curve.placements)data.push(statisticalMark(curve,placement,tx,y,ty,font));
     }else{
-      const useRight=y2&&curve.yAxis==='right',valueAxis=useRight?y2:y,projectY=useRight?ty2:ty;
+      const valueAxis=useRight?y2:y,projectY=useRight?ty2:ty;
       if(curve.kind!=='scatter'){
         const d=seriesPath(curve,x,valueAxis,tx,projectY);
-        if(d)parts.push('<path fill="none" d="'+d+'" '+strokeFor(curve)+'/>');
+        if(d)data.push('<path fill="none" d="'+d+'" '+strokeFor(curve)+'/>');
       }
       if(curve.kind!=='line'){
         for(const p of curve.points){
-          if(validPoint(p)&&p.x>=x.min&&p.x<=x.max&&p.y>=valueAxis.min&&p.y<=valueAxis.max)parts.push(circleAt(tx(p.x),projectY(p.y),curve.markerRadius,curve.color));
+          if(validPoint(p)&&p.x>=x.min&&p.x<=x.max&&p.y>=valueAxis.min&&p.y<=valueAxis.max)data.push(circleAt(tx(p.x),projectY(p.y),curve.markerRadius,curve.color));
         }
       }
     }
-    parts.push('</g>');
+    data.push('</g>');
   }
-  parts.push('</g>');
+  data.push('</g>');
+  if(!onBase)parts.push(data.join(''));
   if(textPlan)parts.push(textPlan.bracketText);
   else if(comparisonBlocks)parts.push(drawComparisons(comparisonBlocks.levels,top-strokeWidth/2-font*.24,font,strokeWidth));
-  parts.push('<g class="plot-axes" fill="none" stroke="'+INK+'" stroke-width="'+fixed(strokeWidth)+'"'+(showLeft?' data-axis-left=""':'')+'>');
+  const axisGroup='<g class="plot-axes" fill="none" stroke="'+INK+'" stroke-width="'+fixed(strokeWidth)+'"'+(showLeft?' data-axis-left=""':'')+'>';
+  parts.push(axisGroup);
   const frame=o.frame==='box';
   const customAxes=axisInk.x.stroke!==strokeWidth||showLeft&&axisInk.y.stroke!==strokeWidth||y2&&axisInk.y2.stroke!==strokeWidth;
   parts.push(`<rect class="plot-frame" data-axis-frame="" x="${fixed(left)}" y="${fixed(top)}" width="${fixed(axisWidth)}" height="${fixed(axisHeight)}"${frame&&!customAxes?'':' stroke="none"'}/>`);
@@ -1175,6 +1194,7 @@ export function renderFigure(curves,settings={},comparisons=[]) {
     const origin=showLeft?`${fixed(top)}V${fixed(bottom)}`:fixed(bottom);
     parts.push(`<path data-axis-frame="" d="M${fixed(left)} ${origin}H${fixed(right)}"/>`);
   }
+  if(onBase)parts.push('</g>',data.join(''),axisGroup);
   const marks=o.tickDirection!=='none',tickSign=o.tickDirection==='out'?-1:1;
   const tickAttrs=(control,ink)=>control+(ink.tick===tickStroke?'':' stroke-width="'+fixed(ink.tick)+'"');
   if(marks){

@@ -6,8 +6,17 @@ dialog.guide-tour[open] {
 }
 dialog.guide-tour::backdrop { background:transparent; backdrop-filter:none; }
 .guide-tour-ring {
-  position:absolute; pointer-events:none; border:2px solid #257c65; border-radius:999px;
-  box-shadow:0 0 0 2px white,0 0 0 200vmax rgb(12 28 23 / 45%);
+  position:absolute; pointer-events:none; border:3px solid #ffda24; border-radius:12px;
+  outline:1px solid #765400; box-shadow:inset 0 0 0 1px #765400;
+}
+dialog.guide-tour .guide-tour-ring {
+  box-shadow:inset 0 0 0 1px #765400,0 0 0 200vmax rgb(12 28 23 / 38%);
+}
+/* Keep the edge visible at the dimmest point. Only the light changes. */
+.guide-tour-ring::after {
+  content:"";position:absolute;inset:-3px;border-radius:inherit;
+  box-shadow:0 0 0 2px #ffe557,0 0 12px 6px rgb(255 209 0 / 82%);
+  opacity:.62;
 }
 .guide-tour-pointer {
   position:absolute; width:10px; height:10px; background:white; pointer-events:none;
@@ -45,4 +54,113 @@ dialog.guide-tour::backdrop { background:transparent; backdrop-filter:none; }
 @media (forced-colors:active) {
   .guide-tour-ring {border:3px solid Highlight}
   .guide-tour-card {border:2px solid CanvasText}
+}
+
+/* The practice hint shares positioning with the tour, but the live form stays interactive. */
+.practice-choices {margin-block:20px 12px;border-top:1px solid var(--hair);border-radius:8px}
+.practice-choices > button {
+  width:100%;display:grid;grid-template-columns:24px 1fr 16px;gap:12px;
+  text-align:start;align-items:center;padding:16px 8px;border-bottom:1px solid var(--hair)
+}
+.practice-choices > button:hover {background:var(--soft)}
+.practice-choices .ico {color:var(--accent);width:22px;height:22px}
+.practice-choices [data-i="chevron"] .ico {width:15px;height:15px;transform:rotate(-90deg)}
+.practice-choices strong,.practice-choices small {display:block;line-height:1.55}
+.practice-choices strong {font-size:16px}
+.practice-choices small {font-size:13px;color:var(--muted);margin-top:2px}
+.dialog-actions.practice-actions {flex-wrap:wrap;gap:12px}
+.practice-actions > button:first-child {margin-inline-end:auto;color:var(--accent)}
+.practice-export-hint {font-size:14px;line-height:1.55;margin:8px 0 14px;color:var(--accent)}
+#practice-sample {background:white;color:var(--accent);border:1px solid var(--accent);min-height:40px}
+#practice-sample:hover {background:var(--tint)}
+#practice {position:fixed;inset:0;z-index:1000;pointer-events:none}
+body:has(#dialog[open]) #practice {display:none}
+#practice .guide-tour-card {pointer-events:auto;width:350px;padding:14px 16px}
+#practice .guide-tour-step {color:var(--accent)}
+#practice .guide-tour-title {text-wrap:balance}
+#practice .guide-tour-copy {white-space:pre-line;word-break:auto-phrase;line-break:strict}
+#practice .practice-comparison:not([hidden]) {
+  display:flex;align-items:center;gap:9px;color:var(--muted);
+  font-size:13px;margin-top:10px
+}
+.practice-comparison i {
+  width:34px;height:3px;background:currentColor;color:var(--before);position:relative
+}
+.practice-comparison i:last-child {color:var(--after)}
+.practice-comparison[data-kind="scatter"] i {background:transparent}
+.practice-comparison:is([data-kind="scatter"],[data-kind="line-scatter"]) i::after {
+  content:"";position:absolute;inset:50% auto auto 50%;transform:translate(-50%,-50%);
+  width:8px;height:8px;border-radius:50%;background:currentColor
+}
+#practice .practice-dimensions {margin-top:8px;color:var(--accent);font-size:14px;font-weight:600;font-variant-numeric:tabular-nums}
+/* The live tutorial only mutes unavailable controls. A second action such as
+   submitting a form must never be behind a full-screen scrim. */
+body[data-practice] :is(button,select,input,textarea,summary):where([inert],[inert] *) {opacity:.5}
+body:has(#practice:is([data-step="color"],[data-step="apply"]):not([hidden])) #series-appearance > summary {opacity:1}
+body[data-practice] #plot-submit {scroll-margin-block:16px}
+#practice .guide-tour-ring {border-radius:11px}
+#practice .guide-tour-card {border-color:#8c917f}
+#practice .guide-tour-pointer {border-color:#8c917f}
+#practice .guide-tour-actions {margin-top:8px}
+#practice .guide-tour-actions button {min-height:38px}
+#practice:is([data-step="color"],[data-step="apply"]) .guide-tour-card {padding-block:10px}
+#practice:is([data-step="plot"],[data-step="pick"]) [data-tour-next] {color:var(--accent);background:var(--soft);padding-inline:10px}
+#practice .guide-tour-actions button:hover {text-decoration:underline;text-underline-offset:.22em}
+#practice .guide-tour-pointer {z-index:1}
+body[data-practice] #save-status i {display:none}
+body[data-practice] #save-status {color:var(--accent)}
+body[data-practice] #series-error {scroll-margin:12px}
+#dialog .practice-cue {
+  outline:1px solid #775600;outline-offset:4px;
+  box-shadow:0 0 0 1px #825f00,0 0 0 4px #ffda24,0 0 10px 5px rgb(255 211 0 / 48%);
+  scroll-margin-block:14px;
+}
+#dialog .format-grid.practice-cue {border-radius:10px}
+#dialog .practice-finish-actions {gap:14px;flex-wrap:wrap}
+#dialog .csv-drop:has(#practice-sample) {gap:15px}
+#dialog .practice-cue:focus-visible {
+  outline:2px solid #15453a;outline-offset:5px
+}
+/* The actual data and resize handle are the targets, not the entire canvas. */
+#practice:is([data-step="pick"],[data-step="slide"]) .guide-tour-ring {visibility:hidden}
+body:has(#practice[data-step="pick"]:not([hidden])) #sheet .plot-series {
+  filter:drop-shadow(0 0 1px #d99b00) drop-shadow(0 0 4px #ffda00)
+}
+body:has(#practice[data-step="pick"]:not([hidden])) .preview-edit-layer [data-preview-hit-series] {
+  stroke:#ffda00;stroke-opacity:.26
+}
+@media (prefers-reduced-motion:no-preference) {
+  .guide-tour-ring::after {animation:practice-glow 1.8s ease-in-out infinite}
+  @keyframes practice-glow {0%,100% {opacity:.12} 50% {opacity:1}}
+  #dialog .practice-cue {
+    animation:practice-button-glow 1.8s ease-in-out infinite
+  }
+  @keyframes practice-button-glow {
+    0%,100% {box-shadow:0 0 0 1px #825f00,0 0 0 4px #ffd627,0 0 4px 2px rgb(255 207 0 / 20%)}
+    50% {box-shadow:0 0 0 1px #825f00,0 0 0 4px #ffe552,0 0 12px 6px rgb(255 207 0 / 80%)}
+  }
+  body:has(#practice[data-step="pick"]:not([hidden])) .preview-edit-layer [data-preview-hit-series] {
+    animation:practice-line-glow 1.8s ease-in-out infinite
+  }
+  @keyframes practice-line-glow {0%,100% {stroke-opacity:.08} 50% {stroke-opacity:.5}}
+}
+@media (max-width:760px) {
+  #practice .guide-tour-card {width:340px;padding:10px 14px}
+  #practice .guide-tour-card .guide-tour-title {font-size:16px}
+  #practice .guide-tour-actions {margin-top:4px}
+  #practice .guide-tour-actions button {min-height:40px}
+  #practice .practice-comparison:not([hidden]) {margin-top:5px}
+}
+@media (max-width:360px), (max-height:590px) {
+  #practice .guide-tour-card {padding:9px 12px}
+  #practice .guide-tour-title {font-size:16px}
+  #practice .guide-tour-copy {font-size:13px}
+  #practice .guide-tour-actions {margin-top:4px}
+  #practice:is([data-step="color"],[data-step="apply"]) .guide-tour-card {padding-block:7px}
+}
+@media (max-width:440px) {
+  #practice-no-save {width:100%;min-height:40px}
+}
+@media (forced-colors:active) {
+  #practice .guide-tour-ring,#dialog .practice-cue {border-color:Highlight;outline-color:Highlight}
 }

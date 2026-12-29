@@ -59,7 +59,7 @@
   .global .control-hint { width:21px; flex-basis:21px; }
   .global .control-help-pair { gap:1px; }
   .global .wordmark { min-width:0; }
-  .global .wordmark span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .global .wordmark h1 { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .global-right { flex:none; }
   .control-help-fonts { min-width:0; }
   .control-help-fonts > #font-shortcut { min-width:0; padding-inline:5px; gap:4px; }
@@ -68,7 +68,7 @@
 @media (max-width:390px) {
   .global { gap:4px; }
   .global .wordmark svg { display:none; }
-  .global .wordmark span { font-size:20px; }
+  .global .wordmark h1 { font-size:20px; }
   .global .global-right > #help { display:inline-flex; width:28px; padding-inline:0; }
   .global .history .icon-button { width:23px; }
 }

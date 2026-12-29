@@ -1,0 +1,38 @@
+#bulk-style-form {display:grid;gap:16px}
+#bulk-style-form fieldset {min-inline-size:0;border:0;margin:0;padding:0}
+#bulk-style-form legend {font-size:14px;font-weight:700;margin-bottom:6px;padding:0}
+#bulk-style-form input[type=checkbox] {inline-size:16px;block-size:16px;flex:none;accent-color:var(--accent);margin:0}
+.bulk-target-head,.bulk-target-head label,.bulk-property>label {display:flex;align-items:center;gap:8px}
+.bulk-target-head {justify-content:space-between;border-block-end:1px solid var(--hair)}
+.bulk-target-head label,.bulk-property>label {min-height:38px;cursor:pointer}
+#bulk-style-count,.bulk-target-detail {color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums}
+.bulk-target-list {max-block-size:150px;overflow:auto;scrollbar-width:thin}
+.bulk-target-list>label {display:grid;grid-template-columns:16px 26px minmax(0,1fr) auto;align-items:center;gap:8px;min-height:38px;padding:3px 3px 3px 0;font-weight:500;cursor:pointer;border-block-end:1px solid var(--hair)}
+.bulk-target-list label:focus-within,.bulk-target-list label:hover {background:var(--soft)}
+.bulk-target-name {overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bulk-target-name small {color:var(--muted);font-size:11px}
+.bulk-line-sample {width:100%;height:0}
+.bulk-target-detail {white-space:nowrap}
+.bulk-property {display:grid;grid-template-columns:90px minmax(0,1fr);align-items:center;gap:12px;margin-top:7px}
+.bulk-width-fields,.bulk-color-fields,.bulk-value-unit {display:flex;align-items:center;gap:9px;min-width:0}
+.bulk-width-fields input[type=range] {min-width:32px;width:100%;accent-color:var(--accent);cursor:pointer}
+.bulk-value-unit {gap:4px;flex:none;font-size:12px;font-weight:500;color:var(--muted)}
+.bulk-value-unit input {width:72px}
+.bulk-color-fields input[type=color] {flex:none;width:40px;height:36px;padding:3px;border:1px solid var(--hair);border-radius:6px;cursor:pointer;background:white}
+.bulk-color-fields input[type=text] {font-family:Consolas,monospace;font-size:14px}
+#bulk-style-form .form-error,#bulk-style-form .dialog-actions {margin:0}
+/* Keep the plot visible while the dialog previews line changes. */
+@media(min-width:881px) {
+  dialog:has(#bulk-style-form) {
+    width:clamp(355px,31vw,430px);
+    margin-inline:auto max(12px,calc((100vw - 1570px)/2 + 40px));
+    padding:18px;
+  }
+  dialog:has(#bulk-style-form)::backdrop {background:rgb(19 46 34 / 6%);backdrop-filter:none}
+}
+@media(max-width:410px) {
+  .bulk-property {grid-template-columns:74px minmax(0,1fr);gap:6px}
+  .bulk-target-list>label {grid-template-columns:16px 21px minmax(0,1fr) auto;gap:6px;min-height:42px}
+  .bulk-width-fields,.bulk-color-fields {gap:5px}
+  .bulk-value-unit input {width:61px}
+}

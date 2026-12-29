@@ -6,12 +6,16 @@ import { projectModel } from "./project.js";
 import { mountParameters } from "./parameters.js";
 import { renderFigure,saveFigure,rasterDimensions } from "./figure.js";
 import { mountPreviewPan } from "./preview-pan.js";
+import { mountSlidePreview } from "./slide-preview.js";
 import { mountMobileSeries } from "./mobile-series.js";
 import { mountFigurePlacement } from "./figure-placement.js";
 import { mountPreviewEdit } from "./preview-edit.js";
 import { mountControlHelp } from "./control-help.js";
 import { mountGuideTour } from "./guide-tour.js";
+import { mountPractice } from "./practice.js";
 import { mountGraphTabs } from "./graph-tabs.js";
+import { mountSeriesOrder } from "./series-order.js";
+import { openBulkStyle } from "./bulk-style.js";
 import { repairFunctionCalls } from "./math.js";
 function start(){
  const $=id=>document.getElementById(id);
@@ -19,27 +23,75 @@ function start(){
  const KEY="plotpress.project.v1",STYLE_KEY="plotpress.style.v1",GUIDE_KEY="plotpress.guide.v1";
  const {palette,chartLabels,newChart,example,compute,encodeWorkspace,decodeWorkspace,usesCategories,mergeProjects,maxTabs,styleOnly,fontLayoutFor,legendPositionFor,axisDirectionsFor,textOverridesFor,axisWidthsFor,isCategorical,filterComparisons,lineWidthFor,styleSeries,maxComparisons}=projectModel;
  let opened={projects:[example("blank")],active:0}, initialMessage="", tabSerial=0;
+ const siteTitle=document.title, blankProjectName=opened.projects[0].name;
+ function updateFigureName(name){
+   $("pname").textContent=name;
+   document.title=name===blankProjectName?siteTitle:`${name} | Plotpress`;
+ }
  let hasSavedProject=false;
  try{const raw=localStorage.getItem(KEY);if(raw){opened=decodeWorkspace(JSON.parse(raw));hasSavedProject=true;}}catch{initialMessage="保存した図を読み込めませんでした";}
  const editLabels={figure:"図全体",x:"横軸",y:"左の縦軸",y2:"右の縦軸",legend:"凡例",title:"図タイトル"};
  function tabFor(project){
    return {id:String(++tabSerial),project,selection:project.series[0]?.id??null,
-     editTarget:{type:project.series.length?"figure":"series"},seriesDrafts:new Map(),past:[],future:[],zoom:1};
+     editTarget:{type:project.series.length?"figure":"series"},seriesDrafts:new Map(),past:[],future:[],zoom:1,
+     slide:{enabled:false,size:"wide",reference:"talk",x:0,y:0}};
  }
  let tabs=opened.projects.map(tabFor),activeTab=tabs[opened.active],project=activeTab.project,graphTabs;
  let selection=project.series[0]?.id??null,source="formula",color=palette[0],lastView=compute(project),inspector,zoom=1,format="svg",toastTimer;
- let past=[],future=[],lastGroup="",lastEdit=0,lastRows=null;
+ let past=[],future=[],lastGroup="",lastEdit=0,lastRows=null,lastLineWidth=null;
  let exportDpi=600;
  let parameterEditor,dataEditor,dataFileName="",kindChosen=false,mayRefit=false;
  let controlHelp,manualDraft=null,figurePlacement,previewEdit;
+ let seriesPreview=null, pendingSeries=false, previewTimer=0, editorBaseline;
+ const decision=$("series-decision");
  let listedSeries,listedSecondAxis,legendSeries,shownLegendId,shownLegendTab;
  const dialog=$("dialog");
  const guideTour=mountGuideTour();
+ let practiceWorkspace=null;
+ const practice=mountPractice({
+   dialog,openDialog,guideTour,begin:beginPractice,restore:restoreWorkspace,
+   reset:resetPractice,selectFigure:()=>targetEditor({type:"figure"},false),
+   series:()=>project.series[0],
+   selectSeries:()=>targetEditor({type:"series",id:project.series[0].id},false),
+   discard:discardSeries,canKeep:()=>practiceWorkspace.canKeep,
+   showSlide:enabled=>slidePreview.toggle(enabled)
+ });
  const minZoom=.5,maxZoom=2;
  const previewPan=mountPreviewPan($("artboard"),{onWheelZoom:factor=>setZoom(zoom*factor)});
+ let slideDraft=null;
+ const canResizeSlide=()=>!manualDraft&&!pendingSeries;
+ const slidePreview=mountSlidePreview({
+   getTab:()=>activeTab,canResize:canResizeSlide,
+   onViewChange:openSize=>{
+     if(openSize&&canResizeSlide())targetEditor({type:"figure"},false);
+     zoom=1;refreshFigure();previewPan.center();
+   },
+   resize:(widthMm,heightMm)=>{
+     if(!canResizeSlide())return;
+     const settings={...project.settings,widthMm,heightMm};
+     const next={...project,settings};
+     try{
+       slideDraft={project:next,view:compute(next)};
+     }catch(error){notify(error.message);return;}
+     inspector.setSettings(settings);
+     refreshFigure();
+   },
+   finish:save=>{
+     if(!slideDraft)return;
+     const {project:next,view}=slideDraft;
+     slideDraft=null;
+     if(save&&canResizeSlide()&&(next.settings.widthMm!==project.settings.widthMm||next.settings.heightMm!==project.settings.heightMm)){
+       commit(next,"",view);
+     }else{
+       inspector.setSettings(project.settings);
+       refreshFigure();
+     }
+   }
+ });
  const rowMap=new Map();
  const number=n=>Number(n.toFixed(2)).toString();
  function notify(text){
+   if(practiceWorkspace)return;
    $("toast").querySelector("span").textContent=text;$("toast").classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>$("toast").classList.remove("show"),2600);
  }
  function showSaveStatus(message,description=message){
@@ -50,6 +102,7 @@ function start(){
  }
  function persist(){
    activeTab.project=project;
+   if(practiceWorkspace){showSaveStatus("練習中 · 自動保存なし");return;}
    try{localStorage.setItem(KEY,JSON.stringify(encodeWorkspace(tabs,activeTab.id)));hasSavedProject=true;showSaveStatus("この端末に保存済み");}
    catch{showSaveStatus("ファイルに保存してください","ブラウザーに保存できませんでした。「ファイル」からプロジェクトを保存できます");}
  }
@@ -77,9 +130,9 @@ function start(){
      : '<button class="text-button" type="button" data-close autofocus>閉じる</button>';
    openDialog(firstVisit?"Plotpressの使い方":"使い方",`
      <ol class="quick-guide">
-       <li><strong>図を作る</strong><span>「新しい図」で種類と入力方法を選ぶ</span></li>
-       <li><strong>図を整える</strong><span>図上の線や軸を選び、編集欄で変更する</span></li>
-       <li><strong>図を保存</strong><span>「図を出力」で形式を選んで保存する</span></li>
+       <li><strong>図を作る</strong><span>「新しい図」でグラフの種類と入力方法を選べます</span></li>
+       <li><strong>図を整える</strong><span>図の線や軸を選ぶと、その部分の設定が開きます</span></li>
+       <li><strong>図を保存</strong><span>「図を出力」で保存形式とファイル名を指定できます</span></li>
      </ol>
      ${details}
      <div class="guide-entrypoints">
@@ -87,10 +140,7 @@ function start(){
        ${firstVisit?"":'<button id="guide-detail" class="text-button small" type="button">詳しい使い方</button>'}
      </div>
      <div class="dialog-actions">${actions}</div>`);
-   $("guide-tour-start").onclick=()=>{
-     dialog.close();
-     guideTour.start(firstVisit?$("new-chart"):origin);
-   };
+   $("guide-tour-start").onclick=()=>practice.choose(firstVisit?$("new-chart"):origin,()=>openHelp(firstVisit,origin));
    if(firstVisit)$("guide-start").onclick=()=>showNew(false,true);
    else $("guide-detail").onclick=()=>openGuideManual(origin);
  }
@@ -125,9 +175,8 @@ function start(){
    const stage=$("artboard");
    stage.classList.toggle("preview-zoomed",zoom>1);
    const p=getComputedStyle(stage),usableW=stage.clientWidth-parseFloat(p.paddingLeft)-parseFloat(p.paddingRight),usableH=stage.clientHeight-parseFloat(p.paddingTop)-parseFloat(p.paddingBottom);
-   const {widthMm,heightMm}=(manualDraft?.project??project).settings;
-   const factor=Math.min(usableW/widthMm,usableH/heightMm)*zoom;
-   $("sheet").style.width=widthMm*factor+"px";$("sheet").style.height=heightMm*factor+"px";
+   const shown=slideDraft??manualDraft??seriesPreview;
+   slidePreview.layout((shown?.project??project).settings,usableW,usableH,zoom);
    previewPan.layout(zoom);
    $("zoom-fit").textContent=Math.round(zoom*100)+"%";$("zoom-out").disabled=zoom<=minZoom;$("zoom-in").disabled=zoom>=maxZoom;
  }
@@ -181,14 +230,16 @@ function start(){
      const field=$("series-name");
      if(field.value===(series.autoLegend?"":series.name))field.value=name;
      field.placeholder="系列名";
+     editorBaseline=editorValues();
    }
    const saved=activeTab.seriesDrafts.get(series.id);
    if(saved && saved.values["series-name"]===(series.autoLegend?"":series.name))saved.values["series-name"]=name;
    return true;
  }
  function refreshFigure(){
-   const shown=manualDraft?.project??project,s=shown.settings;
-   const view=manualDraft?.view??lastView;
+   const draft=slideDraft??manualDraft??seriesPreview;
+   const shown=draft?.project??project,s=shown.settings;
+   const view=draft?.view??lastView;
    $("sheet").innerHTML=view.svg+ruler("x",s.widthMm)+ruler("y",s.heightMm);
    const root=$("sheet").querySelector("svg");
    $("sheet-size").textContent=`${number(s.widthMm)} × ${number(s.heightMm)} mm`;
@@ -219,7 +270,10 @@ function start(){
    }
  }
  function rowHtml(){
-   return `<button type="button" class="row-style" data-op="appearance"><i class="swatch-line"></i></button><button class="row-name" data-op="edit"></button><span class="row-expression"></span><div class="row-tools"><button class="icon-button eye" data-op="eye">${icon("eye")}</button><button class="icon-button" data-op="edit">${icon("edit")}</button><button class="icon-button" data-op="delete">${icon("trash")}</button></div>`;
+   return `<button type="button" class="series-order-grip" aria-haspopup="dialog"></button>
+     <button type="button" class="row-style" data-op="appearance"><i class="swatch-line"></i></button>
+     <button class="row-name" data-op="edit"></button><span class="row-expression"></span>
+     <div class="row-tools"><button class="icon-button eye" data-op="eye">${icon("eye")}</button><button class="icon-button" data-op="edit">${icon("edit")}</button><button class="icon-button" data-op="delete">${icon("trash")}</button></div>`;
  }
  function symbolText(name){return name==="lambda"?"λ":name;}
  function assignments(parameters={}){
@@ -248,13 +302,19 @@ function start(){
    document.querySelector("[data-file='csv'] [data-csv-label]").textContent=hasSeries?"今の図にCSVを追加":"CSVファイルを開く";
    for(const [id,row] of rowMap){if(!project.series.some(c=>c.id===id)){row.remove();rowMap.delete(id);}}
    $("series-list").querySelector(".empty")?.remove();
-   project.series.forEach((c,i)=>{
+   project.series.forEach((record,i)=>{
+     const c=seriesPreview?.project.series[i]??record;
      let row=rowMap.get(c.id);
      if(!row){row=document.createElement("div");row.className="series-row";row.dataset.id=c.id;row.innerHTML=rowHtml();rowMap.set(c.id,row);}
      if($("series-list").children[i]!==row)$("series-list").insertBefore(row,$("series-list").children[i]??null);
      const selected=activeTab.editTarget.type==="series"&&c.id===selection;
+     const grip=row.querySelector(".series-order-grip");
+     grip.disabled=project.series.length<2;
+     grip.setAttribute("aria-label",c.name+"を並べ替え");
+     grip.title="ドラッグで並べ替え（↑・↓キーでも移動）";
      row.classList.toggle("active",selected);row.classList.toggle("off",!c.visible);
      const stroke=row.querySelector(".swatch-line");stroke.style.borderColor=c.color;stroke.style.borderTopStyle=c.style;
+     stroke.style.borderTopWidth=Math.max(1,Math.min(8,(c.widthPt??project.settings.lineWidthPt)*1.8))+"px";
      const name=row.querySelector(".row-name");name.textContent=c.name;name.setAttribute("aria-pressed",String(selected));
      const desc=row.querySelector(".row-expression");
      if(c.source==="data"){
@@ -277,15 +337,18 @@ function start(){
    });
    if(!project.series.length)$("series-list").insertAdjacentHTML("beforeend",'<p class="empty">数式や表データを入力して系列を追加します。</p>');
    $("bulk").disabled=!project.series.length;
+   $("bulk-style").hidden=project.series.length<2;
    const any=project.series.some(c=>c.visible);
    $("bulk").textContent=any?"すべて非表示":"すべて表示";
  }
  function refresh(){
    const name=(manualDraft?.project??project).name;
-   $("pname").textContent=name;document.title=name+" | Plotpress";refreshFigure();
+   updateFigureName(name);refreshFigure();
    activeTab.project=project;
    renderGraphTabs();
-   if(lastRows!==project.series){refreshRows();lastRows=project.series;}
+   if(lastRows!==project.series||lastLineWidth!==project.settings.lineWidthPt){
+     refreshRows();lastRows=project.series;lastLineWidth=project.settings.lineWidthPt;
+   }
    const editing=Boolean(manualDraft);
    $("undo").disabled=editing||!past.length;$("redo").disabled=editing||!future.length;
    $("expand").disabled=$("font-shortcut").disabled=$("open-csv").disabled=editing;
@@ -366,8 +429,7 @@ function start(){
    activeTab.legendId=item.id;
    picker.value=item.id;
  }
- function commit(next,group=""){
-   const rendered=compute(next);
+ function commit(next,group="",rendered=compute(next)){
    if(manualDraft){
      manualDraft=null;$("manual-entry-pane").replaceChildren();
    }
@@ -377,6 +439,7 @@ function start(){
  }
  function activateTab(tab){
    if(!tab||tab===activeTab)return;
+   slidePreview.cancel();
    const view=tab.view??compute(tab.project);
    const pane=$("manual-entry-pane");
    Object.assign(activeTab,{project,view:lastView,selection,past,future,zoom,
@@ -389,6 +452,44 @@ function start(){
    if(tab.editor)restoreSeriesEditor(tab.editor);
    refresh();$("edit-target").closest(".controls").scrollTop=0;previewPan.center();persist();
    if(manualDraft)showManualStatus();
+ }
+ // Practice uses the normal editors and renderers, in a temporary tab list.
+ // Keep the original objects (including drafts, manual form nodes and history).
+ function beginPractice(course){
+   const status=$("save-status");
+   practiceWorkspace={
+     tabs,activeTab,format,exportDpi,pendingSeries,editorBaseline,
+     status:status.querySelector("span").textContent,description:status.title,
+     legendName:$("legend-entry-name").value,scroll:$("edit-target").closest(".controls").scrollTop,
+     canKeep:!manualDraft&&!pendingSeries&&tabs.length<maxTabs
+   };
+   clearTimeout(toastTimer);$("toast").classList.remove("show");
+   format="svg";
+   resetPractice(course);
+ }
+ function resetPractice(course,editor){
+   const blank=newChart("xy");
+   blank.name=course==="csv"?"CSVの練習":"数式の練習";
+   const tab=tabFor(blank);
+   if(editor)tab.editor=editor;
+   tabs=[tab];
+   activateTab(tab);
+   if(editor)queuePreview();
+ }
+ function restoreWorkspace(keep){
+   const saved=practiceWorkspace,exercise=project,slide=activeTab.slide;
+   tabs=saved.tabs;format=saved.format;exportDpi=saved.exportDpi;
+   activateTab(saved.activeTab);
+   editorBaseline=saved.editorBaseline;
+   $("legend-entry-name").value=saved.legendName;
+   $("edit-target").closest(".controls").scrollTop=saved.scroll;
+   showSaveStatus(saved.status,saved.description);
+   practiceWorkspace=null;
+   if(saved.pendingSeries)queuePreview();
+   if(keep&&saved.canKeep){
+     appendPlots([exercise],{replaceBlank:true});
+     if(slide.enabled){activeTab.slide=slide;refreshFigure();}
+   }
  }
  function renderGraphTabs(){
    graphTabs?.render(tabs.map(tab=>({id:tab.id,name:displayedProject(tab).name})),activeTab.id);
@@ -411,7 +512,7 @@ function start(){
      if(name!==original.name){
        if(draftForTab(tab)){
          original.name=name;
-         if(tab===activeTab){$("pname").textContent=name;document.title=name+" | Plotpress";}
+         if(tab===activeTab)updateFigureName(name);
          renderGraphTabs();
        }else if(tab===activeTab){
          commit({...project,name});
@@ -470,9 +571,12 @@ function start(){
      <button type="button" class="action-primary" id="close-graph-tab">閉じる</button></div>`);
    $("close-graph-tab").onclick=()=>{dialog.close();remove();};
  }
- function duplicateTab(){
-   if(manualDraft){notify("入力中の表を作図してから複製してください");return;}
-   try{appendPlots([{...structuredClone(project),name:project.name.slice(0,94)+"（コピー）"}]);}
+ function duplicateTab(id=activeTab.id){
+   const tab=tabs.find(entry=>entry.id===id);
+   if(!tab)return;
+   if(draftForTab(tab)){notify("入力中の表を作図してから複製してください");return;}
+   const original=tab.project;
+   try{appendPlots([{...structuredClone(original),name:original.name.slice(0,94)+"（コピー）"}],{after:tab});}
    catch(error){notify(error.message);}
  }
  function openGraphOverview(){
@@ -591,6 +695,7 @@ function start(){
    return first?(isCategorical(first)?first.kind:"xy"):(project.chartKind??"xy");
  }
  function loadEditor(id){
+   clearPreview();
    const c=project.series.find(s=>s.id===id);
    const kind=preferredChart();
    dataFileName=c?.dataFileName??"";kindChosen=!!c;mayRefit=false;
@@ -613,6 +718,7 @@ function start(){
      const range=dataRange(table.points);
      mayRefit=range.xMin===project.settings.xMin && range.xMax===project.settings.xMax;
    }
+   editorBaseline=editorValues();
    refreshRows();
  }
  const draftFields=["expression","dependent","series-y-axis","series-name","line-kind","line-style","series-width"];
@@ -651,9 +757,152 @@ function start(){
    title.closest(".preview").scrollIntoView({block:"start"});
    title.focus({preventScroll:true});
  }
- function submitSeries(e){
-   e?.preventDefault();
+ function mappingValues(){
+   const fields=["data-chart-kind","data-mode","header-mode","data-start-row","sample-rate",
+     "group-column","x-column","y-column","lower-column","upper-column"];
+   return JSON.stringify([...fields.map(id=>$(id).value),$("bar-intervals").checked]);
+ }
+ function editorValues(){
+   // Keep the potentially large CSV string out of the serialized form state.
+   const formula=source==="formula";
+   const common=[source,color,$("series-name").value.trim(),$("series-width").value,
+     $("series-width").validity.badInput,$("line-style").value,$("line-kind").value,$("series-y-axis").value];
+   if(formula){
+     common.push($("expression").value.trim(),$("independent").value,$("dependent").value);
+     for(const field of $("parameter-fields").querySelectorAll("input")){
+       common.push(field.dataset.parameter,field.value.trim());
+     }
+   }else common.push($("data-fit").checked);
+   return {fields:JSON.stringify(common),mapping:formula?"":mappingValues(),text:formula?"":dataEditor.sourceText()};
+ }
+ function warnBeforeLeaving(event){
+   event.preventDefault();
+   event.returnValue=true;
+ }
+ function setPending(changed){
+   if(!practiceWorkspace&&changed!==pendingSeries){
+     if(changed)window.addEventListener("beforeunload",warnBeforeLeaving);
+     else window.removeEventListener("beforeunload",warnBeforeLeaving);
+   }
+   pendingSeries=changed;
+   $("series-preview-note").hidden=!changed;
+   $("reset-series").hidden=!changed;
+   $("save-status").style.visibility=changed?"hidden":"";
+ }
+ function clearPreview(){
+   clearTimeout(previewTimer);
+   seriesPreview=null;
+   setPending(false);
+ }
+ function showDraft(next){
+   seriesPreview=next?{project:next,view:compute(next)}:null;
+   const selected=(next??project).series.find(c=>c.id===selection);
+   if(selected&&activeTab.editTarget.type==="series"){
+     $("series-input-summary").textContent=selected.source==="formula"?selected.expression:selected.dataFileName||"表データ";
+     $("series-name").placeholder=selected.autoLegend?selected.name:"系列名";
+   }
+   refreshRows();
+   refreshFigure();
+ }
+ function updatePreview(){
+   if(!pendingSeries)return;
+   let candidate=null;
    try{
+     const {next,item,incompatible}=readSeriesChange(true);
+     if(incompatible)throw Error("横軸の種類が異なるため、新しい図に描きます");
+     showDraft(next);
+     showError();
+     candidate=item;
+   }catch(error){
+     // An incomplete expression must never replace the committed graph.
+     if(seriesPreview)showDraft(null);
+     showError(error);
+   }
+   if(practiceWorkspace)practice.preview(candidate);
+ }
+ function queuePreview(event){
+   if(manualDraft||activeTab.editTarget.type!=="series")return;
+   clearTimeout(previewTimer);
+   showError();
+   const state=editorValues();
+   const changed=state.fields!==editorBaseline.fields||state.text!==editorBaseline.text||state.mapping!==editorBaseline.mapping;
+   const hasInput=selection!==null||Boolean(source==="formula"?$("expression").value.trim():state.text);
+   setPending(changed&&hasInput);
+   if(!pendingSeries){
+     if(seriesPreview)showDraft(null);
+     if(practiceWorkspace)practice.preview(null);
+     return;
+   }
+   if(event?.isComposing)return;
+   const typing=event?.target.matches("textarea,input[type=text],input:not([type]),input[type=number]");
+   previewTimer=setTimeout(updatePreview,typing?110:0);
+ }
+ function discardSeries(){
+   const inputOpen=$("series-input").open,optionsOpen=$("series-appearance").open;
+   activeTab.seriesDrafts.delete(selection);
+   loadEditor(selection);
+   $("series-input").open=inputOpen;
+   $("series-appearance").open=optionsOpen;
+   refreshFigure();
+ }
+ function afterSeriesDecision(action){
+   if(!pendingSeries)return action();
+   if(decision.open)return;
+   const item=project.series.find(c=>c.id===selection);
+   $("decision-title").textContent=item?"変更を反映しますか？":"系列を追加しますか？";
+   $("decision-description").textContent=item?"「"+item.name+"」を編集中です":"入力した系列はまだ図に追加されていません";
+   $("decision-apply").textContent=item?"反映":"追加";
+   $("decision-stay").onclick=()=>decision.close();
+   $("decision-discard").onclick=()=>{
+     decision.close();
+     discardSeries();
+     action();
+   };
+   $("decision-apply").onclick=()=>{
+     decision.close();
+     if(submitSeries())action();
+   };
+   decision.showModal();
+ }
+ function guardSeries(action){
+   return (...args)=>afterSeriesDecision(()=>action(...args));
+ }
+ function reorderSeries(id,beforeId){
+   const moving=project.series.find(c=>String(c.id)===id);
+   if(!moving||id===beforeId)return;
+   const reordered=project.series.filter(c=>c!==moving);
+   const index=beforeId==null?reordered.length:reordered.findIndex(c=>String(c.id)===beforeId);
+   if(index<0||index===project.series.indexOf(moving))return;
+   reordered.splice(index,0,moving);
+   mutateSeries(reordered);
+ }
+ function editSeriesTogether(){
+   function updatedProject(updates){
+     const series=project.series.map(c=>updates.has(c.id)?styleSeries(c,updates.get(c.id)):c);
+     return {...project,series};
+   }
+   openBulkStyle(project.series,project.settings.lineWidthPt,{
+     openDialog,
+     preview:updates=>showDraft(updates.size?updatedProject(updates):null),
+     cancel:()=>showDraft(null),
+     apply:updates=>{
+       const next=updatedProject(updates);
+       const view=compute(next);
+       seriesPreview=null;
+       commit(next,"",view);
+       for(const id of updates.keys())activeTab.seriesDrafts.delete(id);
+       if(updates.has(selection)){
+         const selected=project.series.find(c=>c.id===selection);
+         selectColor(selected.color);
+         $("line-style").value=selected.style;
+         $("series-width").value=selected.widthPt??"";
+         editorBaseline=editorValues();
+       }
+       notify(updates.size+"系列の線を変更しました");
+     }
+   });
+ }
+ function readSeriesChange(preview=false){
      if(selection===null&&project.series.length>=80)throw Error("1 つの図には最大 80 系列まで追加できます。");
      let expression=repairFunctionCalls($("expression").value.trim());
      const old=project.series.find(c=>c.id===selection);
@@ -665,7 +914,7 @@ function start(){
      const axisLabel=right?"y2Label":"yLabel";
      if(source==="formula"){
        if(!expression)throw Error("数式を入力してください。");
-       details={...parameterEditor.read(),autoLegend:!name};
+       details={...parameterEditor.read({focusErrors:!preview}),autoLegend:!name};
        const assigned=formulaLeftSide(expression);
        const output=assigned||$("dependent").value.trim().normalize("NFKC");
        if(!formulaOutputSymbol(output))throw Error("縦軸の変数には A などの1文字、または f(x) の形を入力してください。");
@@ -676,8 +925,9 @@ function start(){
        if(separator>=0)expression=expression.slice(separator+1).trim();
        name=name||formulaCaption(expression,details.parameters);
      }else{
-       parsed=dataEditor.read();
        data=dataEditor.sourceText();
+       const reuseTable=old?.source==="data"&&old.data===data&&editorBaseline.mapping===mappingValues();
+       parsed=reuseTable?projectModel.tableFor(old):dataEditor.read();
        details={mapping:parsed.mapping,autoLegend:!name};
        if(dataFileName)details.dataFileName=dataFileName;
        const columnName="列 "+(parsed.mapping.yColumn+1);
@@ -724,12 +974,27 @@ function start(){
        if(settings.y2Label==="f("+previous+")")settings.y2Label="f("+symbol+")";
      }
      if(item.source==="formula")projectModel.pointsFor(item,settings);
-     const finish=next=>{
+     const comparisons=filterComparisons(project.comparisons,records);
+     const next={...project,chartKind:categorical?records[0].kind:"xy",settings,series:records,comparisons};
+     return {next,item,old,incompatible,categorical};
+ }
+ function submitSeries(e){
+   e?.preventDefault();
+   try{
+     const {next,item,old,incompatible,categorical}=readSeriesChange();
+     if(practiceWorkspace)practice.validate(item,old);
+     const finish=updated=>{
        const inputOpen=$("series-input").open,optionsOpen=$("series-appearance").open;
+       if(incompatible&&tabs.length>=maxTabs)throw Error(`図のタブは${maxTabs}個まで開けます。`);
+       const view=compute(updated);
+       const practiceInput=practiceWorkspace&&!old?captureSeriesEditor():null;
        activeTab.seriesDrafts.delete(selection);
-       if(incompatible)updateProject(next);
-       else commit(next);
-       inspector.setSettings(next.settings);
+       clearPreview();
+       if(incompatible){
+         loadEditor(selection);
+         updateProject(updated);
+       }else commit(updated,"",view);
+       inspector.setSettings(updated.settings);
        loadEditor(item.id);
        $("series-input").open=Boolean(old)&&inputOpen;
        $("series-appearance").open=Boolean(old)&&optionsOpen||!old;
@@ -737,9 +1002,10 @@ function start(){
        refreshEditor();
        notify(incompatible?"新しい図に描きました":old?"変更を反映しました":"系列を追加しました");
        if(!old&&!dialog.open)showPlottedOnPhone();
+       if(practiceWorkspace)practice.plotted(practiceInput);
      };
      if(incompatible){
-       const targetKind=categorical?kind:"xy";
+       const targetKind=categorical?item.kind:"xy";
        const plotName=chartLabels[targetKind];
        openDialog("新しい図に描く",`<p class="dialog-copy">横軸の種類が変わるため、${plotName}を新しい図に描きます</p>
          <p class="field-hint">前の図は元のタブに残ります</p>
@@ -747,7 +1013,7 @@ function start(){
          <div class="dialog-actions"><button type="button" class="text-button" data-close>キャンセル</button><button type="button" class="action-primary" id="switch-plot">新しい図に描く</button></div>`);
        $("switch-plot").onclick=()=>{
          try{
-           finish({name:plotName,chartKind:targetKind,settings:{...settings,title:""},series:[{...item,visible:true}],comparisons:[]});
+           finish({name:plotName,chartKind:targetKind,settings:{...next.settings,title:""},series:[{...item,visible:true}],comparisons:[]});
            dialog.close();
            showPlottedOnPhone();
          }catch(err){
@@ -757,9 +1023,9 @@ function start(){
        };
        return;
      }
-     const comparisons=filterComparisons(project.comparisons,records);
-     finish({...project,chartKind:categorical?records[0].kind:"xy",settings,series:records,comparisons});
-   }catch(error){showError(error);}
+     finish(next);
+     return true;
+   }catch(error){showError(error);return false;}
  }
  function mutateSeries(records){
    try{
@@ -792,6 +1058,7 @@ function start(){
      dataEditor.load(current.data,{...mapping,yColumn:next},false,{fileName:dataFileName});
      $("line-kind").value=current.kind;
      $("data-fit").checked=false;
+     queuePreview();
      $("y-column").focus();
    }catch(err){showError(err);}
  }
@@ -803,11 +1070,14 @@ function start(){
  function setupEditor(){
    $("edit-target").onchange=event=>{
      const value=event.target.value;
-     if(value.startsWith("series:")){
-       targetEditor({type:"series",id:value==="series:new"?null:Number(value.slice(7))},false);
-     }else if(["x","y","y2"].includes(value)){
-       targetEditor({type:"axis",id:value,role:"line"},false);
-     }else targetEditor({type:value},false);
+     event.target.value=editTargetValue();
+     afterSeriesDecision(()=>{
+       if(value.startsWith("series:")){
+         targetEditor({type:"series",id:value==="series:new"?null:Number(value.slice(7))},false);
+       }else if(["x","y","y2"].includes(value)){
+         targetEditor({type:"axis",id:value,role:"line"},false);
+       }else targetEditor({type:value},false);
+     });
    };
    $("legend-entry-select").onchange=event=>{
      activeTab.legendId=Number(event.target.value);
@@ -827,7 +1097,7 @@ function start(){
    bindExpressionInput($("expression"),$("keypad"),()=>submitSeries());
    parameterEditor=mountParameters($("expression"),$("basic-keys").querySelector('[data-insert="x"]'));
    dataEditor=mountDataEditor($("xy-data"));
-   $("new-data-channel").onclick=nextDataChannel;
+   $("new-data-channel").onclick=guardSeries(nextDataChannel);
    $("line-kind").addEventListener("change",()=>{kindChosen=true;});
    $("expression").addEventListener("input",syncFormulaResult);
    $("series-y-axis").addEventListener("change",resetDependent);
@@ -840,19 +1110,41 @@ function start(){
    $("swatches").innerHTML=palette.map((c,i)=>`<button type="button" class="swatch" data-color="${c}" style="--swatch:${c}" aria-label="${colorNames[i]}" title="${colorNames[i]}"></button>`).join("")+`<label class="custom-color" title="色を指定">${icon("plus")}<input type="color" id="custom-color" aria-label="任意の色"></label>`;
    $("custom-color").oninput=e=>selectColor(e.target.value);
    $("series-form").onsubmit=submitSeries;
-   $("series-form").addEventListener("input",()=>showError());
-   $("new-series").onclick=startSeries;
-   $("bulk").onclick=()=>{const visible=!project.series.some(c=>c.visible);mutateSeries(project.series.map(c=>withVisibility(c,visible)));};
+   $("series-form").addEventListener("input",queuePreview);
+   $("series-form").addEventListener("change",queuePreview);
+   $("series-form").addEventListener("compositionend",queuePreview);
+   $("reset-series").onclick=discardSeries;
+   $("new-series").onclick=guardSeries(startSeries);
+   $("bulk-style").onclick=guardSeries(editSeriesTogether);
+   $("bulk").onclick=guardSeries(()=>{
+     const visible=!project.series.some(c=>c.visible);
+     mutateSeries(project.series.map(c=>withVisibility(c,visible)));
+   });
+   mountSeriesOrder($("series-list"),{onMove:guardSeries(reorderSeries)});
    $("series-list").onclick=e=>{
-     const b=e.target.closest("[data-op]");if(!b)return;const id=Number(b.closest(".series-row").dataset.id);
-     if(b.dataset.op==="eye")mutateSeries(project.series.map(c=>c.id===id?withVisibility(c,!c.visible):c));
-     if(b.dataset.op==="edit"||b.dataset.op==="appearance")targetEditor({type:"series",id});
-     if(b.dataset.op==="delete"){
-       const c=project.series.find(s=>s.id===id);if(!mutateSeries(project.series.filter(s=>s.id!==id)))return;
-       activeTab.seriesDrafts.delete(id);
-       if(selection===id){loadEditor(null);refreshEditor();}
-       notify(`「${c.name}」を削除しました · 元に戻せます`);
+     const b=e.target.closest("[data-op]");
+     if(!b)return;
+     const id=Number(b.closest(".series-row").dataset.id);
+     const op=b.dataset.op;
+     if(practiceWorkspace){if(op==="edit")practice.select();return;}
+     if((op==="edit"||op==="appearance")&&id===selection&&activeTab.editTarget.type==="series"){
+       if(op==="appearance")$("series-appearance").open=true;
+       targetEditor({type:"series",id});
+       return;
      }
+     afterSeriesDecision(()=>{
+       if(op==="eye")mutateSeries(project.series.map(c=>c.id===id?withVisibility(c,!c.visible):c));
+       if(op==="edit"||op==="appearance"){
+         targetEditor({type:"series",id});
+         if(op==="appearance")$("series-appearance").open=true;
+       }
+       if(op==="delete"){
+         const c=project.series.find(s=>s.id===id);if(!mutateSeries(project.series.filter(s=>s.id!==id)))return;
+         activeTab.seriesDrafts.delete(id);
+         if(selection===id){loadEditor(null);refreshEditor();}
+         notify(`「${c.name}」を削除しました · 元に戻せます`);
+       }
+     });
    };
  }
  function activeCsvDrop(){
@@ -895,9 +1187,12 @@ function start(){
      dataEditor.setSourceText(data,file.name,startRow,kind);
      dataFileName=file.name.slice(0,255);
      updateDataDefaults();
+     if(practiceWorkspace){kindChosen=true;$("line-kind").value="line-scatter";}
+     queuePreview();
      dialog.close();
      $("series-input").open=true;
      dataFocus().focus();
+     if(practiceWorkspace)practice.loaded(file);
    }catch(cause){
      if(activeCsvDrop()===drop)fail(cause.message);
    }finally{
@@ -934,6 +1229,7 @@ function start(){
      void importCsv(chosenFiles,drop,{kind,fresh,keep,name});
    }
    $("csv-browse").onclick=()=>picker.click();
+   if(practiceWorkspace)practice.csvDialog(selectFiles);
    $("csv-retry").onclick=()=>void importCsv(chosenFiles,drop,{kind,fresh,keep,name});
    picker.onchange=()=>{
      const files=[...picker.files];
@@ -980,16 +1276,20 @@ function start(){
    openDialog("グラフの種類を選ぶ",`<label class="chart-name-field" for="new-graph-name">図の名前<input id="new-graph-name" maxlength="100" value="${esc(name)}" placeholder="空欄なら自動で設定" autocomplete="off"></label>
      <div class="chart-choices">${cards}</div>
      ${hasProject?`<label class="data-fit"><input type="checkbox" id="keep-format" ${keep?"checked":""}> 前の図の体裁を引き継ぐ</label>`:""}
-     ${canResume||!startup?`<div class="dialog-actions">
-       ${!startup?'<button class="text-button" type="button" data-example="blank">白紙から作成</button>':""}
+     <div class="dialog-actions">
+       ${startup?'<button class="text-button" type="button" id="guide-tour-start">チュートリアル</button>':'<button class="text-button" type="button" data-example="blank">白紙から作成</button>'}
        ${canResume?`<button class="text-button" type="button" id="resume-plot">${icon("preview")}${manualDraft?"入力に戻る":startup?"前の図を開く":"今の図に戻る"}</button>`:""}
-     </div>`:""}`);
+     </div>`);
    $("dialog-content").onclick=e=>{
      const button=e.target.closest("button");
      if(!button)return;
      if(button.id==="resume-plot"){dialog.close();return;}
      const keepFormat=$("keep-format")?.checked??false;
      const chosenName=$("new-graph-name").value.trim();
+     if(button.id==="guide-tour-start"){
+       practice.choose($("new-chart"),()=>showNew(keepFormat,startup,chosenName));
+       return;
+     }
      if(button.dataset.chartKindChoice)showChartSources(button.dataset.chartKindChoice,keepFormat,startup,chosenName);
      if(button.dataset.example==="blank"){
        const next=example("blank");
@@ -1176,8 +1476,8 @@ function start(){
    }catch(error){notify(error.message);}
  }
  function setupFiles(){
-   $("open-csv").onclick=()=>openCsvUpload();
-   $("new-chart").onclick=()=>showNew();
+   $("open-csv").onclick=guardSeries(()=>openCsvUpload());
+   $("new-chart").onclick=guardSeries(()=>showNew());
    document.addEventListener("dragover",event=>{
      const drop=activeCsvDrop();
      if(!drop||!draggingFiles(event))return;
@@ -1197,7 +1497,8 @@ function start(){
      }
    };
    $("project-file").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const files=decodeWorkspace(JSON.parse(await f.text()));appendPlots(files.projects,{index:files.active,replaceBlank:true});notify("プロジェクトを開きました");}catch(err){notify(err instanceof SyntaxError?"JSON ファイルを読み込めません。":err.message);}finally{e.target.value="";}};
-   $("undo").onclick=()=>historyMove(false);$("redo").onclick=()=>historyMove(true);
+   $("undo").onclick=guardSeries(()=>historyMove(false));
+   $("redo").onclick=guardSeries(()=>historyMove(true));
  }
  function openComparisons(){
    const comparisons=project.comparisons??[];
@@ -1287,6 +1588,7 @@ function start(){
    const dpi=$("export-dpi"),error=$("export-error"),go=$("export-go");
    const pixels=$("export-pixels"),dpiField=$("dpi-field"),pdfHint=$("pdf-hint"),emfHint=$("emf-hint");
    const formatButtons=dialog.querySelectorAll("[data-format]");
+   if(practiceWorkspace)practice.exportDialog();
    dpi.value=String(exportDpi);
    function sync(){
      for(const b of formatButtons)b.setAttribute("aria-pressed",String(b.dataset.format===format));
@@ -1314,7 +1616,7 @@ function start(){
    sync();
    go.onclick=async()=>{
      const filename=stem($("export-name").value||project.name);
-     if(format==="pdf"){dialog.close();printFigure(filename);return;}
+     if(format==="pdf"){dialog.close();printFigure(filename);if(practiceWorkspace)practice.completed("print");return;}
      const chosen=format;
      go.disabled=true;
      go.textContent="書き出し中…";
@@ -1322,7 +1624,9 @@ function start(){
      dpi.disabled=true;
      try{
        await saveFigure(lastView.curves,{...project.settings,dpi:exportDpi},chosen,filename,project.comparisons);
-       if(go===$("export-go")&&dialog.open)dialog.close();
+       if(go!==$("export-go")||!dialog.open)return;
+       dialog.close();
+       if(practiceWorkspace){practice.completed("download");return;}
        notify(`${choices[chosen].label} の保存を開始しました`);
      }catch(err){
        sync();
@@ -1335,60 +1639,89 @@ function start(){
    };
  }
  function setupView(){
-   $("export").onclick=openExport;
-   $("manage-comparisons").onclick=openComparisons;
+   $("export").onclick=guardSeries(()=>{if(!$("export").disabled)openExport();});
+   $("manage-comparisons").onclick=guardSeries(openComparisons);
    $("help").onclick=()=>openHelp(false,$("help"));
    graphTabs=mountGraphTabs($("graph-tabs"),{
-     panel:$("graph-document"),activate:id=>activateTab(tabs.find(tab=>tab.id===id)),add:()=>showNew(),
-     rename:renameTab,duplicate:duplicateTab,close:closeTab,merge:()=>openGraphMerge(),overview:openGraphOverview,
-     reorder:reorderTab,mergeDrop:mergeDroppedTab,previewTarget:$("artboard")
+     panel:$("graph-document"),
+     activate:id=>{if(id!==activeTab.id)afterSeriesDecision(()=>activateTab(tabs.find(tab=>tab.id===id)));},
+     add:guardSeries(()=>showNew()),rename:guardSeries(renameTab),duplicate:guardSeries(duplicateTab),
+     close:guardSeries(closeTab),overview:guardSeries(openGraphOverview),
+     merge:guardSeries(id=>{
+       const tab=tabs.find(tab=>tab.id===id);
+       if(tab)openGraphMerge(tab);
+     }),
+     reorder:reorderTab,mergeDrop:guardSeries(mergeDroppedTab),previewTarget:$("artboard")
    });
-   $("expand").onclick=()=>openDialog("図のプレビュー",`<div class="expanded">${lastView.svg}</div>`,true);
+   $("expand").onclick=()=>{
+     const svg=(seriesPreview?.view??lastView).svg;
+     if(slidePreview.active())openDialog("スライドのプレビュー",slidePreview.expanded(svg),true);
+     else openDialog("図のプレビュー",`<div class="expanded">${svg}</div>`,true);
+   };
+   $("figure-editor").addEventListener("change",e=>{
+     if(!practiceWorkspace&&e.target.matches("[data-size-template]")&&e.target.value.startsWith("powerpoint-")){
+       // Inspector applies the selected preset in its own change handler.
+       const center=e.target.value==="powerpoint-wide";
+       queueMicrotask(()=>{
+         if(center){activeTab.slide.x=activeTab.slide.y=0;}
+         if(slidePreview.active())rescale();
+         else slidePreview.toggle(true);
+       });
+     }
+   });
    figurePlacement=mountFigurePlacement({
      stage:$("artboard"),sheet:$("sheet"),
-     getSettings:()=>project.settings,change:changePlacement,
-     onSelect:id=>{
+     getSettings:()=>project.settings,change:guardSeries(changePlacement),
+     onSelect:guardSeries(id=>{
        if(id!=null)activeTab.legendId=Number(id);
        targetEditor({type:"legend"});
-     },
-     isEnabled:()=>!manualDraft&&lastView.curves.some(c=>c.visible),
+     }),
+     isEnabled:()=>!slidePreview.active()&&!practiceWorkspace&&!manualDraft&&lastView.curves.some(c=>c.visible),
      previewPosition:legendPosition=>{
-       try{return renderFigure(lastView.curves,{...project.settings,legendPosition},project.comparisons);}
+       try{return renderFigure((seriesPreview?.view??lastView).curves,{...project.settings,legendPosition},project.comparisons);}
        catch{return null;}
      }
    });
    previewEdit=mountPreviewEdit({
      stage:$("artboard"),sheet:$("sheet"),
      getSeries:previewSeries,onSelect:target=>{
-       targetEditor(target,target.type!=="figure");
-       if(target.type==="axis")inspector.setTarget(target.id,{appearance:true});
+       if(practiceWorkspace){practice.select(target);return;}
+       if(target.type==="series"&&Number(target.id)===selection&&activeTab.editTarget.type==="series")return;
+       afterSeriesDecision(()=>{
+         targetEditor(target,target.type!=="figure");
+         if(target.type==="axis")inspector.setTarget(target.id,{appearance:true});
+       });
      },
-     isEnabled:()=>!manualDraft&&lastView.curves.some(c=>c.visible)
+     isEnabled:()=>!slidePreview.active()&&!manualDraft&&lastView.curves.some(c=>c.visible)
    });
-   $("font-shortcut").onclick=()=>{targetEditor({type:"figure"});inspector.openFont();};
+   $("font-shortcut").onclick=guardSeries(()=>{targetEditor({type:"figure"});inspector.openFont();});
    $("zoom-out").onclick=()=>setZoom(zoom-.25);
    $("zoom-in").onclick=()=>setZoom(zoom+.25);
    $("zoom-fit").onclick=()=>{setZoom(1);previewPan.center();};
    new ResizeObserver(rescale).observe($("artboard"));
-   dialog.addEventListener("close",()=>{$("dialog-content").onclick=null;});
+   dialog.addEventListener("close",()=>{if(!dialog.open)$("dialog-content").onclick=null;});
    dialog.addEventListener("click",e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close();}});
    document.addEventListener("click",e=>{
      const b=e.target.closest("button");
      if(!e.target.closest("#file-menu,#file-open"))closeMenu();
      if(!b)return;
      if(b.hasAttribute("data-close"))dialog.close();
-     if(b.dataset.file)fileAction(b.dataset.file);
-     if(b.dataset.source)selectSource(b.dataset.source,true);
-     if(b.dataset.color)selectColor(b.dataset.color);
+     if(b.dataset.file){
+       if(b.dataset.file==="help")fileAction("help");
+       else afterSeriesDecision(()=>fileAction(b.dataset.file));
+     }
+     if(b.dataset.source&&source!==b.dataset.source){selectSource(b.dataset.source,true);queuePreview();}
+     if(b.dataset.color){selectColor(b.dataset.color);queuePreview();}
    });
    document.addEventListener("keydown",e=>{
      if(e.key==="Escape"){
        if(!$("file-menu").hidden){closeMenu();$("file-open").focus();}
        return;
      }
-     if(dialog.open||!(e.ctrlKey||e.metaKey)||e.altKey||e.target.closest('input,textarea,select,[contenteditable="true"]'))return;
-     if(e.key.toLowerCase()==="z"||e.key.toLowerCase()==="y"){e.preventDefault();historyMove(e.shiftKey||e.key.toLowerCase()==="y");}
-     if(e.key.toLowerCase()==="s"){e.preventDefault();fileAction("save");}
+     if(dialog.open||decision.open||practiceWorkspace||!(e.ctrlKey||e.metaKey)||e.altKey)return;
+     if(e.key.toLowerCase()==="s"){e.preventDefault();afterSeriesDecision(()=>fileAction("save"));return;}
+     if(e.target.closest('input,textarea,select,[contenteditable="true"]'))return;
+     if(e.key.toLowerCase()==="z"||e.key.toLowerCase()==="y"){e.preventDefault();afterSeriesDecision(()=>historyMove(e.shiftKey||e.key.toLowerCase()==="y"));}
    });
    document.addEventListener("pointerdown",e=>{
      const b=e.target.closest(".key-grid button,.action-primary,.export-btn,.input-switch button");if(!b||b.disabled||matchMedia("(prefers-reduced-motion:reduce)").matches)return;

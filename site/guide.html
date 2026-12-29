@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f6f2">
+  <meta name="robots" content="noindex"><!-- METADATA -->
+  <style>/* GUIDE_STYLE */</style>
+</head>
+<body>
+  <a class="skip" href="#main">本文へ移動</a>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="wordmark" href="./index.html">Plotpress</a>
+      <a class="open-app" href="./index.html">作図画面を開く</a>
+    </div>
+  </header>
+
+  <main class="document" id="main" tabindex="-1">
+    <header class="doc-header">
+      <h1>Plotpressの使い方</h1>
+      <p>数式や実験データから論文用のグラフを作る手順です。例の数式やCSVで作図を試し、原稿の段幅に合わせて出力できます</p>
+    </header>
+
+    <nav class="contents" aria-labelledby="contents-title">
+      <h2 id="contents-title">目次</h2>
+      <ul>
+        <li><a href="#tutorial">チュートリアルで作図を試す</a></li>
+        <li><a href="#formula">数式で線を描く</a></li>
+        <li><a href="#csv">CSVで実測値を描く</a></li>
+        <li><a href="#sample-rate">サンプリング周波数から時間軸を作る</a></li>
+        <li><a href="#groups">EMM・箱ひげ図・棒グラフ</a></li>
+        <li><a href="#series">線の編集と凡例の並べ替え</a></li>
+        <li><a href="#export">Word・PowerPoint に合わせて出力する</a></li>
+        <li><a href="#save">編集できる状態で保存する</a></li>
+      </ul>
+    </nav>
+
+    <article class="instructions" aria-label="作図と保存の手順">
+      <section aria-labelledby="tutorial">
+        <h2 id="tutorial">チュートリアルで作図を試す</h2>
+        <p>作図画面の「使い方」から「チュートリアル」を開いてコースを選びます。黄色い枠が次の操作場所を示します</p>
+        <dl>
+          <dt>CSVを読み込む</dt>
+          <dd>「CSVを開く」から手元のファイルを選ぶか「見本CSVを読み込む」を押します。見本の縦軸を <code>Force (N)</code> に変えると、横軸の時間はそのままで力の変化を確認できます</dd>
+          <dt>数式を入力する</dt>
+          <dd>「x」を押すと直線が現れます。続いて「x²」を押すと放物線に変わります。「図に追加」で確定してください。好きな式で試す場合は「自分の式を入力」から <code>sin(x)</code> などを入力できます</dd>
+        </dl>
+        <p>図の線をクリックすると右側に「凡例と見た目」が開きます。画面が狭いときは図の下に表示されます。色を選ぶと図で見比べられます。線幅や線種、凡例名も試せます。「変更を反映」を押すと変更が確定します</p>
+        <p>「編集対象」を「図全体」に切り替えると Word と PowerPoint のテンプレートを選べます。PowerPoint では図の右下の四角をドラッグすると出力サイズが変わります。「図を出力」では図を保存するか「保存せずに完了」を選べます</p>
+        <p>練習用の図は自動保存されません。「スキップ」で元の画面に戻れます。練習した図を引き続き使うには完了画面で「図を残して編集」を選びます。未反映の入力があるときやタブ数が上限に達したときはこのボタンは表示されません</p>
+      </section>
+
+      <section aria-labelledby="formula">
+        <h2 id="formula">数式で線を描く</h2>
+        <ol>
+          <li>「新しい図」で「XYプロット」を選び、「数式を入力」を押します</li>
+          <li>数式欄に <code>a*x^2+b</code> を入力し、式の下に出る係数欄で <code>a</code> を <code>2</code>、<code>b</code> を <code>-1</code> に設定します</li>
+          <li>「図に追加」を押すか、数式欄で Enter を押します。これで <code>2*x^2-1</code> の曲線が描かれます</li>
+        </ol>
+        <p>横軸を時間 <code>t</code> にするには「横軸の変数」を <code>t</code> に変えてから、<code>sin(t)</code> などの式を入力します。三角関数の角度はラジアンです</p>
+      </section>
+
+      <section aria-labelledby="csv">
+        <h2 id="csv">CSVで実測値を描く</h2>
+        <p>この例では、時刻を横軸にして力の値を描きます。以下のサンプルデータをUTF-8のテキストファイルに保存し、拡張子を <code>.csv</code> にします</p>
+        <pre><code>Time (s),Force (N),Displacement (mm)
+0.00,0.0,0.0
+0.25,1.1,1.3
+0.50,2.0,2.5
+0.75,3.1,3.8
+1.00,4.0,5.0</code></pre>
+        <ol>
+          <li>「新しい図」で「XYプロット」→「CSVを読み込む」を選び、ファイルを開きます</li>
+          <li>横軸に <code>Time (s)</code>、縦軸に <code>Force (N)</code> を選びます。プレビューで列と値を確認して「この設定で描く」を押します</li>
+          <li>理論式 <code>4*x</code> を重ねるには、図の下の「系列を追加」から数式を選びます。この式の <code>x</code> は秒、<code>4</code> は傾き（N/s）です</li>
+        </ol>
+        <p>測定日時などが表の前にあるCSVは、「読み込みの詳細」の「データ開始行」に最初の数値データの行番号を指定します。その直前が列名なら「見出し」で「直前の行」を選びます</p>
+      </section>
+
+      <section aria-labelledby="sample-rate">
+        <h2 id="sample-rate">サンプリング周波数から時間軸を作る</h2>
+        <p>一定間隔で記録し、時刻列がないCSVで使います。次の例を <code>.csv</code> ファイルに保存して「XYプロット」で開きます</p>
+        <pre><code>Force (N)
+0.1
+0.4
+0.9</code></pre>
+        <ol>
+          <li>「横軸の指定」で「サンプリングレートから時間を作る」を選び、縦軸の列を <code>Force (N)</code> にします</li>
+          <li>「サンプリングレート」に <code>1000</code> Hz を指定すると、最初の3点は <code>0</code>、<code>0.001</code>、<code>0.002</code> 秒になります。プレビューを確認して「この設定で描く」を押します</li>
+        </ol>
+        <p>間隔が一定でない記録や、途中の欠測区間を軸に残したい記録には、実測時刻の列を指定してください。20,000点を超える系列では、区間ごとの最小値と最大値を残して描画点を減らします。プロジェクトには元の表を保存できます</p>
+      </section>
+
+      <section aria-labelledby="groups">
+        <h2 id="groups">EMM・箱ひげ図・棒グラフ</h2>
+        <h3>推定周辺平均（EMM）を描く</h3>
+        <p>解析ソフトで得た推定値と信頼区間を、1群1行にまとめます。次は操作を試すための架空のデータです</p>
+        <pre><code>Condition,emmean,lower.CL,upper.CL
+Control,4.6,3.7,5.5
+Low,5.8,4.9,6.7
+High,7.4,6.2,8.6</code></pre>
+        <p>「新しい図」で「推定周辺平均（EMM）」を選び、CSVを読み込みます。群に <code>Condition</code>、推定値に <code>emmean</code>、信頼区間の下限・上限に <code>lower.CL</code> と <code>upper.CL</code> を割り当てます。「この設定で描く」を押すと、点とエラーバーが表示されます。モデルの推定や信頼区間・p値の計算は、解析ソフトで行います</p>
+        <dl>
+          <dt>箱ひげ図</dt>
+          <dd>1行に群名と1測定値を入力します。同じ条件の測定が複数ある場合は、各行で同じ群名を使います</dd>
+          <dt>棒グラフ</dt>
+          <dd>1行に群名と棒の値を入力します。平均を表示するなら集計済みの値を使い、エラーバーが必要なら下限と上限の列を指定します</dd>
+        </dl>
+      </section>
+
+      <section aria-labelledby="series">
+        <h2 id="series">線の編集と凡例の並べ替え</h2>
+        <p>元の図を残して試すには、図のタブを右クリックし「図を複製」を選びます。表示中の図は「⋯」からも複製できます</p>
+        <dl>
+          <dt>線を1本ずつ編集する</dt>
+          <dd>系列名を選ぶと、数式や色の変更をその場で確認できます。「変更を反映」で確定します。別の系列に移るときに「破棄」を選ぶと、元の線に戻ります</dd>
+          <dt>複数の線の太さを揃える</dt>
+          <dd>系列が2つ以上あるときは「線を一括編集」を開きます。対象の系列を選んで線幅だけを指定し「適用」を押すと、色と線種はそのままで太さが揃います</dd>
+          <dt>凡例の順序を変える</dt>
+          <dd>系列一覧で行の左端にあるつまみを上下にドラッグします。つまみを選んで上下の矢印キーでも移動できます。凡例は一覧と同じ順に並びます</dd>
+        </dl>
+      </section>
+
+      <section aria-labelledby="export">
+        <h2 id="export">Word・PowerPoint に合わせて出力する</h2>
+        <h3 id="slide">PowerPoint に置いたときの大きさを確認する</h3>
+        <p>プレビューで「スライド」を押すか PowerPoint のテンプレートを選びます。下のメニューでワイド（16:9）と標準（4:3）を切り替えられます。幅と高さのパーセント表示はスライドに対する図の割合です</p>
+        <p>「発表見本」ではスライド上部に発表用の見出しと 24・20・18 pt の文字を表示します。下のメニューで「見出しのみ」「文字見本のみ」「白紙」に切り替えられます。見本の文字は図と同じ縮尺で表示され、出力には含まれません</p>
+        <p>図をドラッグして位置を変えます。右下の四角を動かすと縦横比を保って拡大・縮小できます。「図のサイズ」の幅や高さを変えてもすぐに反映されます。拡大表示では操作用の枠を外して確認できます</p>
+        <p>「図のみ」で通常の表示に戻ります。出力には図の寸法が反映されます。スライドの背景と配置は確認用です</p>
+        <h3>Word の段幅に合わせる</h3>
+        <ol>
+          <li>「編集対象」で「図全体」を選び、「図のサイズ」の「テンプレート」を開きます。「Word 2段組・片段」は <strong>73.25 × 55 mm（幅 × 高さ）、文字サイズ10 pt</strong> です。A4・左右余白25.4 mm・段間12.7 mmを想定した設定です</li>
+          <li>原稿テンプレートの段幅に合わせて幅・高さを調整します。軸の単位や目盛りは、プレビュー上の軸を選ぶと編集できます</li>
+          <li>「図を出力」で図の実寸、形式、ファイル名を確認して保存します</li>
+        </ol>
+        <dl>
+          <dt>SVG・EMF</dt>
+          <dd>線や文字を含むベクター画像です。EMFはWindows版WordやPowerPointへの挿入に使えます。原稿に挿入した後は、図の幅を確認してください</dd>
+          <dt>PNG・TIFF・JPEG</dt>
+          <dd>画像の解像度を300、600、1000、1200 dpiから選べます。投稿先が指定する図の寸法・形式・解像度に合わせます</dd>
+          <dt>PDF</dt>
+          <dd>ブラウザーの印刷画面で「PDF に保存」を選び、倍率を100%に設定します</dd>
+        </dl>
+      </section>
+
+      <section aria-labelledby="save">
+        <h2 id="save">編集できる状態で保存する</h2>
+        <p>「ファイル」→「プロジェクトを保存」を選ぶと、各タブの数式、元データ、列や軸の設定、図の体裁をJSONファイルにまとめて保存できます。「プロジェクトを開く」で読み込むと、別の端末でも編集を続けられます</p>
+        <p>ブラウザーの自動保存は、同じ端末・ブラウザー・サイトで作業を再開するための機能です。大きな表を使う場合や長く保管する場合は、プロジェクトファイルを保存してください。原稿に載せる図は「図を出力」で別途保存します</p>
+      </section>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <p>公開元は <a href="https://github.com/Mega9473">GitHubのMega9473</a> です。ガイドの更新日 <time datetime="2026-12-29">2026年12月29日</time></p>
+      <nav aria-label="ソースと更新履歴">
+        <a href="https://github.com/Mega9473/PlotToPaper">公開リポジトリ</a>
+        <a href="https://github.com/Mega9473/PlotToPaper/commits/main/">更新履歴</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

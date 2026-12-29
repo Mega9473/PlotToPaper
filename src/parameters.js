@@ -118,7 +118,7 @@ export function mountParameters(expressionField, variableKey) {
     refresh();
   }
 
-  function read() {
+  function read({focusErrors = true} = {}) {
     if (!axis.value.trim()) throw Error("横軸の変数を入力してください。");
     const {names, independent} = analyzeFormula(expressionField.value, axis.value, values);
     render(names);
@@ -127,7 +127,7 @@ export function mountParameters(expressionField, variableKey) {
       const input = rows.get(name).querySelector("input");
       const raw = input.value.trim();
       if (!raw) {
-        input.focus();
+        if (focusErrors) input.focus();
         throw Error(`${displayName(name)} に数値または式を入力してください。`);
       }
       const decimal = raw.normalize("NFKC").replace(/−/g, "-");
