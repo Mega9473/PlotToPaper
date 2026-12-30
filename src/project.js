@@ -1,6 +1,6 @@
 import { defaultFigureSettings,renderFigure } from "./figure.js";
 import { sampleFunction,validateFormula } from "./math.js";
-import { parseXYData,parseStatData,MAX_TABLE_CHARS } from "./input.js";
+import { parseXYData,parseStatData,plotWindow,MAX_TABLE_CHARS } from "./input.js";
 import { wordColumnSize } from "./inspector.js";
 const chartLabels={xy:"XYプロット",box:"箱ひげ図",emm:"推定周辺平均（EMM）",bar:"棒グラフ"};
 const isCategorical=c=>c.kind==="box"||c.kind==="emm"||c.kind==="bar";
@@ -8,6 +8,14 @@ const maxComparisons=20;
 const maxTabs=40;
 const textOverrideKeys=["xLabel","yLabel","y2Label","xTicks","yTicks","y2Ticks","title","legend"];
 const axisWidthKeys=["x","y","y2"];
+
+// Keep the editable expression untouched. Only integer exponents have an
+// unambiguous Unicode superscript representation in all export formats.
+export function legendPowers(text){
+ const digits="0123456789+-−",superscript="⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻⁻";
+ return text.replace(/\^\s*(?:\(\s*([+−-]?\d+)\s*\)|([+−-]?\d+)(?![\d.]|[Ee][+-]?\d))(?!\s*\^)/g,
+   (_,grouped,plain)=>Array.from(grouped??plain,c=>superscript[digits.indexOf(c)]).join(""));
+}
 
 function numericOverrides(value,keys,min,max){
  const result={};
@@ -96,7 +104,7 @@ function model(){
    return table;
  }
  function pointsFor(c,s){
-   if(c.source==="data")return tableFor(c).points;
+   if(c.source==="data")return plotWindow(tableFor(c),s,c.kind).points;
    const domain=`${s.xMin}/${s.xMax}`;
    const last=memo.get(c);
    if(last?.domain===domain)return last.points;
@@ -172,6 +180,7 @@ function model(){
        record.independent=binding.independent;
        record.parameters=binding.parameters;
        record.autoLegend=c.autoLegend===true;
+       if(record.autoLegend)record.name=legendPowers(record.name);
      }else{
        const parsed=tableFor({...record,mapping:c.mapping});
        record.mapping=parsed.mapping;

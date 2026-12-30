@@ -7,6 +7,20 @@ const sample = [
   "0.5,5,5.6","0.6,4.7,4.9","0.7,3.4,3.1","0.8,2.1,1.6","0.9,1,0.7","1,0,0"
 ].join("\n");
 
+function examplePlot(kind) {
+  const points=sample.split("\n").slice(1).map(row=>{
+    const [time,,force]=row.split(",").map(Number);
+    return [6+time*50,38-force*5.5];
+  });
+  const curve=kind==="csv"
+    ? `<polyline points="${points.join(" ")}"/>${points.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="1.15" fill="currentColor"/>`).join("")}`
+    : '<path d="M6 6 Q31 70 56 6"/>';
+  return `<svg class="practice-example" viewBox="0 0 62 44" fill="none" stroke="currentColor" aria-hidden="true">
+    <path d="M6 3V38H60" stroke-width="1.25" opacity=".55"/>
+    <g stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${curve}</g>
+  </svg>`;
+}
+
 export function mountPractice(app) {
   const $ = id => document.getElementById(id);
   const {dialog,openDialog} = app;
@@ -14,7 +28,16 @@ export function mountPractice(app) {
   layer.id = "practice";
   layer.hidden = true;
   layer.setAttribute("aria-label","チュートリアル");
-  layer.innerHTML = `<div class="guide-tour-ring"></div>
+  layer.innerHTML = `<svg class="practice-shade" aria-hidden="true" focusable="false">
+      <defs>
+        <mask id="practice-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="100%" height="100%">
+          <rect width="100%" height="100%" fill="white"/>
+          <g fill="black"></g>
+        </mask>
+      </defs>
+      <rect width="100%" height="100%" mask="url(#practice-mask)"/>
+    </svg>
+    <div class="guide-tour-ring"></div>
     <div class="guide-tour-card">
       <div aria-live="polite" aria-atomic="true">
         <div class="guide-tour-step"></div>
@@ -34,6 +57,7 @@ export function mountPractice(app) {
     <span class="guide-tour-pointer" hidden></span>`;
   document.body.append(layer);
   const ring = layer.querySelector(".guide-tour-ring");
+  const openings = layer.querySelector("#practice-mask g");
   const card = layer.querySelector(".guide-tour-card");
   const pointer = layer.querySelector(".guide-tour-pointer");
   const skip = layer.querySelector("[data-tour-skip]");
@@ -53,28 +77,45 @@ export function mountPractice(app) {
   const formulaControls="#formula-pane,#plot-submit,#series-error";
   const appearanceControls=".series-name-field,#swatches,#line-style,.series-width-field,#plot-submit,#series-error";
   const steps=["open","plot","draw","pick","color","apply","figure","size","export"];
-  const isPlot=()=>phase==="plot"||phase==="square"||phase==="draw";
+  const isPlot=()=>phase==="plot"||phase==="square"||phase==="drawing"||phase==="draw";
   const isColor=()=>phase==="color"||phase==="apply";
 
-  function choose(from,backTo) {
+  let firstVisit=false;
+  function choose(from,backTo,options={}) {
     origin=from;
     returnTo=backTo;
+    firstVisit=!!options.firstVisit;
+    const intro=firstVisit?"データがなくても作図から保存まで試せます":
+      "図を描いたら線の色を変え、用途に合わせてサイズを調整して保存します<br>作業中の図はそのまま残ります";
+    const actions=firstVisit
+      ? '<button type="button" class="text-button practice-start" id="guide-start">チュートリアルをスキップして作図する</button>'
+      : `<div class="dialog-actions practice-actions">
+          <button type="button" class="text-button" id="guide-overview">画面の見方</button>
+          <button type="button" class="text-button" id="course-back">戻る</button>
+        </div>`;
     openDialog("チュートリアル",`
-      <p class="dialog-copy">図を描いたら線の色を変え、用途に合わせてサイズを調整して保存します<br>作業中の図はそのまま残ります</p>
-      <div class="practice-choices">
-        <button type="button" data-course="csv" autofocus>
-          <i data-i="folder"></i><span><strong>CSVを読み込む</strong><small>見本や手元のCSVから横軸と縦軸の列を選ぶ</small></span><i data-i="chevron"></i>
+      <p class="dialog-copy" ${firstVisit?'tabindex="-1" autofocus':""}>${intro}</p>
+      <div class="practice-choices${firstVisit?" practice-first":""}">
+        <button type="button" data-course="csv" ${firstVisit?"":"autofocus"}>
+          ${firstVisit?examplePlot("csv"):'<i data-i="folder"></i>'}
+          <span><strong>${firstVisit?"CSVを使って練習する":"CSVを読み込む"}</strong><small>${firstVisit?"見本のデータで時間と力の関係を描く":"見本や手元のCSVから横軸と縦軸の列を選ぶ"}</small></span><i data-i="chevron"></i>
         </button>
         <button type="button" data-course="formula">
-          <i data-i="function"></i><span><strong>数式を入力する</strong><small>ボタンで放物線を描くか自分の式で試す</small></span><i data-i="chevron"></i>
+          ${firstVisit?examplePlot("formula"):'<i data-i="function"></i>'}
+          <span><strong>${firstVisit?"数式を使って練習する":"数式を入力する"}</strong><small>${firstVisit?"「x」と「x²」で直線を放物線に変える":"ボタンで放物線を描くか自分の式で試す"}</small></span><i data-i="chevron"></i>
         </button>
       </div>
-      <div class="dialog-actions practice-actions">
-        <button type="button" class="text-button" id="guide-overview">画面の見方</button>
-        <button type="button" class="text-button" id="course-back">戻る</button>
-      </div>`);
-    $("course-back").onclick=returnTo;
-    $("guide-overview").onclick=()=>{dialog.close();app.guideTour.start(origin);};
+      ${actions}`);
+    if(firstVisit){
+      const skipIntro=$("guide-start");
+      skipIntro.onclick=backTo;
+      dialog.addEventListener("close",()=>{
+        if(!dialog.open&&!course&&skipIntro.isConnected)backTo();
+      },{once:true});
+    }else{
+      $("course-back").onclick=returnTo;
+      $("guide-overview").onclick=()=>{dialog.close();app.guideTour.start(origin);};
+    }
     for(const button of dialog.querySelectorAll("[data-course]"))button.onclick=()=>start(button.dataset.course);
   }
 
@@ -92,6 +133,8 @@ export function mountPractice(app) {
     window.addEventListener("scroll",schedule,{capture:true,signal});
     window.visualViewport?.addEventListener("resize",schedule,{signal});
     window.visualViewport?.addEventListener("scroll",schedule,{signal});
+    document.addEventListener("focusin",schedule,{signal});
+    document.addEventListener("focusout",schedule,{signal});
     document.addEventListener("keydown",keys,{capture:true,signal});
     $("series-form").addEventListener("input",e=>{
       reviewing=false;
@@ -148,13 +191,50 @@ export function mountPractice(app) {
     if(frame||!course)return;
     frame=requestAnimationFrame(()=>{frame=0;position();});
   }
+  // Keep the current action and its result visible together. Use a separate
+  // mask so selecting a curve or resizing a slide can hide just the yellow ring.
+  function updateShade() {
+    const root=layer.getBoundingClientRect();
+    let count=0;
+    function reveal(el,pad=4) {
+      if(!el)return;
+      const r=el.getBoundingClientRect();
+      if(!r.width||!r.height)return;
+      const clip=el.closest(".controls,#artboard")?.getBoundingClientRect()??root;
+      const left=Math.max(r.left-pad,clip.left),top=Math.max(r.top-pad,clip.top);
+      const right=Math.min(r.right+pad,clip.right),bottom=Math.min(r.bottom+pad,clip.bottom);
+      if(right<=left||bottom<=top)return;
+      let hole=openings.children[count++];
+      if(!hole){
+        hole=document.createElementNS("http://www.w3.org/2000/svg","rect");
+        openings.append(hole);
+      }
+      hole.setAttribute("x",left-root.left);
+      hole.setAttribute("y",top-root.top);
+      hole.setAttribute("width",right-left);
+      hole.setAttribute("height",bottom-top);
+      hole.setAttribute("rx",el===ring?11:6);
+    }
+    reveal(ring,0);
+    if(course==="formula"&&isPlot())reveal(document.querySelector(".expr-line"));
+    if(isColor()||(isPlot()&&$("sheet").querySelector(".plot-series")))reveal($("sheet"),0);
+    if(phase==="apply")reveal($("swatches"));
+    const field=document.activeElement;
+    if(field!==target&&field?.matches(".controls :is(input,select,textarea,button:focus-visible):not(:disabled)"))reveal(field);
+    if(isPlot()||isColor()){
+      reveal($("series-error"));
+      reveal($("data-inspect-error"));
+    }
+    while(openings.childElementCount>count)openings.lastElementChild.remove();
+  }
   function position() {
     if(!target||layer.hidden||dialog.open)return;
     const keepClear=phase==="draw"?$(course==="formula"?"formula-pane":"data-mapping"):
       (phase==="square"||phase==="plot"&&course==="formula"&&!freeFormula)?$("formula-pane"):
-      isColor()?$("series-appearance"):phase==="plot"?$("plot-submit"):
+      isColor()?$("series-appearance"):phase==="drawing"?$("data-drawing"):phase==="plot"?$("plot-submit"):
       phase==="slide"?document.querySelector(stacked.matches?".preview-foot":".fi-dimensions"):null;
     placeGuide(layer,ring,card,pointer,target,keepClear);
+    updateShade();
   }
   function updateDimensions(){
     const size=phase==="slide"?$("slide-grip").getAttribute("aria-valuetext"):$("sheet-size").textContent;
@@ -209,6 +289,7 @@ export function mountPractice(app) {
     const offset=course==="csv"?0:1;
     const label=course==="csv"?"CSV":"数式";
     const sequence=steps.slice();
+    if(course==="csv")sequence.splice(sequence.indexOf("draw"),0,"drawing");
     if(course==="formula"&&!freeFormula)sequence.splice(sequence.indexOf("draw"),0,"square");
     if(usedSlide)sequence.splice(sequence.indexOf("export"),0,"slide");
     layer.querySelector(".guide-tour-step").textContent=label+"　"+(sequence.indexOf(phase)+1-offset)+" / "+(sequence.length-offset);
@@ -229,6 +310,7 @@ export function mountPractice(app) {
     target.setAttribute("aria-describedby",[describedBy,"practice-action","practice-copy"].filter(Boolean).join(" "));
     observer.observe(target);
     observer.observe(card);
+    if(isPlot()||isColor())observer.observe($("sheet"));
     // Moving the cue after a valid preview must not interrupt typing or move the caret.
     if(focus!==false){
       const field=focus?document.querySelector(focus):target;
@@ -273,7 +355,7 @@ export function mountPractice(app) {
             "#expression",formulaControls,keepFocus?false:null);
         }
         const sampled=$("data-mode").value==="sampled";
-        const mapping=isExample?"#data-mapping .data-columns":"#data-mapping";
+        const mapping=isExample?"#data-mapping .data-columns":"#data-mode-label,#data-mapping .data-columns";
         const fixX=isExample&&$("x-column").value!=="0";
         const action=fixX?"横軸を Time (s) に戻してください":isExample
           ?"縦軸に Force (N) を選んでください"
@@ -283,17 +365,23 @@ export function mountPractice(app) {
           :sampled?"1秒あたりの測定回数を Hz で入力すると、横軸が秒単位になります"
           :"選んだ2列の関係が図に現れます\n下の表でも使う列を確認できます";
         return guide(action,result,
-          isExample?(fixX?"#x-column":"#y-column"):mapping,
+          isExample?(fixX?"#x-column":"#y-column"):"#data-mapping .data-columns",
           mapping+",#data-preview,#series-error,#plot-submit,#data-inspect-error",
           keepFocus?false:isExample?null:sampled?"#sample-rate":"#x-column");
       }
       case "square":
         return guide("「x²」を押してください","先ほどの x が二乗され、直線が放物線に変わります",
           '#basic-keys [data-insert="^2"]',formulaControls,keepFocus?false:null);
+      case "drawing":
+        return isExample
+          ?guide("「線と点」を押してください","時間の順に測定点が線でつながり、力の変化を追えます",
+            '[data-drawing="line-scatter"]',"#data-drawing")
+          :guide("描画方法を選んでください","「点」は測定値だけを示します\n「線」と「線と点」は表の行順に値を結びます",
+            "#data-drawing .mapping-options","#data-drawing",'[data-drawing][aria-pressed="true"]');
       case "draw":
         return guide(course==="formula"?"「図に追加」を押してください":"「この設定で描く」を押してください",
-          (course==="formula"?"入力した式":"選んだ列")+"が確定し、図の線や点を選んで編集できるようになります","#plot-submit",
-          (course==="formula"?"#formula-pane":isExample?"#data-mapping .data-columns":"#data-mapping")+
+          (course==="formula"?"入力した式":"選んだ列と描画方法")+"が確定し、図の"+($("line-kind").value==="scatter"?"点":"線")+"を選んで編集できるようになります","#plot-submit",
+          (course==="formula"?"#formula-pane":isExample?"#data-mapping .data-columns,#data-drawing":"#data-mapping")+
           ",#data-preview,#series-error,#plot-submit,#data-inspect-error",false);
       case "pick":
         app.selectFigure();
@@ -329,7 +417,8 @@ export function mountPractice(app) {
     show(usedSlide?"slide":"export");
   }
   function changed(e) {
-    if(isPlot()&&course==="csv"&&e.target===$("data-mode"))show("plot");
+    if(phase==="drawing"&&e.target===$("line-kind"))show("draw");
+    else if(isPlot()&&course==="csv"&&e.target===$("data-mode"))show("plot");
     else if(isPlot()&&isExample&&e.target===$("x-column"))show("plot",true);
     else if(phase==="figure"&&e.target===$("edit-target")&&e.target.value==="figure")show("size");
     else if(phase==="size"&&e.target===preset())chooseSize();
@@ -349,9 +438,11 @@ export function mountPractice(app) {
       :"列を変えるとプレビューも変わります\nこのままでよければ「この列で進む」を押してください";
     next.hidden=false;
     next.textContent=course==="formula"?"この式で進む":"この列で進む";
-    next.onclick=()=>{reviewing=false;show("draw");};
+    next.onclick=()=>{reviewing=false;show(course==="csv"?"drawing":"draw");};
   }
   function preview(item) {
+    // The keypad advances immediately, but the curve is drawn after typing settles.
+    schedule();
     if(isColor()){
       const original=app.series();
       const changes=item?appearanceChanges(item,original):[];
@@ -368,7 +459,7 @@ export function mountPractice(app) {
         }
       }
       const valid=Boolean(item&&matchesSample(item));
-      const step=valid&&!reviewing?"draw":"plot";
+      const step=valid&&!reviewing?(course==="csv"&&phase!=="draw"?"drawing":"draw"):"plot";
       if(step!==phase)show(step,true);
       // The user's own CSV can already have the right columns upon loading.
       if(valid&&reviewing)confirmInput();
@@ -447,16 +538,16 @@ export function mountPractice(app) {
     const message=result==="print"?"印刷画面からPDFに保存できます":
       result==="download"?"図の保存を開始しました":"ファイルは保存していません";
     openDialog("チュートリアル完了",`
-      <p class="dialog-copy">${message}<br>${canKeep?"練習した図を新しいタブに残して編集できます":"元の画面に戻ると練習用の図は消えます"}</p>
+      <p class="dialog-copy">${message}<br>${firstVisit?"練習した図をそのまま編集することもできます":canKeep?"練習した図を新しいタブに残して編集できます":"元の画面に戻ると練習用の図は消えます"}</p>
       <div class="guide-entrypoints">
         <button type="button" class="text-button small" id="practice-other">${course==="csv"?"数式入力":"CSVの読み込み"}も試す</button>
         <button type="button" class="text-button small" id="practice-reexport">もう一度出力</button>
       </div>
       <div class="dialog-actions practice-finish-actions">
-        <button type="button" class="${canKeep?"text-button":"action-primary"}" id="practice-finish" autofocus>元の画面に戻る</button>
+        <button type="button" class="${canKeep?"text-button":"action-primary"}" id="practice-finish" autofocus>${firstVisit?"新しい図を作る":"元の画面に戻る"}</button>
         ${canKeep?'<button type="button" class="action-primary" id="practice-keep">図を残して編集</button>':""}
       </div>`);
-    $("practice-finish").onclick=()=>end();
+    $("practice-finish").onclick=leavePractice;
     if(canKeep)$("practice-keep").onclick=()=>end(true);
     $("practice-other").onclick=()=>{
       const other=course==="csv"?"formula":"csv";
@@ -472,7 +563,7 @@ export function mountPractice(app) {
         if(phase==="plot"&&course==="csv"){
           release();app.reset(course);show("open");
         }else{
-          end();choose(origin,returnTo);
+          end();choose(origin,returnTo,{firstVisit});
         }
         break;
       case "square":
@@ -480,7 +571,11 @@ export function mountPractice(app) {
         $("expression").dispatchEvent(new Event("input",{bubbles:true}));
         show("plot");
         break;
+      case "drawing":
+        reviewing=true;show("plot");confirmInput();
+        break;
       case "draw":
+        if(course==="csv"){show("drawing");break;}
         if(course==="formula"&&!freeFormula&&$("expression").value==="x^2"){
           $("expression").value="x";
           $("expression").dispatchEvent(new Event("input",{bubbles:true}));
@@ -505,13 +600,17 @@ export function mountPractice(app) {
     if(e.key==="Escape"){
       e.preventDefault();
       e.stopPropagation();
-      end();
+      leavePractice();
     }else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="s")e.preventDefault();
   }
   function onClose() {
     if(dialog.open)return;
-    if(phase==="done")end();
+    if(phase==="done")leavePractice();
     else schedule();
+  }
+  function leavePractice(){
+    end();
+    if(firstVisit)returnTo();
   }
   function end(keep=false) {
     if(!course)return;
@@ -528,7 +627,7 @@ export function mountPractice(app) {
     if(!keep)window.scrollTo({left:scroll[0],top:scroll[1],behavior:"instant"});
     (keep?$("edit-target"):origin)?.focus({preventScroll:true});
   }
-  skip.onclick=()=>end();
+  skip.onclick=leavePractice;
   back.onclick=previous;
   return {choose,csvDialog,loaded,preview,validate,plotted,select,exportDialog,completed};
 }

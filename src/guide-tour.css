@@ -68,6 +68,25 @@ dialog.guide-tour .guide-tour-ring {
 .practice-choices strong,.practice-choices small {display:block;line-height:1.55}
 .practice-choices strong {font-size:16px}
 .practice-choices small {font-size:13px;color:var(--muted);margin-top:2px}
+.practice-first {margin-block:16px 18px;border-radius:0}
+.dialog-copy[autofocus]:has(+ .practice-first):focus {outline:none}
+.practice-first > button {grid-template-columns:60px 1fr 16px;gap:16px;padding:18px 6px}
+.practice-first > button:focus-visible {outline-offset:-2px;border-radius:6px}
+.practice-example {display:block;width:100%;color:var(--accent)}
+.practice-first strong {font-size:17px}
+.text-button.practice-start {
+  width:100%;min-height:44px;padding:9px 4px;
+  color:var(--accent);font-size:14px;white-space:normal;border:1px solid var(--hair)
+}
+@media (max-width:450px) {
+  .practice-first > button {grid-template-columns:46px 1fr 14px;gap:10px;padding:14px 2px}
+  .practice-first strong {font-size:16px}
+  .practice-first small {text-wrap:balance}
+}
+@media (max-height:480px) {
+  .practice-first {margin-block:9px}
+  .practice-first > button {padding-block:9px}
+}
 .dialog-actions.practice-actions {flex-wrap:wrap;gap:12px}
 .practice-actions > button:first-child {margin-inline-end:auto;color:var(--accent)}
 .practice-export-hint {font-size:14px;line-height:1.55;margin:8px 0 14px;color:var(--accent)}
@@ -93,10 +112,12 @@ body:has(#dialog[open]) #practice {display:none}
   width:8px;height:8px;border-radius:50%;background:currentColor
 }
 #practice .practice-dimensions {margin-top:8px;color:var(--accent);font-size:14px;font-weight:600;font-variant-numeric:tabular-nums}
-/* The live tutorial only mutes unavailable controls. A second action such as
-   submitting a form must never be behind a full-screen scrim. */
-body[data-practice] :is(button,select,input,textarea,summary):where([inert],[inert] *) {opacity:.5}
-body:has(#practice:is([data-step="color"],[data-step="apply"]):not([hidden])) #series-appearance > summary {opacity:1}
+/* The mask is visual only. Input, scrolling and dragging stay on native controls. */
+#practice .practice-shade {position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#practice .practice-shade > rect {fill:#142027;fill-opacity:.44}
+@media (forced-colors:active) {
+  #practice .practice-shade {display:none}
+}
 body[data-practice] #plot-submit {scroll-margin-block:16px}
 #practice .guide-tour-ring {border-radius:11px}
 #practice .guide-tour-card {border-color:#8c917f}

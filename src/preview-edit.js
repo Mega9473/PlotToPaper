@@ -59,17 +59,27 @@ export function mountPreviewEdit({stage,sheet,getSeries,onSelect,isEnabled=()=>t
     defs.append(clip);
     const hits = doc.createElementNS(svgNamespace,"g");
     hits.setAttribute("clip-path", "url(#" + clip.id + ")");
-    for (const source of svg.querySelectorAll(".plot-series[data-series-id] > path[d][fill='none']")) {
+    function addHit(series,path,width) {
       const hit = doc.createElementNS(svgNamespace,"path");
-      hit.setAttribute("data-preview-hit-series",source.parentElement.dataset.seriesId);
-      hit.setAttribute("d",source.getAttribute("d"));
+      hit.setAttribute("data-preview-hit-series",series.dataset.seriesId);
+      hit.setAttribute("d",path);
       hit.setAttribute("fill","none");
       hit.setAttribute("stroke","transparent");
-      hit.setAttribute("stroke-width","12");
+      hit.setAttribute("stroke-width",width);
       hit.setAttribute("stroke-linecap","round");
       hit.setAttribute("stroke-linejoin","round");
       hit.setAttribute("vector-effect","non-scaling-stroke");
       hits.append(hit);
+    }
+    for (const series of svg.querySelectorAll(".plot-series[data-series-id]")) {
+      const paths=series.querySelectorAll(":scope > path[d][fill='none']");
+      for(const source of paths)addHit(series,source.getAttribute("d"),"12");
+      if(paths.length)continue;
+      // Round caps make scatter points easier to tap. Group the targets in
+      // one overlay path, separate from the printed marks.
+      const dots=Array.from(series.querySelectorAll(":scope > circle"),
+        point=>"M"+point.getAttribute("cx")+" "+point.getAttribute("cy")+"h.01").join("");
+      if(dots)addHit(series,dots,"20");
     }
     hitSvg.append(defs,hits);
   }

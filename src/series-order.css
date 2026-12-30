@@ -1,6 +1,20 @@
 .series-order-list > .series-row {
   grid-template-columns:24px 35px minmax(60px,.75fr) minmax(0,1.2fr) auto;
 }
+.series-panel .series-order-list > .draft-row {
+  grid-template-columns: 28px minmax(55px,.75fr) minmax(40px,1.2fr) auto;
+  column-gap: 10px;
+  background: #f7f9f5;
+}
+.series-panel .draft-row .row-name {grid-column: 2}
+.series-panel .draft-row .row-expression {grid-column: 3; cursor: default}
+.series-panel .swatch-line.with-point {position:relative}
+.series-panel .swatch-line.with-point::after {
+  content:""; position:absolute; inset:50% auto auto 50%; transform:translate(-50%,-50%);
+  width:8px; height:8px; border-radius:50%; background:currentColor;
+}
+.editing-label {color: #8c4917; font: 650 12px/1.4 system-ui, sans-serif}
+.row-expression .editing-label {margin-inline-end: 8px}
 @media (pointer:fine) {
   .series-order-list > .series-row:not(:only-child) .row-expression {user-select:none;cursor:grab}
   .series-order-list > .order-source :is(.row-expression,.row-name) {cursor:grabbing}

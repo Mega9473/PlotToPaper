@@ -77,7 +77,7 @@ export function mountDataEditor(textarea) {
   }
 
   function showPlotted(result) {
-    const plotted = result?.points?.length ?? 0;
+    const plotted = result?.drawn ?? result?.points?.length ?? 0;
     const original = result?.sourceCount ?? plotted;
     if (result?.groups) {
       plotStatus.textContent = `${result.groups.length.toLocaleString()} 群を描画`;
@@ -85,8 +85,10 @@ export function mountDataEditor(textarea) {
       const marks = result.groups.reduce((sum, group) => sum + (group.outliers?.length ?? 0), 0);
       if (marks < outliers) plotStatus.textContent += ` · 外れ値 ${outliers.toLocaleString()} 点のうち ${marks.toLocaleString()} 点を表示`;
     } else {
+      const available = result?.inRange ?? original;
       plotStatus.textContent = original > plotted
-        ? `元の${original.toLocaleString()}点 → 描画${plotted.toLocaleString()}点`
+        ? `全${original.toLocaleString()}点`+(available===original?"":` · 範囲内${available.toLocaleString()}点`)+
+          (available>plotted?` · ${plotted.toLocaleString()}点に間引いて描画`:" · 間引きなし")
         : "";
     }
     plotStatus.hidden = !plotStatus.textContent;

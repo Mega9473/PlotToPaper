@@ -386,6 +386,46 @@ function pointCollector(count,sampled) {
   return {points,add};
 }
 
+// Keep the full-domain sample for "fit to data". Rescan the original rows only
+// when the plotted domain changes, without allocating one object per CSV row.
+const plotWindows=new WeakMap();
+export function plotWindow(table,{xMin,xMax},kind) {
+  const data=plotWindows.get(table);
+  if (!data || xMin<=data.min && xMax>=data.max) return table;
+  const lines=kind!=='scatter';
+  const cached=data.last;
+  if (cached && cached.xMin===xMin && cached.xMax===xMax && cached.lines===lines) return cached;
+
+  function visit(add) {
+    let previousX,previousY,added=false,index=0,inRange=0;
+    data.scan((x,y)=>{
+      const inside=x>=xMin && x<=xMax;
+      // Keep both endpoints of every segment crossing the window, even for
+      // descending X or a trace that leaves and re-enters the same side.
+      const crosses=lines && ((previousX<xMin && x>xMin) || (previousX>xMax && x<xMax) ||
+        (x<xMin && previousX>xMin) || (x>xMax && previousX<xMax));
+      // A trace can leave and return at the exact same X boundary. Keep
+      // the intervening outside point so those samples aren't joined.
+      if (!added && (crosses || lines && inside && index>0)) add(previousX,previousY,index++);
+      if (inside) inRange++;
+      added=inside || crosses;
+      if (added) add(x,y,index++);
+      previousX=x;previousY=y;
+    });
+    return {count:index,inRange};
+  }
+  let points=[];
+  const {count,inRange}=visit((x,y,i)=>{if (i<MAX_PLOT_POINTS) points.push({x,y});});
+  if (count>MAX_PLOT_POINTS) {
+    const collector=pointCollector(count,table.mapping.mode==='sampled');
+    visit(collector.add);
+    points=collector.points;
+  }
+  const drawn=points.reduce((n,p)=>n+Number(p.x>=xMin && p.x<=xMax),0);
+  data.last={xMin,xMax,lines,points,sourceCount:table.sourceCount,inRange,drawn};
+  return data.last;
+}
+
 export function parseXYData(text,options) {
   if (options===undefined) options={mode:'columns',header:'auto',xColumn:0,yColumn:1};
   if (!options || typeof options!=='object' || Array.isArray(options) ||
@@ -409,15 +449,24 @@ export function parseXYData(text,options) {
     xLabel=labels[mapping.xColumn]||'';
   }
   const collector=pointCollector(rowCount,mode==='sampled');
-  let index=hasHeader && startRow==null?-1:0;
-  scanRecords(source,delimiter,row=>{
-    const sample=index++;
-    if (sample<0) return;
-    const x=mode==='columns'?numericCell(row,mapping.xColumn,decimalComma):sample/mapping.sampleRate;
-    if (!Number.isFinite(x)) throw Error('時刻を表現できません。サンプリングレートを確認してください。');
-    collector.add(x,numericCell(row,yColumn,decimalComma),sample);
-  },firstLine);
-  return {points:collector.points,xLabel,yLabel:labels[yColumn]||'',mapping,sourceCount:rowCount};
+  function scan(add) {
+    let index=hasHeader && startRow==null?-1:0;
+    scanRecords(source,delimiter,row=>{
+      const sample=index++;
+      if (sample<0) return;
+      const x=mode==='columns'?numericCell(row,mapping.xColumn,decimalComma):sample/mapping.sampleRate;
+      if (!Number.isFinite(x)) throw Error('時刻を表現できません。サンプリングレートを確認してください。');
+      add(x,numericCell(row,yColumn,decimalComma),sample);
+    },firstLine);
+  }
+  scan(collector.add);
+  const table={points:collector.points,xLabel,yLabel:labels[yColumn]||'',mapping,sourceCount:rowCount};
+  if (rowCount>MAX_PLOT_POINTS) {
+    let min=Infinity,max=-Infinity;
+    for (const {x} of table.points) {min=Math.min(min,x);max=Math.max(max,x);}
+    plotWindows.set(table,{min,max,scan});
+  }
+  return table;
 }
 
 function boxQuantile(sorted,probability) {

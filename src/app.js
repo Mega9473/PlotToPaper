@@ -1,8 +1,8 @@
 import { icon,icons } from "./icons.js";
-import { bindExpressionInput,inspectDataTable,readDataFile,readPastedCells } from "./input.js";
+import { bindExpressionInput,inspectDataTable,plotWindow,readDataFile,readPastedCells } from "./input.js";
 import { mountDataEditor } from "./data-editor.js";
 import { mountInspector } from "./inspector.js";
-import { projectModel } from "./project.js";
+import { projectModel,legendPowers } from "./project.js";
 import { mountParameters } from "./parameters.js";
 import { renderFigure,saveFigure,rasterDimensions } from "./figure.js";
 import { mountPreviewPan } from "./preview-pan.js";
@@ -17,10 +17,13 @@ import { mountGraphTabs } from "./graph-tabs.js";
 import { mountSeriesOrder } from "./series-order.js";
 import { openBulkStyle } from "./bulk-style.js";
 import { repairFunctionCalls } from "./math.js";
+
 function start(){
  const $=id=>document.getElementById(id);
  const esc=v=>String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
  const KEY="plotpress.project.v1",STYLE_KEY="plotpress.style.v1",GUIDE_KEY="plotpress.guide.v1";
+ const TABLE_KEY="plotpress.manual.v1";
+ let hasTableDrafts=false;
  const {palette,chartLabels,newChart,example,compute,encodeWorkspace,decodeWorkspace,usesCategories,mergeProjects,maxTabs,styleOnly,fontLayoutFor,legendPositionFor,axisDirectionsFor,textOverridesFor,axisWidthsFor,isCategorical,filterComparisons,lineWidthFor,styleSeries,maxComparisons}=projectModel;
  let opened={projects:[example("blank")],active:0}, initialMessage="", tabSerial=0;
  const siteTitle=document.title, blankProjectName=opened.projects[0].name;
@@ -34,11 +37,11 @@ function start(){
  function tabFor(project){
    return {id:String(++tabSerial),project,selection:project.series[0]?.id??null,
      editTarget:{type:project.series.length?"figure":"series"},seriesDrafts:new Map(),past:[],future:[],zoom:1,
-     slide:{enabled:false,size:"wide",reference:"talk",x:0,y:0}};
+     slide:{enabled:false,automatic:false,size:"wide",reference:"talk",x:0,y:0}};
  }
  let tabs=opened.projects.map(tabFor),activeTab=tabs[opened.active],project=activeTab.project,graphTabs;
  let selection=project.series[0]?.id??null,source="formula",color=palette[0],lastView=compute(project),inspector,zoom=1,format="svg",toastTimer;
- let past=[],future=[],lastGroup="",lastEdit=0,lastRows=null,lastLineWidth=null;
+ let past=[],future=[],lastGroup="",lastEdit=0,lastRows=null,lastLineWidth=null,lastDomain="";
  let exportDpi=600;
  let parameterEditor,dataEditor,dataFileName="",kindChosen=false,mayRefit=false;
  let controlHelp,manualDraft=null,figurePlacement,previewEdit;
@@ -103,6 +106,7 @@ function start(){
  function persist(){
    activeTab.project=project;
    if(practiceWorkspace){showSaveStatus("練習中 · 自動保存なし");return;}
+   saveTableDrafts();
    try{localStorage.setItem(KEY,JSON.stringify(encodeWorkspace(tabs,activeTab.id)));hasSavedProject=true;showSaveStatus("この端末に保存済み");}
    catch{showSaveStatus("ファイルに保存してください","ブラウザーに保存できませんでした。「ファイル」からプロジェクトを保存できます");}
  }
@@ -115,20 +119,17 @@ function start(){
    else content.querySelector("[autofocus]")?.focus();
    controlHelp?.refreshDialog();
  }
- function openHelp(firstVisit=false,origin=document.activeElement){
-   const details=firstVisit?"":`<details class="quick-guide-help">
+ function openHelp(origin=document.activeElement){
+   const details=`<details class="quick-guide-help">
      <summary>よく使う操作</summary>
      <dl>
-       <dt>CSVの列を指定</dt><dd>横軸と縦軸の列を選び、先頭行を見てから「この設定で描く」</dd>
+       <dt>CSVの列を指定</dt><dd>横軸と縦軸の列と描画方法を選び、プレビューを確認してから「この設定で描く」</dd>
        <dt>線を重ねる</dt><dd>図の下の「系列を追加」。単位が異なるときは「縦軸」で右軸を選ぶ</dd>
        <dt>原稿に合わせる</dt><dd>「編集対象 → 図全体」のテンプレートで Word や PowerPoint のサイズを選ぶ</dd>
        <dt>あとで編集する</dt><dd>「ファイル → プロジェクトを保存」で数式・データ・設定を保存</dd>
      </dl>
    </details>`;
-   const actions=firstVisit
-     ? '<button id="guide-dismiss" class="text-button" type="button" data-close>あとで</button><button id="guide-start" class="action-primary" type="button" autofocus>作図を始める</button>'
-     : '<button class="text-button" type="button" data-close autofocus>閉じる</button>';
-   openDialog(firstVisit?"Plotpressの使い方":"使い方",`
+   openDialog("使い方",`
      <ol class="quick-guide">
        <li><strong>図を作る</strong><span>「新しい図」でグラフの種類と入力方法を選べます</span></li>
        <li><strong>図を整える</strong><span>図の線や軸を選ぶと、その部分の設定が開きます</span></li>
@@ -137,19 +138,18 @@ function start(){
      ${details}
      <div class="guide-entrypoints">
        <button id="guide-tour-start" class="text-button small" type="button">チュートリアル</button>
-       ${firstVisit?"":'<button id="guide-detail" class="text-button small" type="button">詳しい使い方</button>'}
+       <button id="guide-detail" class="text-button small" type="button">詳しい使い方</button>
      </div>
-     <div class="dialog-actions">${actions}</div>`);
-   $("guide-tour-start").onclick=()=>practice.choose(firstVisit?$("new-chart"):origin,()=>openHelp(firstVisit,origin));
-   if(firstVisit)$("guide-start").onclick=()=>showNew(false,true);
-   else $("guide-detail").onclick=()=>openGuideManual(origin);
+     <div class="dialog-actions"><button class="text-button" type="button" data-close autofocus>閉じる</button></div>`);
+   $("guide-tour-start").onclick=()=>practice.choose(origin,()=>openHelp(origin));
+   $("guide-detail").onclick=()=>openGuideManual(origin);
  }
  function openGuideManual(origin){
    openDialog("詳しい使い方",$("guide-manual").innerHTML,true);
    dialog.classList.add("guide-dialog");
    const scroll=$("guide-manual-scroll");
    $("guide-back").onclick=()=>{
-     openHelp(false,origin);
+     openHelp(origin);
      $("guide-detail").focus({preventScroll:true});
    };
    $("guide-to-index").onclick=()=>{
@@ -281,6 +281,7 @@ function start(){
  }
  function formulaCaption(expression,parameters){
    const values=assignments(parameters);
+   expression=legendPowers(expression);
    return (values?`${expression} (${values})`:expression).slice(0,70);
  }
  function commonSymbol(records){
@@ -293,15 +294,23 @@ function start(){
    if(min===max){const pad=Math.max(1,Math.abs(min)*.05);min-=pad;max+=pad;}
    return {xMin:min,xMax:max};
  }
+ function paintSwatch(stroke,c){
+   stroke.style.color=c.color;
+   stroke.style.borderTopStyle=c.kind==="scatter"?"none":c.style;
+   stroke.style.borderTopWidth=Math.max(1,Math.min(8,(c.widthPt??project.settings.lineWidthPt)*1.8))+"px";
+   stroke.classList.toggle("with-point",c.kind==="scatter"||c.kind==="line-scatter");
+ }
  function refreshRows(){
-   $("count").textContent=project.series.length;
+   const shown=seriesPreview?.project??project;
+   const adding=shown.series.length>project.series.length;
+   $("count").textContent=shown.series.length;
    const csvButton=$("open-csv"),hasSeries=Boolean(project.series.length);
    csvButton.querySelector("[data-csv-label]").textContent=hasSeries?"CSVを追加":"CSVを開く";
    csvButton.setAttribute("aria-label",hasSeries?"今の図にCSVを追加":"CSVを開く");
    csvButton.title=hasSeries?"現在の図に系列として追加":"CSVファイルを読み込む";
    document.querySelector("[data-file='csv'] [data-csv-label]").textContent=hasSeries?"今の図にCSVを追加":"CSVファイルを開く";
    for(const [id,row] of rowMap){if(!project.series.some(c=>c.id===id)){row.remove();rowMap.delete(id);}}
-   $("series-list").querySelector(".empty")?.remove();
+   $("series-list").querySelector(".empty,.draft-row")?.remove();
    project.series.forEach((record,i)=>{
      const c=seriesPreview?.project.series[i]??record;
      let row=rowMap.get(c.id);
@@ -313,19 +322,26 @@ function start(){
      grip.setAttribute("aria-label",c.name+"を並べ替え");
      grip.title="ドラッグで並べ替え（↑・↓キーでも移動）";
      row.classList.toggle("active",selected);row.classList.toggle("off",!c.visible);
-     const stroke=row.querySelector(".swatch-line");stroke.style.borderColor=c.color;stroke.style.borderTopStyle=c.style;
-     stroke.style.borderTopWidth=Math.max(1,Math.min(8,(c.widthPt??project.settings.lineWidthPt)*1.8))+"px";
+     paintSwatch(row.querySelector(".swatch-line"),c);
      const name=row.querySelector(".row-name");name.textContent=c.name;name.setAttribute("aria-pressed",String(selected));
      const desc=row.querySelector(".row-expression");
      if(c.source==="data"){
-       const {points,sourceCount,groups}=projectModel.tableFor(c);
+       const table=projectModel.tableFor(c),{sourceCount,groups}=table;
        if(groups)desc.textContent=c.kind==="box"?`箱ひげ図 · ${groups.length} 群 · ${sourceCount.toLocaleString("ja-JP")} 点`:`${c.kind==="bar"?"棒グラフ":"EMM"} · ${groups.length} 群`;
        else{
-         const drawn=points.length.toLocaleString("ja-JP");
-         desc.textContent=sourceCount>points.length?`${sourceCount.toLocaleString("ja-JP")} → ${drawn} 点`:`${drawn} 点`;
+         const windowed=plotWindow(table,(seriesPreview?.project??project).settings,c.kind);
+         const drawn=windowed.drawn??windowed.points.length,available=windowed.inRange??sourceCount;
+         desc.textContent=available>drawn?`${available.toLocaleString()} → ${drawn.toLocaleString()} 点（間引き）`:
+           (available<sourceCount?"範囲内 ":"")+drawn.toLocaleString()+" 点";
+         if(c.id===selection&&source==="data")dataEditor.showPlotted(windowed);
        }
      }else desc.textContent=[c.expression,assignments(c.parameters)].filter(Boolean).join(" · ");
      if(c.yAxis==="right")desc.textContent="右軸 · "+desc.textContent;
+     if(pendingSeries&&c!==record&&c.id===selection){
+       const label=document.createElement("strong");
+       label.className="editing-label";label.textContent="編集中";
+       desc.prepend(label);
+     }
      desc.title=desc.textContent;
      for(const el of row.querySelectorAll("[data-op]")){
        const op=el.dataset.op;
@@ -335,7 +351,22 @@ function start(){
        if(op==="eye")el.setAttribute("aria-pressed",c.visible);
      }
    });
-   if(!project.series.length)$("series-list").insertAdjacentHTML("beforeend",'<p class="empty">数式や表データを入力して系列を追加します。</p>');
+   if(adding){
+     const c=shown.series.at(-1);
+     const row=document.createElement("div");
+     row.className="series-row draft-row";
+     row.innerHTML='<i class="swatch-line"></i><span class="row-name"></span><span class="row-expression"></span><strong class="editing-label">編集中</strong>';
+     paintSwatch(row.firstElementChild,c);
+     row.querySelector(".row-name").textContent=c.name;
+     const desc=row.querySelector(".row-expression");
+     if(c.source==="formula")desc.textContent=[c.expression,assignments(c.parameters)].filter(Boolean).join(" · ");
+     else{
+       const table=plotWindow(projectModel.tableFor(c),shown.settings,c.kind);
+       dataEditor.showPlotted(table);
+       desc.textContent=(c.yAxis==="right"?"右軸 · ":"")+(table.groups?table.groups.length+" 群":(table.drawn??table.points.length).toLocaleString()+" 点");
+     }
+     $("series-list").append(row);
+   }else if(!hasSeries)$("series-list").insertAdjacentHTML("beforeend",'<p class="empty">数式や表データを入力して系列を追加します</p>');
    $("bulk").disabled=!project.series.length;
    $("bulk-style").hidden=project.series.length<2;
    const any=project.series.some(c=>c.visible);
@@ -346,7 +377,9 @@ function start(){
    updateFigureName(name);refreshFigure();
    activeTab.project=project;
    renderGraphTabs();
-   if(lastRows!==project.series||lastLineWidth!==project.settings.lineWidthPt){
+   const domain=project.settings.xMin+"/"+project.settings.xMax;
+   if(lastRows!==project.series||lastLineWidth!==project.settings.lineWidthPt||lastDomain!==domain){
+     lastDomain=domain;
      refreshRows();lastRows=project.series;lastLineWidth=project.settings.lineWidthPt;
    }
    const editing=Boolean(manualDraft);
@@ -451,7 +484,10 @@ function start(){
    inspector.setSettings(project.settings);loadEditor(selection);
    if(tab.editor)restoreSeriesEditor(tab.editor);
    refresh();$("edit-target").closest(".controls").scrollTop=0;previewPan.center();persist();
-   if(manualDraft)showManualStatus();
+   if(manualDraft){
+     if(!tab.manualForm)mountManualForm();
+     else showManualStatus();
+   }
  }
  // Practice uses the normal editors and renderers, in a temporary tab list.
  // Keep the original objects (including drafts, manual form nodes and history).
@@ -513,6 +549,7 @@ function start(){
        if(draftForTab(tab)){
          original.name=name;
          if(tab===activeTab)updateFigureName(name);
+         saveTableDrafts();
          renderGraphTabs();
        }else if(tab===activeTab){
          commit({...project,name});
@@ -663,10 +700,53 @@ function start(){
    $("plot-submit").innerHTML=icon(editing?"check":"plus")+`<span>${editing?"変更を反映":val==="data"?"この設定で描く":"図に追加"}</span>`;
    syncChartControls();showError();
  }
- function syncChartControls(){
+ function columnUnit(label){
+   const match=label.normalize("NFKC").match(/(?:\(([^()]+)\)|\[([^\[\]]+)\])\s*$/);
+   return (match?.[1]??match?.[2]??"").replace(/\s/g,"");
+ }
+ function otherOnAxis(side){
+   return project.series.find(c=>c.id!==selection&&!isCategorical(c)&&(c.yAxis??"left")===side);
+ }
+ function syncAxisChoices(checkUnits){
+   const axis=$("series-y-axis");
+   const column=($("y-column").selectedOptions[0]?.textContent??"").replace(/^\d+ · /,"");
+   const unit=columnUnit(column),left=otherOnAxis("left"),right=otherOnAxis("right");
+   const labels={left:project.settings.yLabel,right:project.settings.y2Label};
+   const other={left,right};
+   if(checkUnits){
+     const side=axis.value||"left",existing=other[side];
+     const currentUnit=existing&&(columnUnit(labels[side])||
+       (existing.source==="data"&&columnUnit(projectModel.tableFor(existing).yLabel)));
+     axis.value=unit&&currentUnit&&unit!==currentUnit?"":side;
+   }
+   const note=$("data-axis-note");
+   note.classList.toggle("needs-axis",!axis.value);
+   note.textContent=axis.value?"縦軸の割り当て":"単位が異なります　使う縦軸を選んでください";
+   for(const button of $("data-axis-choice").querySelectorAll("button")){
+     const side=button.dataset.axisChoice;
+     const present=other[side];
+     const label=present?labels[side]||present.name:column;
+     button.firstElementChild.textContent=(side==="left"?"左軸":"右軸")+(present?"に重ねる":"を使う");
+     if(!present&&!project.series.some(c=>(c.yAxis??"left")===side))button.firstElementChild.textContent=(side==="left"?"左軸":"右軸")+"を作る";
+     button.lastElementChild.textContent=button.title=label;
+     button.setAttribute("aria-pressed",String(side===axis.value));
+   }
+ }
+ function syncChartControls(checkUnits=false){
    const categorical=source==="data"&&$("data-chart-kind").value!=="xy";
-   $("line-kind").closest("label").hidden=categorical;
+   const xy=source==="data"&&!categorical&&!$("data-mapping").hidden;
+   const axes=xy&&Boolean(otherOnAxis("left")||otherOnAxis("right"));
+   const scatter=!categorical&&$("line-kind").value==="scatter";
+   $("line-style").closest("label").hidden=scatter;
+   $("series-width-label").textContent=scatter?"点の太さの基準 (pt)":"線幅 (pt)";
+   $("data-drawing").hidden=!xy;
+   for(const b of $("data-drawing").querySelectorAll("button"))b.setAttribute("aria-pressed",String(b.dataset.drawing===$("line-kind").value));
+   $("line-kind-label").hidden=categorical;
+   $("data-axis-choice").hidden=!axes;
    $("series-axis-field").hidden=categorical;
+   if(axes)syncAxisChoices(checkUnits);
+   else if(!$("series-y-axis").value)$("series-y-axis").value="left";
+   $("plot-submit").disabled=axes&&!$("series-y-axis").value;
  }
  function formulaOutputSymbol(value){
    return /^[\p{Script=Latin}\p{Script=Greek}](?:\([\p{Script=Latin}\p{Script=Greek}]+\))?$/u.test(value);
@@ -806,6 +886,10 @@ function start(){
  }
  function updatePreview(){
    if(!pendingSeries)return;
+   if($("plot-submit").disabled){
+     if(seriesPreview)showDraft(null);
+     return;
+   }
    let candidate=null;
    try{
      const {next,item,incompatible}=readSeriesChange(true);
@@ -845,17 +929,22 @@ function start(){
    $("series-appearance").open=optionsOpen;
    refreshFigure();
  }
- function afterSeriesDecision(action){
+ function afterSeriesDecision(action,exporting=false){
    if(!pendingSeries)return action();
    if(decision.open)return;
    const item=project.series.find(c=>c.id===selection);
-   $("decision-title").textContent=item?"変更を反映しますか？":"系列を追加しますか？";
-   $("decision-description").textContent=item?"「"+item.name+"」を編集中です":"入力した系列はまだ図に追加されていません";
-   $("decision-apply").textContent=item?"反映":"追加";
+   const canUseOriginal=lastView.curves.some(c=>c.visible);
+   $("decision-title").textContent=exporting?(canUseOriginal?"どちらの図を出力しますか？":"系列を追加して出力しますか？"):item?"変更を反映しますか？":"系列を追加しますか？";
+   $("decision-description").textContent=exporting&&canUseOriginal?"変更前の図を出力しても、編集中の内容は残ります":
+     item?"「"+item.name+"」を編集中です":"入力した系列はまだ図に追加されていません";
+   $("decision-apply").textContent=(item?"反映":"追加")+(exporting?"して出力":"");
+   $("decision-discard").hidden=exporting&&!canUseOriginal;
+   $("decision-discard").textContent=exporting?"変更前の図を出力":"破棄";
+   decision.classList.toggle("exporting",exporting);
    $("decision-stay").onclick=()=>decision.close();
    $("decision-discard").onclick=()=>{
      decision.close();
-     discardSeries();
+     if(!exporting)discardSeries();
      action();
    };
    $("decision-apply").onclick=()=>{
@@ -911,6 +1000,7 @@ function start(){
      let settings=project.settings,name=$("series-name").value.trim();
      let details={},parsed,data="",kind=$("line-kind").value;
      const right=$("series-y-axis").value==="right";
+     if(!$("series-y-axis").value)throw Error("縦軸の列の下で左軸か右軸を選んでください");
      const axisLabel=right?"y2Label":"yLabel";
      if(source==="formula"){
        if(!expression)throw Error("数式を入力してください。");
@@ -934,18 +1024,21 @@ function start(){
        const previousName=old?.source==="data" && old.data===data && old.mapping?.yColumn===parsed.mapping.yColumn?old.name:"";
        name=(name||parsed.yLabel||previousName||dataFileName.replace(/\.csv$/i,"")||columnName).slice(0,70);
        if(parsed.groups)kind=parsed.mapping.mode;
+       const prior=old?.source==="data"&&!isCategorical(old)?projectModel.tableFor(old):null;
        if(parsed.points&&$("data-fit").checked){
-         const prior=old?.source==="data"&&!isCategorical(old)?projectModel.tableFor(old):null;
          settings={...settings,...dataRange(parsed.points),xStep:null};
          if(!prior){
            if(right){settings.y2Min=null;settings.y2Max=null;settings.y2Step=null;}
            else{settings.yMin=null;settings.yMax=null;settings.yStep=null;}
          }
          if(["x",prior?.xLabel].includes(settings.xLabel))settings.xLabel=(parsed.xLabel||settings.xLabel).slice(0,200);
-         const previousColumn=prior?"列 "+(prior.mapping.yColumn+1):null;
-         if(["","y","f(x)",prior?.yLabel,previousColumn].includes(settings[axisLabel]))settings[axisLabel]=(parsed.yLabel||columnName).slice(0,200);
        }
-       if(right&&parsed.points&&!settings.y2Label)settings={...settings,y2Label:(parsed.yLabel||columnName).slice(0,200)};
+       if(parsed.points&&!otherOnAxis(right?"right":"left")){
+         const sameAxis=prior&&(old.yAxis??"left")===$("series-y-axis").value;
+         const automatic=["","y","f(x)"];
+         if(sameAxis)automatic.push(prior.yLabel,"列 "+(prior.mapping.yColumn+1));
+         if(automatic.includes(settings[axisLabel]))settings={...settings,[axisLabel]:(parsed.yLabel||columnName).slice(0,200)};
+       }
      }
      const item={id:old?.id??Math.max(0,...project.series.map(c=>c.id))+1,name,kind,style:$("line-style").value,color,source,expression:source==="formula"?expression:"",data:source==="data"?data:"",visible:old?.visible??true,...details};
      if(parsed?.points?.length===1 && !kindChosen)item.kind="scatter";
@@ -1057,15 +1150,18 @@ function start(){
      dataFileName=current.dataFileName??"";
      dataEditor.load(current.data,{...mapping,yColumn:next},false,{fileName:dataFileName});
      $("line-kind").value=current.kind;
+     kindChosen=true;
      $("data-fit").checked=false;
+     syncChartControls(true);
      queuePreview();
-     $("y-column").focus();
+     $("y-column").focus({preventScroll:true});
+     $("data-mapping").scrollIntoView({block:"center",behavior:"instant"});
    }catch(err){showError(err);}
  }
- function updateDataDefaults(){
+ function updateDataDefaults(event){
    if(!kindChosen)$("line-kind").value=$("data-mode").value==="sampled"?"line":"scatter";
    if(mayRefit)$("data-fit").checked=true;
-   syncChartControls();
+   syncChartControls(!event||["y-column","xy-data","header-mode","data-start-row","data-chart-kind"].includes(event.target.id));
  }
  function setupEditor(){
    $("edit-target").onchange=event=>{
@@ -1098,9 +1194,17 @@ function start(){
    parameterEditor=mountParameters($("expression"),$("basic-keys").querySelector('[data-insert="x"]'));
    dataEditor=mountDataEditor($("xy-data"));
    $("new-data-channel").onclick=guardSeries(nextDataChannel);
-   $("line-kind").addEventListener("change",()=>{kindChosen=true;});
+   $("line-kind").addEventListener("change",()=>{kindChosen=true;syncChartControls();});
+   for(const [group,field,key] of [["data-drawing","line-kind","drawing"],["data-axis-choice","series-y-axis","axisChoice"]]){
+     $(group).addEventListener("click",event=>{
+       const button=event.target.closest("button");
+       if(!button)return;
+       $(field).value=button.dataset[key];
+       $(field).dispatchEvent(new Event("change",{bubbles:true}));
+     });
+   }
    $("expression").addEventListener("input",syncFormulaResult);
-   $("series-y-axis").addEventListener("change",resetDependent);
+   $("series-y-axis").addEventListener("change",()=>{resetDependent();syncChartControls();});
    $("data-fit").addEventListener("change",()=>{mayRefit=false;});
    for(const field of ["data-chart-kind","data-mode","x-column","y-column","header-mode"])$(field).addEventListener("change",updateDataDefaults);
    $("sample-rate").addEventListener("input",updateDataDefaults);
@@ -1187,12 +1291,14 @@ function start(){
      dataEditor.setSourceText(data,file.name,startRow,kind);
      dataFileName=file.name.slice(0,255);
      updateDataDefaults();
-     if(practiceWorkspace){kindChosen=true;$("line-kind").value="line-scatter";}
      queuePreview();
      dialog.close();
      $("series-input").open=true;
-     dataFocus().focus();
      if(practiceWorkspace)practice.loaded(file);
+     else{
+       dataFocus().focus({preventScroll:true});
+       $("data-mapping").scrollIntoView({block:"center",behavior:"instant"});
+     }
    }catch(cause){
      if(activeCsvDrop()===drop)fail(cause.message);
    }finally{
@@ -1254,10 +1360,10 @@ function start(){
      selectFiles([...event.dataTransfer.files]);
    });
  }
- function chartDraft(kind,keep,name){
+ function chartDraft(kind,keep,name,base=project){
    const next=newChart(kind);
    if(name)next.name=name;
-   if(keep)Object.assign(next.settings,styleOnly(project.settings));
+   if(keep)Object.assign(next.settings,styleOnly(base.settings));
    return next;
  }
  const chartCards={
@@ -1337,33 +1443,81 @@ function start(){
      }catch(err){notify(err.message);}
    };
  }
+ const manualFields={xy:["横軸 X","縦軸 Y"],box:["群名","測定値"],emm:["群名","推定周辺平均","下限","上限"],bar:["群名","値","下限","上限"]};
+ function createManualDraft(kind,keep,name,base,snapshot=null){
+   const draft=chartDraft(kind,keep,name,base);
+   const [xLabel,yLabel]=manualFields[kind];
+   Object.assign(draft.settings,{xLabel,yLabel});
+   return {kind,keep,project:draft,view:compute(draft),focus:null,snapshot};
+ }
+ // Table drafts belong to the local workspace only. Avoid copying large CSVs
+ // from the saved project on each keystroke or exporting unfinished tables.
+ function warnTableLoss(event){warnBeforeLeaving(event);}
+ function saveTableDrafts(){
+   if(practiceWorkspace)return;
+   const drafts=tabs.map(draftForTab);
+   const records=drafts.map(d=>d?.snapshot?{...d.snapshot,kind:d.kind,keep:d.keep,name:d.project.name}:null);
+   const any=records.some(Boolean);
+   let failed=false;
+   try{
+     if(any)localStorage.setItem(TABLE_KEY,JSON.stringify(records));
+     else if(hasTableDrafts)localStorage.removeItem(TABLE_KEY);
+     hasTableDrafts=any;
+   }catch{failed=true;}
+   for(const d of drafts)if(d)d.unsaved=Boolean(d.invalid||failed&&d.snapshot);
+   if(drafts.some(d=>d?.unsaved))window.addEventListener("beforeunload",warnTableLoss);
+   else window.removeEventListener("beforeunload",warnTableLoss);
+   if(manualDraft&&$("manual-status"))showManualStatus();
+ }
+ function restoreTableDrafts(){
+   try{
+     const raw=localStorage.getItem(TABLE_KEY);
+     if(!raw)return;
+     hasTableDrafts=true;
+     const records=JSON.parse(raw);
+     if(!Array.isArray(records)||records.length!==tabs.length)throw Error();
+     const drafts=records.map((record,i)=>{
+       if(!record)return null;
+       const {kind,keep,name,rows,cell,intervals}=record;
+       if(!Object.hasOwn(manualFields,kind)||typeof name!=="string"||name.length>100||
+         !Array.isArray(rows)||rows.length<4||!rows.every(r=>Array.isArray(r)&&r.length===manualFields[kind].length&&r.every(v=>typeof v==="string"))||
+         !Array.isArray(cell)||!cell.every(Number.isInteger))throw Error();
+       return createManualDraft(kind,keep===true,name,tabs[i].project,{rows,cell,intervals:intervals===true});
+     });
+     tabs.forEach((tab,i)=>{tab.manualDraft=drafts[i];});
+     manualDraft=activeTab.manualDraft;
+   }catch{initialMessage="入力中の表を復元できませんでした";}
+ }
  function openManualEntry(kind,keep,name){
    const pane=$("manual-entry-pane");
    if(manualDraft?.kind===kind&&manualDraft.keep===keep){
      manualDraft.project.name=name||chartLabels[kind];
+     saveTableDrafts();
      refresh();showManualStatus();
      dialog.close();
      (manualDraft.focus??pane.querySelector("input")).focus();
      return;
    }
    if(manualDraft){notify("入力中の表を作図するか、入力をやめてから新しい表を開いてください");return;}
-   const names={xy:["横軸 X","縦軸 Y"],box:["群名","測定値"],emm:["群名","推定周辺平均","下限","上限"],bar:["群名","値","下限","上限"]};
-   const fields=names[kind];
+   manualDraft=createManualDraft(kind,keep,name,project);
+   mountManualForm();
+ }
+ function mountManualForm(){
+   const {kind,keep,project:draft,snapshot}=manualDraft;
+   const pane=$("manual-entry-pane"),fields=manualFields[kind];
    const isOptional=i=>kind==="bar"&&i>1;
    function row(position){
      return `<tr><th scope="row">${position}</th>${fields.map((field,i)=>`<td ${isOptional(i)?"data-manual-interval hidden":""}>
        <input ${i===0&&kind!=="xy"?'type="text" maxlength="100"':'type="number" step="any" inputmode="decimal"'} aria-label="${field} ${position}行目"></td>`).join("")}</tr>`;
    }
    const formatTip={xy:"1行に1組の X と Y",box:"1行に1測定値　同じ群は同じ群名を入力",emm:"1群につき1行　推定値と信頼区間を入力",bar:"棒1本につき1行"};
-   const draft=chartDraft(kind,keep,name);
-   Object.assign(draft.settings,{xLabel:fields[0],yLabel:fields[1]});
-   manualDraft={kind,keep,project:draft,view:compute(draft),focus:null};
    pane.innerHTML=`<form id="manual-form" novalidate>
      <p class="field-hint">${formatTip[kind]}</p>
+     <p id="manual-status" role="status"></p>
      ${kind==="bar"?'<label class="data-fit"><input type="checkbox" id="manual-intervals"> エラーバーの上下限を入力</label>':""}
      <div class="manual-entry-scroll" role="region" aria-label="作図データの入力表" tabindex="0">
        <table class="manual-entry-table"><thead><tr><th scope="col">行</th>${fields.map((field,i)=>`<th scope="col" ${isOptional(i)?"data-manual-interval hidden":""}>${field}</th>`).join("")}</tr></thead>
-       <tbody id="manual-rows">${[1,2,3,4].map(row).join("")}</tbody></table>
+       <tbody id="manual-rows">${Array.from({length:snapshot?.rows.length??4},(_,i)=>row(i+1)).join("")}</tbody></table>
      </div>
      <button type="button" class="text-button small" id="manual-add-row">${icon("plus")}行を追加</button>
      <p class="form-error" id="manual-error" role="alert" hidden></p>
@@ -1371,23 +1525,33 @@ function start(){
    </form>`;
    const form=$("manual-form"),body=$("manual-rows"),intervals=$("manual-intervals"),error=$("manual-error");
    const syncInterval=()=>pane.querySelectorAll("[data-manual-interval]").forEach(cell=>{cell.hidden=!intervals.checked;});
+   function captureTable(){
+     const rows=Array.from(body.rows,tr=>Array.from(tr.querySelectorAll("input"),input=>input.value));
+     const td=manualDraft.focus?.closest("td");
+     manualDraft.invalid=!!body.querySelector("input:invalid");
+     manualDraft.snapshot=rows.some(r=>r.some(Boolean))||manualDraft.invalid||intervals?.checked||rows.length>4
+       ?{rows,intervals:!!intervals?.checked,cell:td&&!td.hidden?[td.parentElement.sectionRowIndex,td.cellIndex-1]:[0,0]}:null;
+     saveTableDrafts();
+   }
    const addRow=()=>{
      body.insertAdjacentHTML("beforeend",row(body.rows.length+1));
      if(intervals?.checked)body.lastElementChild.querySelectorAll("[data-manual-interval]").forEach(cell=>{cell.hidden=false;});
      return body.lastElementChild;
    };
-   if(intervals)intervals.onchange=syncInterval;
+   if(intervals)intervals.onchange=()=>{syncInterval();captureTable();};
    $("manual-add-row").onclick=()=>addRow().querySelector("input").focus();
    $("manual-back").onclick=()=>showChartSources(kind,keep,false,draft.name);
    $("manual-cancel").onclick=()=>{
-     manualDraft=null;pane.replaceChildren();
+     manualDraft=null;pane.replaceChildren();saveTableDrafts();
      refresh();loadEditor(selection);
      if(hasSavedProject||project.series.length)persist();
      else showSaveStatus("作図前");
      $("new-chart").focus();
    };
    form.addEventListener("focusin",e=>{
-     if(e.target.closest("#manual-rows input"))manualDraft.focus=e.target;
+     if(!e.target.closest("#manual-rows input"))return;
+     manualDraft.focus=e.target;
+     if(manualDraft.snapshot||body.rows.length>4)captureTable();
    });
    form.addEventListener("keydown",e=>{
      const cell=e.target.closest("#manual-rows td");
@@ -1414,10 +1578,11 @@ function start(){
        rows.forEach((values,r)=>values.forEach((value,c)=>{
          body.rows[start+r].cells[column+c+1].querySelector("input").value=value;
        }));
+       captureTable();
        error.hidden=true;
      }catch(err){error.textContent=err.message;error.hidden=false;}
    });
-   form.addEventListener("input",()=>{error.hidden=true;});
+   form.addEventListener("input",()=>{error.hidden=true;captureTable();});
    form.onsubmit=e=>{
      e.preventDefault();
      try{
@@ -1443,14 +1608,26 @@ function start(){
        updateProject({...draft,series:[item],settings},true);showPlottedOnPhone();notify("入力したデータを描きました");
      }catch(err){error.textContent=err.message;error.hidden=false;}
    };
-   refresh();
-   showManualStatus();
-   dialog.close();
-   body.querySelector("input").focus();
+   if(snapshot){
+     if(intervals){intervals.checked=snapshot.intervals;syncInterval();}
+     snapshot.rows.forEach((values,r)=>values.forEach((value,c)=>{
+       body.rows[r].cells[c+1].querySelector("input").value=value;
+     }));
+   }
+   refresh();showManualStatus();
+   if(dialog.open)dialog.close();
+   const [r,c]=snapshot?.cell??[0,0];
+   const target=body.rows[r]?.cells[c+1];
+   (target?.querySelector("input")&&!target.hidden?target:body).querySelector("input").focus();
  }
  function showManualStatus(){
    $("manual-title").textContent=chartLabels[manualDraft.kind]+"のデータを入力";
-   showSaveStatus("データを入力中");
+   const status=$("manual-status"),{unsaved,invalid,snapshot}=manualDraft;
+   status.classList.toggle("unsaved",!!unsaved);
+   const text=invalid?"未保存 · 数値を最後まで入力してください":unsaved?"未保存 · この画面を閉じる前に図を作ってファイルに保存してください":
+     snapshot?"下書きをこの端末に保存済み":"入力すると下書きを自動保存";
+   if(status.textContent!==text)status.textContent=text;
+   showSaveStatus(unsaved?"下書き未保存":snapshot?"下書き保存済み":"データを入力中");
  }
  function closeMenu(){ $("file-menu").hidden=true;$("file-open").setAttribute("aria-expanded","false");}
  function fileAction(action){
@@ -1458,7 +1635,7 @@ function start(){
    try{
      if(action==="new"){showNew();return;}
      if(action==="load"){$("project-file").click();return;}
-     if(action==="help"){$("file-open").focus();openHelp(false,$("file-open"));return;}
+     if(action==="help"){$("file-open").focus();openHelp($("file-open"));return;}
      if(manualDraft)return;
      if(action==="csv"){openCsvUpload();return;}
      if(action==="save"){download(new Blob([JSON.stringify(encodeWorkspace(tabs,activeTab.id),null,2)],{type:"application/json"}),stem(project.name)+".plotpress.json");notify("プロジェクトを保存します");return;}
@@ -1639,9 +1816,9 @@ function start(){
    };
  }
  function setupView(){
-   $("export").onclick=guardSeries(()=>{if(!$("export").disabled)openExport();});
+   $("export").onclick=()=>afterSeriesDecision(()=>{if(!$("export").disabled)openExport();},true);
    $("manage-comparisons").onclick=guardSeries(openComparisons);
-   $("help").onclick=()=>openHelp(false,$("help"));
+   $("help").onclick=()=>openHelp($("help"));
    graphTabs=mountGraphTabs($("graph-tabs"),{
      panel:$("graph-document"),
      activate:id=>{if(id!==activeTab.id)afterSeriesDecision(()=>activateTab(tabs.find(tab=>tab.id===id)));},
@@ -1659,14 +1836,17 @@ function start(){
      else openDialog("図のプレビュー",`<div class="expanded">${svg}</div>`,true);
    };
    $("figure-editor").addEventListener("change",e=>{
-     if(!practiceWorkspace&&e.target.matches("[data-size-template]")&&e.target.value.startsWith("powerpoint-")){
+     if(practiceWorkspace||!e.target.matches("[data-size-template]"))return;
+     if(e.target.value.startsWith("powerpoint-")){
        // Inspector applies the selected preset in its own change handler.
        const center=e.target.value==="powerpoint-wide";
        queueMicrotask(()=>{
          if(center){activeTab.slide.x=activeTab.slide.y=0;}
          if(slidePreview.active())rescale();
-         else slidePreview.toggle(true);
+         else slidePreview.toggle(true,true);
        });
+     }else if(e.target.value.startsWith("word-")&&activeTab.slide.automatic){
+       queueMicrotask(()=>slidePreview.toggle(false));
      }
    });
    figurePlacement=mountFigurePlacement({
@@ -1735,16 +1915,18 @@ function start(){
    if(labelChanged&&$("dependent").value===$("dependent").dataset.original)resetDependent();
  });
  controlHelp=mountControlHelp();
+ restoreTableDrafts();
  loadEditor(selection);refresh();
- if(hasSavedProject)persist();
+ if(manualDraft)mountManualForm();
+ else if(hasSavedProject)persist();
  else showSaveStatus("作図前");
  if(initialMessage)notify(initialMessage);
- if(!hasSavedProject){
+ if(!hasSavedProject&&!manualDraft){
    let seenGuide=false;
    try{seenGuide=localStorage.getItem(GUIDE_KEY)==="1";}catch{}
    if(seenGuide)showNew(false,true);
    else{
-     openHelp(true);
+     practice.choose($("new-chart"),()=>showNew(false,true),{firstVisit:true});
      try{localStorage.setItem(GUIDE_KEY,"1");}catch{}
    }
  }

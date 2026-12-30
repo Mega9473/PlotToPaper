@@ -35,7 +35,8 @@ export function mountSlidePreview({getTab,canResize,onViewChange,resize,finish})
   const active=()=>state().enabled;
   let geometry,drag,raf=0;
 
-  function toggle(enabled) {
+  function toggle(enabled,automatic=false) {
+    state().automatic=automatic;
     if(enabled===active())return;
     stop(false);
     state().enabled=enabled;

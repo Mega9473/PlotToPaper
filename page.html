@@ -100,6 +100,21 @@
       <label id="data-lower-label" hidden><span id="data-lower-heading">信頼区間の下限</span><select id="lower-column"></select></label>
       <label id="data-upper-label" hidden><span id="data-upper-heading">信頼区間の上限</span><select id="upper-column"></select></label>
     </div>
+    <div id="data-axis-choice" hidden>
+      <p id="data-axis-note" role="status"></p>
+      <div class="mapping-options" role="group" aria-label="縦軸の割り当て" aria-describedby="data-axis-note">
+        <button type="button" data-axis-choice="left"><span></span><small></small></button>
+        <button type="button" data-axis-choice="right"><span></span><small></small></button>
+      </div>
+    </div>
+    <div id="data-drawing" hidden>
+      <span id="drawing-label">描画方法</span>
+      <div class="mapping-options" role="group" aria-labelledby="drawing-label">
+        <button type="button" data-drawing="scatter">点</button>
+        <button type="button" data-drawing="line">線</button>
+        <button type="button" data-drawing="line-scatter">線と点</button>
+      </div>
+    </div>
     <label class="data-fit" id="data-fit-label"><input type="checkbox" id="data-fit" checked> 横軸をデータの範囲に合わせる</label>
   </div>
   <div id="data-preview" class="data-preview" role="region" aria-label="先頭4行のプレビュー" tabindex="0" hidden></div>
@@ -109,7 +124,7 @@
 <details class="series-appearance" id="series-appearance"><summary>凡例と見た目<i data-i="chevron"></i></summary><div class="series-appearance-fields">
 <label class="series-name-field" for="series-name">凡例名<input type="text" id="series-name" maxlength="70" autocomplete="off" placeholder="系列名"></label>
 <div class="field-heading"><span id="series-color-label">色</span><span id="hex" class="numeric"></span></div><div class="swatches" id="swatches" role="group" aria-labelledby="series-color-label"></div>
-<div class="two-fields"><label>線種<select id="line-style"><option value="solid">実線</option><option value="dashed">破線</option><option value="dotted">点線</option></select></label><label class="series-width-field">線幅 (pt)<input id="series-width" type="number" min="0.05" max="30" step="any" inputmode="decimal"></label>
+<div class="two-fields"><label>線種<select id="line-style"><option value="solid">実線</option><option value="dashed">破線</option><option value="dotted">点線</option></select></label><label class="series-width-field"><span id="series-width-label">線幅 (pt)</span><input id="series-width" type="number" min="0.05" max="30" step="any" inputmode="decimal"></label>
 <label id="line-kind-label">描画方法<select id="line-kind"><option value="line">線</option><option value="scatter">点</option><option value="line-scatter">線と点</option></select></label>
 <label id="series-axis-field" for="series-y-axis">縦軸<select id="series-y-axis"><option value="left">左軸</option><option value="right">右軸</option></select></label></div>
 </div></details>
@@ -173,8 +188,9 @@
         <h3 id="guide-csv" tabindex="-1">CSV・表データで描く</h3>
         <ol>
           <li>「CSVを開く」でファイルを選ぶかドロップする。新規作成時はグラフの種類を選んで「CSVを読み込む」。手入力や表の貼り付けも選べる</li>
-          <li>例として <code>Time (s)</code> の列を横軸、<code>Force (N)</code> の列を縦軸に指定。先頭行を確認して「この設定で描く」</li>
-          <li>同じファイルの別の測定列を重ねるには「同じ表の別の列を追加」</li>
+          <li>横軸に <code>Time (s)</code>、縦軸に <code>Force (N)</code> を指定。「点」は測定値のみを表示し「線」「線と点」は表の行順に結ぶ。プレビューを確認して「この設定で描く」</li>
+          <li>「同じ表の別の列を追加」で他の列も描ける。力と位置のように単位が違う場合は「右軸を作る」を選ぶとそれぞれの目盛で読める</li>
+          <li>長い記録の一部を詳しく見るときは「横軸」の最小値と最大値を指定。元の表から範囲内の点を取り直して描画する</li>
         </ol>
         <dl>
           <dt>表の前に測定条件がある</dt>
@@ -190,14 +206,14 @@
           <dt>推定周辺平均（EMM）</dt><dd>1群につき1行。解析済みの推定値と信頼区間の下限・上限を指定</dd>
           <dt>棒グラフ</dt><dd>1群につき1行。棒の値と、必要ならエラーバーの下限・上限を指定</dd>
         </dl>
-        <p>手入力の表では Tab で次のセル、Enter で下のセルへ。Excelなどから複数セルをまとめて貼り付けられる</p>
+        <p>手入力の表では Tab で次のセル、Enter で下のセルへ。Excelなどから複数セルを貼り付けられる。「下書きをこの端末に保存済み」と出たら同じブラウザーで最後のセルから再開できる。「入力をやめる」で下書きを削除</p>
         <p>「有意差」で比較する2群を選び、<code>*</code> や <code>p = 0.021</code> などの解析済みの結果を記入</p>
       </section>
       <section aria-labelledby="guide-edit">
         <h3 id="guide-edit" tabindex="-1">系列・軸・凡例を編集</h3>
-        <p>図の線を選ぶと「凡例と見た目」が開き、色や線幅、凡例名を変えられます。設定はパソコンでは図の右側、画面が狭いときは図の下に表示されます。重なった線は図の下の系列一覧から選べます</p>
+        <p>図の線や点を選ぶと「凡例と見た目」が開き、色や凡例名を変えられます。設定はパソコンでは図の右側、画面が狭いときは図の下に表示されます。重なった線や点は図の下の系列一覧から選べます</p>
         <dl>
-          <dt>系列を直す</dt><dd>数式や線の設定を変えると図で確認できる。「変更を反映」で確定し「変更を破棄」で元に戻す</dd>
+          <dt>系列を直す</dt><dd>系列一覧に「編集中」と出ている間は変更を図で確認できる。「変更を反映」で確定し「変更を破棄」で元に戻す。「変更前の図を出力」を選ぶと編集中の内容を残して前の図を保存できる</dd>
           <dt>複数の線を揃える</dt><dd>系列一覧の「線を一括編集」で対象の系列と変更する項目を選ぶ。線幅だけを揃えると各系列の色と線種はそのまま</dd>
           <dt>凡例を並べ替える</dt><dd>系列一覧の左端を上下にドラッグ。左端を押して「上に移動」「下に移動」でも並べ替えられる</dd>
           <dt>右の縦軸を使う</dt><dd>対象の系列の「縦軸」を「右軸」にして反映。その後「編集対象」で「右の縦軸」を選ぶ</dd>
