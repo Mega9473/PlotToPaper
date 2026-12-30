@@ -63,6 +63,7 @@ export function mountDataEditor(textarea) {
 
   function renderSourceInfo(buffered) {
     fileStatus.textContent = fileName || (buffered ? "読み込んだ表" : "");
+    fileStatus.title = fileStatus.textContent;
     fileStatus.hidden = !fileStatus.textContent;
     textarea.placeholder = buffered ? "別の表を貼り付けて入れ替える" : STAT_EXAMPLES[chartKind.value] ?? samplePlaceholder;
   }
@@ -141,7 +142,7 @@ export function mountDataEditor(textarea) {
     get("data-mapping").hidden = !columnCount;
     preview.hidden = !columnCount;
     preview.replaceChildren();
-    summary.textContent = table ? table.rowCount.toLocaleString() + " 行 × " + columnCount + " 列" + (table.rowCount > 4 ? "（先頭4行）" : "") : "";
+    summary.textContent = table ? table.rowCount.toLocaleString() + " 行 × " + columnCount + " 列" : "";
     sourceMeta.hidden = fileStatus.hidden && !summary.textContent;
     if (!table) return;
 

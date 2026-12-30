@@ -33,7 +33,7 @@ export function mountSlidePreview({getTab,canResize,onViewChange,resize,finish})
   const coverage=$("slide-coverage"),home=$("slide-center");
   const state=()=>getTab().slide;
   const active=()=>state().enabled;
-  let geometry,drag,raf=0;
+  let geometry,drag,raf=0,moved=false;
 
   function toggle(enabled,automatic=false) {
     state().automatic=automatic;
@@ -129,6 +129,7 @@ export function mountSlidePreview({getTab,canResize,onViewChange,resize,finish})
     if(!active()||drag||!e.isPrimary||e.button!==0||!geometry.scale)return;
     const handle=e.currentTarget;
     if(handle===grip&&!canResize())return;
+    moved=false;
     drag={...geometry,handle,id:e.pointerId,startX:e.clientX,startY:e.clientY};
     handle.setPointerCapture(e.pointerId);
     frame.classList.add("adjusting");
@@ -162,10 +163,17 @@ export function mountSlidePreview({getTab,canResize,onViewChange,resize,finish})
   }
   for(const handle of [move,grip]){
     handle.addEventListener("pointerdown",begin);
+    // Keep the compatibility click after a drag from selecting a data series.
+    handle.addEventListener("click",e=>{
+      if(handle===grip||moved)e.preventDefault();
+      moved=false;
+    });
     handle.addEventListener("pointermove",e=>{
       if(drag?.id!==e.pointerId)return;
       drag.dx=e.clientX-drag.startX;
       drag.dy=e.clientY-drag.startY;
+      if(!moved&&Math.hypot(drag.dx,drag.dy)<(e.pointerType==="touch"?7:4))return;
+      moved=true;
       if(!raf)raf=requestAnimationFrame(update);
     });
     for(const name of ["pointerup","pointercancel","lostpointercapture"]){

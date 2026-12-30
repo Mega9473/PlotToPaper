@@ -21,8 +21,20 @@ import { repairFunctionCalls } from "./math.js";
 function start(){
  const $=id=>document.getElementById(id);
  const esc=v=>String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
- const KEY="plotpress.project.v1",STYLE_KEY="plotpress.style.v1",GUIDE_KEY="plotpress.guide.v1";
- const TABLE_KEY="plotpress.manual.v1";
+ // The optional sample is isolated. Normal URLs must continue to open existing work.
+ const demo=new URLSearchParams(location.search).get("demo")==="slide";
+ const space=demo?"plotpress.demo.slide.":"plotpress.";
+ if(demo){
+   const exit=document.createElement("a");
+   exit.href=location.pathname;
+   exit.id="leave-example";
+   exit.textContent="見本を閉じる";
+   exit.title="通常の作図画面に戻ります　見本は別に保存されます";
+   $("save-status").before(exit);
+ }
+ const strokeStyle=$("series-form").elements.namedItem("stroke-pattern");
+ const KEY=space+"project.v1",STYLE_KEY=space+"style.v1",GUIDE_KEY=space+"guide.v1";
+ const TABLE_KEY=space+"manual.v1";
  let hasTableDrafts=false;
  const {palette,chartLabels,newChart,example,compute,encodeWorkspace,decodeWorkspace,usesCategories,mergeProjects,maxTabs,styleOnly,fontLayoutFor,legendPositionFor,axisDirectionsFor,textOverridesFor,axisWidthsFor,isCategorical,filterComparisons,lineWidthFor,styleSeries,maxComparisons}=projectModel;
  let opened={projects:[example("blank")],active:0}, initialMessage="", tabSerial=0;
@@ -33,6 +45,13 @@ function start(){
  }
  let hasSavedProject=false;
  try{const raw=localStorage.getItem(KEY);if(raw){opened=decodeWorkspace(JSON.parse(raw));hasSavedProject=true;}}catch{initialMessage="保存した図を読み込めませんでした";}
+ if(demo&&!hasSavedProject){
+   const sample=example("decay");
+   Object.assign(sample.settings,{widthMm:240,heightMm:135,fontSizePt:20,axisWidthPt:1.25,lineWidthPt:2.25,xLabel:"Time (s)",yLabel:"Amplitude (a.u.)"});
+   sample.name="減衰振動の見本";
+   opened={projects:[sample],active:0};
+   hasSavedProject=true;
+ }
  const editLabels={figure:"図全体",x:"横軸",y:"左の縦軸",y2:"右の縦軸",legend:"凡例",title:"図タイトル"};
  function tabFor(project){
    return {id:String(++tabSerial),project,selection:project.series[0]?.id??null,
@@ -40,6 +59,7 @@ function start(){
      slide:{enabled:false,automatic:false,size:"wide",reference:"talk",x:0,y:0}};
  }
  let tabs=opened.projects.map(tabFor),activeTab=tabs[opened.active],project=activeTab.project,graphTabs;
+ if(demo)activeTab.slide.enabled=true;
  let selection=project.series[0]?.id??null,source="formula",color=palette[0],lastView=compute(project),inspector,zoom=1,format="svg",toastTimer;
  let past=[],future=[],lastGroup="",lastEdit=0,lastRows=null,lastLineWidth=null,lastDomain="";
  let exportDpi=600;
@@ -124,7 +144,7 @@ function start(){
      <summary>よく使う操作</summary>
      <dl>
        <dt>CSVの列を指定</dt><dd>横軸と縦軸の列と描画方法を選び、プレビューを確認してから「この設定で描く」</dd>
-       <dt>線を重ねる</dt><dd>図の下の「系列を追加」。単位が異なるときは「縦軸」で右軸を選ぶ</dd>
+       <dt>線を重ねる</dt><dd>図の下の「系列を追加」から追加できます　別の縦軸を使うときは「描画方法と縦軸」で右軸を選んでください</dd>
        <dt>原稿に合わせる</dt><dd>「編集対象 → 図全体」のテンプレートで Word や PowerPoint のサイズを選ぶ</dd>
        <dt>あとで編集する</dt><dd>「ファイル → プロジェクトを保存」で数式・データ・設定を保存</dd>
      </dl>
@@ -178,7 +198,9 @@ function start(){
    const shown=slideDraft??manualDraft??seriesPreview;
    slidePreview.layout((shown?.project??project).settings,usableW,usableH,zoom);
    previewPan.layout(zoom);
-   $("zoom-fit").textContent=Math.round(zoom*100)+"%";$("zoom-out").disabled=zoom<=minZoom;$("zoom-in").disabled=zoom>=maxZoom;
+   $("zoom-fit").textContent=zoom===1?"全体表示":"表示 "+Math.round(zoom*100)+"%";
+   $("zoom-fit").title="表示倍率だけを全体表示に戻す　出力サイズは変わりません";
+   $("zoom-out").disabled=zoom<=minZoom;$("zoom-in").disabled=zoom>=maxZoom;
  }
  function ruler(axis,mm){
    const marks=[];const step=mm>160?50:mm<65?10:20;
@@ -236,6 +258,36 @@ function start(){
    if(saved && saved.values["series-name"]===(series.autoLegend?"":series.name))saved.values["series-name"]=name;
    return true;
  }
+ function updateNote(hover){
+   const bar=$("preview-meta"),note=$("work-note");
+   const available=bar.clientWidth-$("size-shortcut").offsetWidth-24;
+   const narrow=available<251;
+   const action=matchMedia("(pointer:coarse)").matches?"タップ":"クリック";
+   const drawn=lastView.curves.some(c=>c.visible);
+   const suggest=!manualDraft&&!project.series.length&&source==="formula"&&!pendingSeries&&!$("expression").value.trim();
+   $("try-formula").hidden=!suggest;
+   $("size-shortcut").disabled=Boolean(manualDraft);
+   const apply=$("preview-apply");
+   apply.hidden=!(pendingSeries&&seriesPreview&&!practiceWorkspace&&!manualDraft&&
+     !$("plot-submit").disabled&&matchMedia("(max-width:760px)").matches);
+   if(!apply.hidden)apply.textContent=$("plot-submit").textContent.trim();
+   const item=hover?.type==="series"?previewSeries(hover.id):null;
+   const label=item?.name||(hover?.type==="axis"?editLabels[hover.id]:editLabels[hover?.type]);
+   let text="";
+   if(manualDraft)text="入力表から作図";
+   else if(pendingSeries)text=!seriesPreview?(narrow?"入力を確認":"入力欄で設定を確認してください"):
+     (narrow?"編集中":selection==null?"プレビュー中　「図に追加」で確定":"編集中　「変更を反映」で確定");
+   else if(label)text=narrow?label:label+"　"+action+"で編集";
+   else if(drawn&&slidePreview.active())text=available<179?"線を"+action+"で編集":
+     available<323?action+"で編集　ドラッグで移動":"線や軸を"+action+"で編集　ドラッグで移動　右下でサイズ変更";
+   else if(drawn)text=narrow?"線や点を"+action:"線・点・軸を"+action+"すると設定が開きます";
+   else if(!suggest)text=project.series.length?"全系列が非表示です":"入力すると図が表示されます";
+   if(source==="data"&&pendingSeries&&seriesPreview&&selection==null&&!narrow)text="プレビュー中　「この設定で描く」で確定";
+   if(!apply.hidden)text=available<166?"":"編集中";
+   if(note.textContent!==text)note.textContent=text;
+   note.classList.toggle("pending",pendingSeries);
+   note.classList.toggle("pointing",Boolean(label)&&!pendingSeries);
+ }
  function refreshFigure(){
    const draft=slideDraft??manualDraft??seriesPreview;
    const shown=draft?.project??project,s=shown.settings;
@@ -243,10 +295,12 @@ function start(){
    $("sheet").innerHTML=view.svg+ruler("x",s.widthMm)+ruler("y",s.heightMm);
    const root=$("sheet").querySelector("svg");
    $("sheet-size").textContent=`${number(s.widthMm)} × ${number(s.heightMm)} mm`;
+   $("size-shortcut").title="出力サイズを変更　"+$("sheet-size").textContent;
    $("font-summary").textContent=`${s.fontFamily}  ·  ${number(s.fontSizePt)} pt`;
    $("series-width").placeholder=`${number(s.lineWidthPt)}（共通）`;
    const hasDrawing=view.curves.some(c=>c.visible);
    $("export").disabled=!hasDrawing;rescale();
+   updateNote();
    figurePlacement?.refresh();
    previewEdit?.refresh();
    if(!manualDraft){
@@ -436,12 +490,22 @@ function start(){
        const draft=activeTab.seriesDrafts.get(id);
        if(draft)restoreSeriesEditor(draft);
      }
+     if(reveal&&id!=null&&!practiceWorkspace&&!pendingSeries){
+       $("series-input").open=false;
+       $("series-appearance").open=true;
+     }
    }
    activeTab.editTarget=target;
    refreshEditor();
    const panel=$("edit-target").closest(".controls");
    panel.scrollTop=0;
-   if(reveal&&matchMedia("(max-width:760px)").matches)panel.scrollIntoView({block:"start"});
+   if(reveal&&matchMedia("(max-width:760px)").matches){
+     if(!practiceWorkspace&&target.type==="series"&&target.id!=null&&innerHeight>=650){
+       const area=$("artboard").getBoundingClientRect(),colors=$("swatches").getBoundingClientRect();
+       const top=Math.min(panel.getBoundingClientRect().top-8,Math.max(area.top-8,colors.bottom+32-innerHeight));
+       window.scrollBy({top,behavior:"instant"});
+     }else panel.scrollIntoView({block:"start"});
+   }
  }
  function updateLegendEditor(visible){
    const form=$("legend-entry-form"), picker=$("legend-entry-select");
@@ -521,6 +585,7 @@ function start(){
    $("edit-target").closest(".controls").scrollTop=saved.scroll;
    showSaveStatus(saved.status,saved.description);
    practiceWorkspace=null;
+   syncSubmit();
    if(saved.pendingSeries)queuePreview();
    if(keep&&saved.canKeep){
      appendPlots([exercise],{replaceBlank:true});
@@ -697,8 +762,10 @@ function start(){
    if(resetKind){kindChosen=false;$("line-kind").value=val==="data"?($("data-mode").value==="sampled"?"line":"scatter"):"line";}
    $("series-input-label").textContent=selection==null?"入力データ":val==="formula"?"数式を編集":"表データを編集";
    const editing=selection!==null;
+   $("series-form").classList.toggle("adding-series",!editing);
    $("plot-submit").innerHTML=icon(editing?"check":"plus")+`<span>${editing?"変更を反映":val==="data"?"この設定で描く":"図に追加"}</span>`;
    syncChartControls();showError();
+   updateNote();
  }
  function columnUnit(label){
    const match=label.normalize("NFKC").match(/(?:\(([^()]+)\)|\[([^\[\]]+)\])\s*$/);
@@ -737,16 +804,26 @@ function start(){
    const xy=source==="data"&&!categorical&&!$("data-mapping").hidden;
    const axes=xy&&Boolean(otherOnAxis("left")||otherOnAxis("right"));
    const scatter=!categorical&&$("line-kind").value==="scatter";
-   $("line-style").closest("label").hidden=scatter;
+   $("line-style").hidden=scatter;
    $("series-width-label").textContent=scatter?"点の太さの基準 (pt)":"線幅 (pt)";
    $("data-drawing").hidden=!xy;
    for(const b of $("data-drawing").querySelectorAll("button"))b.setAttribute("aria-pressed",String(b.dataset.drawing===$("line-kind").value));
    $("line-kind-label").hidden=categorical;
+   $("series-plot-options").hidden=categorical;
    $("data-axis-choice").hidden=!axes;
    $("series-axis-field").hidden=categorical;
    if(axes)syncAxisChoices(checkUnits);
    else if(!$("series-y-axis").value)$("series-y-axis").value="left";
-   $("plot-submit").disabled=axes&&!$("series-y-axis").value;
+   $("series-plot-summary").textContent=[$("line-kind"),$("series-y-axis")]
+     .map(field=>field.selectedOptions[0]?.textContent).filter(Boolean).join(" · ");
+   syncSubmit();
+ }
+ function syncSubmit(){
+   const idle=selection!==null&&!pendingSeries&&!practiceWorkspace;
+   const submit=$("plot-submit");
+   submit.disabled=idle||!$("series-y-axis").value;
+   submit.classList.toggle("applied",idle);
+   if(selection!==null)submit.querySelector("span").textContent=idle?"反映済み":"変更を反映";
  }
  function formulaOutputSymbol(value){
    return /^[\p{Script=Latin}\p{Script=Greek}](?:\([\p{Script=Latin}\p{Script=Greek}]+\))?$/u.test(value);
@@ -792,7 +869,8 @@ function start(){
    dataEditor.load(table?c.data:"",c?.mapping??(kind==="xy"?undefined:{mode:kind}),true,{fileName:dataFileName,plot:table});
    $("series-name").placeholder=c?.autoLegend?c.name:"系列名";
    $("series-width").value=c?.widthPt??"";
-   $("line-style").value=c?.style||"solid";$("line-kind").value=c&&!isCategorical(c)?c.kind:"line";$("data-fit").checked=!c;
+   strokeStyle.value=c?.style||"solid";$("line-kind").value=c&&!isCategorical(c)?c.kind:"line";$("data-fit").checked=!c;
+   $("series-plot-options").open=false;
    syncChartControls();
    if(table?.points){
      const range=dataRange(table.points);
@@ -801,9 +879,10 @@ function start(){
    editorBaseline=editorValues();
    refreshRows();
  }
- const draftFields=["expression","dependent","series-y-axis","series-name","line-kind","line-style","series-width"];
+ const draftFields=["expression","dependent","series-y-axis","series-name","line-kind","series-width"];
  function captureSeriesEditor(){
-   return {source,color,dataFileName,kindChosen,mayRefit,values:Object.fromEntries(draftFields.map(id=>[id,$(id).value])),
+   return {source,color,dataFileName,kindChosen,mayRefit,style:strokeStyle.value,plotOpen:$("series-plot-options").open,
+     values:Object.fromEntries(draftFields.map(id=>[id,$(id).value])),
      fit:$("data-fit").checked,inputOpen:$("series-input").open,optionsOpen:$("series-appearance").open,functionsOpen:$("fn-details").open,
      outputOriginal:$("dependent").dataset.original,parameters:parameterEditor.captureState(),data:dataEditor.captureState()};
  }
@@ -811,6 +890,8 @@ function start(){
    selectSource(state.source);selectColor(state.color);
    ({dataFileName,kindChosen,mayRefit}=state);
    for(const id of draftFields)$(id).value=state.values[id];
+   strokeStyle.value=state.style;
+   $("series-plot-options").open=state.plotOpen;
    $("dependent").dataset.original=state.outputOriginal;
    $("data-fit").checked=state.fit;
    $("series-input").open=state.inputOpen;
@@ -846,7 +927,7 @@ function start(){
    // Keep the potentially large CSV string out of the serialized form state.
    const formula=source==="formula";
    const common=[source,color,$("series-name").value.trim(),$("series-width").value,
-     $("series-width").validity.badInput,$("line-style").value,$("line-kind").value,$("series-y-axis").value];
+     $("series-width").validity.badInput,strokeStyle.value,$("line-kind").value,$("series-y-axis").value];
    if(formula){
      common.push($("expression").value.trim(),$("independent").value,$("dependent").value);
      for(const field of $("parameter-fields").querySelectorAll("input")){
@@ -865,6 +946,8 @@ function start(){
      else window.removeEventListener("beforeunload",warnBeforeLeaving);
    }
    pendingSeries=changed;
+   syncSubmit();
+   updateNote();
    $("series-preview-note").hidden=!changed;
    $("reset-series").hidden=!changed;
    $("save-status").style.visibility=changed?"hidden":"";
@@ -923,10 +1006,12 @@ function start(){
  }
  function discardSeries(){
    const inputOpen=$("series-input").open,optionsOpen=$("series-appearance").open;
+   const plotOpen=$("series-plot-options").open;
    activeTab.seriesDrafts.delete(selection);
    loadEditor(selection);
    $("series-input").open=inputOpen;
    $("series-appearance").open=optionsOpen;
+   $("series-plot-options").open=plotOpen;
    refreshFigure();
  }
  function afterSeriesDecision(action,exporting=false){
@@ -983,7 +1068,7 @@ function start(){
        if(updates.has(selection)){
          const selected=project.series.find(c=>c.id===selection);
          selectColor(selected.color);
-         $("line-style").value=selected.style;
+         strokeStyle.value=selected.style;
          $("series-width").value=selected.widthPt??"";
          editorBaseline=editorValues();
        }
@@ -1040,7 +1125,7 @@ function start(){
          if(automatic.includes(settings[axisLabel]))settings={...settings,[axisLabel]:(parsed.yLabel||columnName).slice(0,200)};
        }
      }
-     const item={id:old?.id??Math.max(0,...project.series.map(c=>c.id))+1,name,kind,style:$("line-style").value,color,source,expression:source==="formula"?expression:"",data:source==="data"?data:"",visible:old?.visible??true,...details};
+     const item={id:old?.id??Math.max(0,...project.series.map(c=>c.id))+1,name,kind,style:strokeStyle.value,color,source,expression:source==="formula"?expression:"",data:source==="data"?data:"",visible:old?.visible??true,...details};
      if(parsed?.points?.length===1 && !kindChosen)item.kind="scatter";
      if(parsed)projectModel.tableFor(item,parsed);
      const records=old?project.series.map(c=>c.id===old.id?item:c):[...project.series,item];
@@ -1078,6 +1163,7 @@ function start(){
      if(practiceWorkspace)practice.validate(item,old);
      const finish=updated=>{
        const inputOpen=$("series-input").open,optionsOpen=$("series-appearance").open;
+       const plotOpen=$("series-plot-options").open;
        if(incompatible&&tabs.length>=maxTabs)throw Error(`図のタブは${maxTabs}個まで開けます。`);
        const view=compute(updated);
        const practiceInput=practiceWorkspace&&!old?captureSeriesEditor():null;
@@ -1091,6 +1177,7 @@ function start(){
        loadEditor(item.id);
        $("series-input").open=Boolean(old)&&inputOpen;
        $("series-appearance").open=Boolean(old)&&optionsOpen||!old;
+       $("series-plot-options").open=Boolean(old)&&plotOpen;
        activeTab.editTarget={type:"series",id:item.id};
        refreshEditor();
        notify(incompatible?"新しい図に描きました":old?"変更を反映しました":"系列を追加しました");
@@ -1816,6 +1903,35 @@ function start(){
    };
  }
  function setupView(){
+   $("size-shortcut").onclick=guardSeries(()=>{
+     targetEditor({type:"figure"},false);
+     const input=Array.from($("figure-editor").querySelectorAll('[data-key="widthMm"]')).find(el=>el.type==="number"&&el.getClientRects().length);
+     const control=input??$("figure-editor").querySelector("[data-size-template]");
+     if(!control)return;
+     if(!matchMedia("(pointer:coarse)").matches){control.focus({preventScroll:true});input?.select();}
+     else $("figure-editor").querySelector("[data-size-template]")?.focus({preventScroll:true});
+     control.scrollIntoView({block:"nearest",behavior:"instant"});
+   });
+   $("try-formula").onclick=e=>{
+     const key=e.target.closest("[data-formula]");
+     if(!key||pendingSeries||project.series.length||$("expression").value.trim())return;
+     targetEditor({type:"series",id:null},false);
+     $("series-input").open=true;
+     $("expression").value=key.dataset.formula;
+     $("expression").dispatchEvent(new Event("input",{bubbles:true}));
+     $("plot-submit").focus({preventScroll:true});
+   };
+   $("preview-apply").onclick=()=>{if(!practiceWorkspace&&pendingSeries&&seriesPreview)$("plot-submit").click();};
+   const meta=$("preview-meta"),preview=meta.closest(".preview");
+   // A single toolbar on wide screens leaves the slide at full scale.
+   const wideToolbar=matchMedia("(min-width:1100px)");
+   const placeToolbar=()=>{
+     if(wideToolbar.matches)preview.querySelector(".head-tools").before(meta);
+     else preview.querySelector(".preview-foot").before(meta);
+   };
+   wideToolbar.addEventListener("change",placeToolbar);
+   placeToolbar();
+   new ResizeObserver(()=>updateNote()).observe(meta);
    $("export").onclick=()=>afterSeriesDecision(()=>{if(!$("export").disabled)openExport();},true);
    $("manage-comparisons").onclick=guardSeries(openComparisons);
    $("help").onclick=()=>openHelp($("help"));
@@ -1864,15 +1980,15 @@ function start(){
    });
    previewEdit=mountPreviewEdit({
      stage:$("artboard"),sheet:$("sheet"),
-     getSeries:previewSeries,onSelect:target=>{
+     getSeries:previewSeries,onHover:updateNote,onSelect:target=>{
        if(practiceWorkspace){practice.select(target);return;}
-       if(target.type==="series"&&Number(target.id)===selection&&activeTab.editTarget.type==="series")return;
-       afterSeriesDecision(()=>{
-         targetEditor(target,target.type!=="figure");
-         if(target.type==="axis")inspector.setTarget(target.id,{appearance:true});
-       });
+       if(target.type==="series"&&Number(target.id)===selection&&activeTab.editTarget.type==="series"){
+         $("series-appearance").open=true;
+         targetEditor(target);return;
+       }
+       afterSeriesDecision(()=>targetEditor(target,target.type!=="figure"));
      },
-     isEnabled:()=>!slidePreview.active()&&!manualDraft&&lastView.curves.some(c=>c.visible)
+     isEnabled:()=>!(practiceWorkspace&&slidePreview.active())&&!manualDraft&&lastView.curves.some(c=>c.visible)
    });
    $("font-shortcut").onclick=guardSeries(()=>{targetEditor({type:"figure"});inspector.openFont();});
    $("zoom-out").onclick=()=>setZoom(zoom-.25);

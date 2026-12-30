@@ -62,6 +62,7 @@ const blocks = await Promise.all(modules.map(async name => {
 }));
 const js = "'use strict';\n(()=>{const modules=Object.create(null);\n" + blocks.join("\n") + "\n})();";
 const styles = ["theme","inspector","preview-pan","data-flow","mobile-series","figure-placement","preview-edit","control-help","graph-tabs","guide-tour","series-order","bulk-style","slide-preview"];
+styles.push("workspace");
 const css = (await Promise.all(styles.map(name => read("src/" + name + ".css")))).join("\n");
 const appDescription = "数式やCSVから論文用のグラフを作るブラウザーツール。原稿の段幅、書体、解像度を指定し、SVG・EMF・TIFF・PNG・JPEG・PDFで出力できます。";
 const appId = appUrl + "#app";

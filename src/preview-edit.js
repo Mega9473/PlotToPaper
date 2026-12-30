@@ -23,7 +23,7 @@ function textPartTarget(part) {
   return axisTarget(textParts[part].axis,part.endsWith("Ticks") ? "ticks" : "label");
 }
 
-export function mountPreviewEdit({stage,sheet,getSeries,onSelect,isEnabled=()=>true}) {
+export function mountPreviewEdit({stage,sheet,getSeries,onSelect,onHover,isEnabled=()=>true}) {
   const doc = stage.ownerDocument;
   const view = doc.defaultView;
   const layer = doc.createElement("div");
@@ -135,8 +135,11 @@ export function mountPreviewEdit({stage,sheet,getSeries,onSelect,isEnabled=()=>t
     const node = event.target;
     if (!svg || !isEnabled() || node.closest(".figure-placement-layer,.plot-legend") ||
       stage.matches(".preview-panning,.is-legend-dragging,[data-graph-drop]")) return null;
-    const proxy = node.closest("[data-preview-hit-series]");
-    const stack = proxy ? doc.elementsFromPoint(event.clientX,event.clientY) : [node];
+    if(node.closest("#slide-grip"))return null;
+    const slide=node.closest("#slide-move");
+    const stack = slide || node.closest("[data-preview-hit-series]") ? doc.elementsFromPoint(event.clientX,event.clientY) : [node];
+    const proxy=stack.find(el=>el.hasAttribute("data-preview-hit-series"));
+    if(slide&&stack.some(el=>svg.contains(el)&&el.closest(".plot-legend")))return {type:"legend"};
     let realAxis, realSeries;
     // A wide hit path helps in a dash gap, but must not cover another painted series or tick.
     for (const hit of stack) {
@@ -220,6 +223,7 @@ export function mountPreviewEdit({stage,sheet,getSeries,onSelect,isEnabled=()=>t
   }
 
   function showHover(target) {
+    onHover?.(target);
     const same = target?.type === picked?.type && target?.id === picked?.id && target?.role === picked?.role;
     const hovering = same ? null : target;
     outline(picked ? hoverHighlight : highlight,hovering);
@@ -233,7 +237,7 @@ export function mountPreviewEdit({stage,sheet,getSeries,onSelect,isEnabled=()=>t
   stage.addEventListener("click",event=>{
     const tap = event.pointerType === "touch" || event.sourceCapabilities?.firesTouchEvents ? touchPoint : null;
     touchPoint = null;
-    if (event.defaultPrevented || event.button !== 0 || !svg || !isEnabled() ||
+    if (event.defaultPrevented || event.button !== 0 || !svg || !isEnabled() || event.target.closest("#slide-grip") ||
         event.target.closest(".figure-placement-layer,.plot-legend") ||
         stage.matches(".preview-panning,.is-legend-dragging,[data-graph-drop]")) return;
     // Touch compatibility clicks can snap to a neighbouring label or marker.

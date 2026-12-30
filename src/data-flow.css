@@ -1,26 +1,3 @@
-.data-source-meta {
-  margin: 0 0 10px;
-  padding: 7px 9px;
-  border: 1px solid var(--hair);
-  border-radius: 8px;
-  background: var(--soft);
-}
-
-.data-source-meta > div {
-  flex: 1;
-  min-width: 0;
-}
-
-.data-source-meta #data-source-name {
-  margin: 0;
-  color: var(--ink);
-  font-weight: 650;
-}
-
-.data-source-meta #data-table-summary:empty {
-  display: none;
-}
-
 .data-flow-details {
   margin-top: 10px;
   border: 1px solid var(--hair);
@@ -59,8 +36,8 @@
 }
 
 /* Switch the compact and expanded controls in the same frame as the details. */
-#series-input[open]:has(#data-drawing:not([hidden])) ~ #series-appearance #line-kind-label,
-#series-input[open]:has(#data-axis-choice:not([hidden])) ~ #series-appearance #series-axis-field {
+#series-input[open]:has(#data-drawing:not([hidden])) ~ #series-plot-options #line-kind-label,
+#series-input[open]:has(#data-axis-choice:not([hidden])) ~ #series-plot-options {
   display: none;
 }
 #data-drawing, #data-axis-choice {
@@ -100,9 +77,6 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-#series-editor .two-fields:has(label[hidden] #line-style) .series-width-field {
-  grid-column: 1 / -1;
 }
 
 #manual-entry-pane .manual-entry-scroll {

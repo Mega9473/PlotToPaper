@@ -363,7 +363,7 @@ export function mountPractice(app) {
         const result=fixX?"横軸に測定時刻が並び、時間に沿って値の変化を追えます":isExample
           ?"横軸の時間はそのままで、縦軸が位置から力に変わります"
           :sampled?"1秒あたりの測定回数を Hz で入力すると、横軸が秒単位になります"
-          :"選んだ2列の関係が図に現れます\n下の表でも使う列を確認できます";
+          :"選んだ2列の関係が図に現れます";
         return guide(action,result,
           isExample?(fixX?"#x-column":"#y-column"):"#data-mapping .data-columns",
           mapping+",#data-preview,#series-error,#plot-submit,#data-inspect-error",

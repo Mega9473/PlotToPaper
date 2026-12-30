@@ -25,16 +25,24 @@
   <button type="button" id="view-figure" aria-pressed="true">図のみ</button>
   <button type="button" id="view-slide" aria-pressed="false" title="PowerPointのスライドに置いたときの大きさを確認">スライド</button>
 </div>
-<div class="head-tools"><a class="workspace-jump" id="jump-to-format" href="#edit-target">編集</a><button type="button" id="manage-comparisons" class="text-button small" aria-haspopup="dialog" hidden><span>有意差</span></button><span id="series-preview-note" role="status" hidden>未反映</span><span id="sheet-size" class="numeric"></span><button class="icon-button" id="expand" title="拡大表示" aria-label="プレビューを拡大"><i data-i="expand"></i></button></div></div>
+<div class="head-tools"><a class="workspace-jump" id="jump-to-format" href="#edit-target">編集</a><button type="button" id="manage-comparisons" class="text-button small" aria-haspopup="dialog" hidden><span>有意差</span></button><span id="series-preview-note" role="status" hidden>未反映</span><button class="icon-button" id="expand" title="拡大表示" aria-label="プレビューを拡大"><i data-i="expand"></i></button></div></div>
 <div class="artboard" id="artboard">
   <div id="preview-page">
     <div id="sheet" class="sheet"></div>
     <div id="slide-reference" aria-hidden="true" hidden></div>
     <div id="slide-frame" hidden>
-      <div id="slide-move" tabindex="0" role="group" aria-label="スライド上の図の位置" aria-describedby="slide-directions" title="ドラッグか矢印キーで図を移動"></div>
+      <div id="slide-move" tabindex="0" role="group" aria-label="スライド上の図の位置" aria-describedby="slide-directions" title="線や軸をクリックすると設定が開きます　ドラッグか矢印キーで図を移動できます"></div>
       <div id="slide-grip" tabindex="0" role="slider" aria-label="縦横比を保って図のサイズを変更" title="ドラッグか矢印キーで縦横比を保ってサイズを変更"></div>
     </div>
   </div>
+</div>
+<div id="preview-meta">
+  <button type="button" id="size-shortcut" aria-controls="figure-editor">
+    <span class="size-title">出力<span>サイズ</span></span><span id="sheet-size" class="numeric"></span><i data-i="edit"></i>
+  </button>
+  <div id="try-formula" hidden><span>式の例</span><button type="button" data-formula="x^2" aria-label="例の式 x の二乗を入力">x²</button><button type="button" data-formula="sin(x)" aria-label="例の式 sin(x) を入力">sin(x)</button></div>
+  <span id="work-note"></span>
+  <button type="button" id="preview-apply" hidden>変更を反映</button>
 </div>
 <div class="preview-foot"><button type="button" id="font-shortcut" class="font-info" title="書体・文字サイズを変更"><i data-i="type"></i><span id="font-summary"></span></button>
 <div id="slide-tools" hidden>
@@ -51,7 +59,6 @@
   </select>
   <span id="slide-coverage" class="numeric"></span>
   <button type="button" id="slide-center" class="text-button small">中央に戻す</button>
-  <span class="slide-tip">図の右下をドラッグしてサイズ変更</span>
   <span class="visually-hidden" id="slide-directions">ドラッグか矢印キーで移動できます　右下のハンドルでサイズを変更できます</span>
 </div>
 <div class="zoom"><button id="zoom-out" class="icon-button" title="縮小" aria-label="プレビューを縮小"><i data-i="minus"></i></button><button id="zoom-fit" title="表示サイズをフィット" class="zoom-level">100%</button><button id="zoom-in" class="icon-button" title="拡大" aria-label="プレビューを拡大表示"><i data-i="plus"></i></button></div></div></section>
@@ -74,15 +81,13 @@
 <fieldset id="parameter-editor" class="parameter-editor" hidden><legend>係数の設定</legend><div id="parameter-fields" class="parameter-fields"></div><p id="parameter-hint" class="field-hint">2 や b/2 など、数値または式を指定できます。</p></fieldset></div>
 <div id="data-pane" hidden>
   <div class="data-chart-picker"><label for="data-chart-kind">グラフの種類</label><select id="data-chart-kind"><option value="xy">XYグラフ</option><option value="bar">棒グラフ</option><option value="box">箱ひげ図</option><option value="emm">推定周辺平均（EMM）</option></select></div>
-  <div class="data-preview-heading data-source-meta" id="data-source-meta" hidden>
-    <div><p id="data-source-name" class="data-source-name" hidden></p><span class="data-table-summary" id="data-table-summary" aria-live="polite"></span></div>
-  </div>
   <div id="data-entry">
     <label class="data-paste-label" for="xy-data">表を入力・貼り付け</label>
     <textarea rows="3" id="xy-data" spellcheck="false" placeholder="Time (s),Sensor A,Sensor B&#10;0,1.2,0.8&#10;0.001,1.4,0.9"></textarea>
   </div>
   <details class="data-flow-details" id="data-source-options" hidden>
-    <summary>読み込みの詳細</summary>
+    <summary><span id="data-source-meta" hidden><span id="data-source-name" hidden></span><span id="data-table-summary" aria-live="polite"></span></span><span>表と読み込み設定</span><i data-i="chevron"></i></summary>
+    <div id="data-preview" class="data-preview" role="region" aria-label="先頭4行のプレビュー" tabindex="0" hidden></div>
     <div class="data-source-options">
       <label for="data-start-row">データ開始行<input type="number" id="data-start-row" min="1" step="1" inputmode="numeric" placeholder="自動"></label>
       <label for="header-mode">見出し<select id="header-mode"><option value="auto">自動判定</option><option value="yes">1 行目</option><option value="no">なし</option></select></label>
@@ -117,16 +122,26 @@
     </div>
     <label class="data-fit" id="data-fit-label"><input type="checkbox" id="data-fit" checked> 横軸をデータの範囲に合わせる</label>
   </div>
-  <div id="data-preview" class="data-preview" role="region" aria-label="先頭4行のプレビュー" tabindex="0" hidden></div>
   <p id="data-plot-count" class="data-plot-count" role="status" hidden></p>
 </div>
 </div></details>
 <details class="series-appearance" id="series-appearance"><summary>凡例と見た目<i data-i="chevron"></i></summary><div class="series-appearance-fields">
-<label class="series-name-field" for="series-name">凡例名<input type="text" id="series-name" maxlength="70" autocomplete="off" placeholder="系列名"></label>
 <div class="field-heading"><span id="series-color-label">色</span><span id="hex" class="numeric"></span></div><div class="swatches" id="swatches" role="group" aria-labelledby="series-color-label"></div>
-<div class="two-fields"><label>線種<select id="line-style"><option value="solid">実線</option><option value="dashed">破線</option><option value="dotted">点線</option></select></label><label class="series-width-field"><span id="series-width-label">線幅 (pt)</span><input id="series-width" type="number" min="0.05" max="30" step="any" inputmode="decimal"></label>
+<div class="stroke-fields">
+  <fieldset id="line-style"><legend>線種</legend><div class="stroke-patterns">
+    <label><input type="radio" name="stroke-pattern" value="solid" checked><span>実線</span></label>
+    <label><input type="radio" name="stroke-pattern" value="dashed"><span>破線</span></label>
+    <label><input type="radio" name="stroke-pattern" value="dotted"><span>点線</span></label>
+  </div></fieldset>
+  <label class="series-width-field"><span id="series-width-label">線幅 (pt)</span><input id="series-width" type="number" min="0.05" max="30" step="any" inputmode="decimal"></label>
+</div>
+<label class="series-name-field" for="series-name">凡例名<input type="text" id="series-name" maxlength="70" autocomplete="off" placeholder="系列名"></label>
+</div></details>
+<details id="series-plot-options">
+<summary>描画方法と縦軸<span id="series-plot-summary"></span><i data-i="chevron"></i></summary>
+<div class="two-fields">
 <label id="line-kind-label">描画方法<select id="line-kind"><option value="line">線</option><option value="scatter">点</option><option value="line-scatter">線と点</option></select></label>
-<label id="series-axis-field" for="series-y-axis">縦軸<select id="series-y-axis"><option value="left">左軸</option><option value="right">右軸</option></select></label></div>
+<label id="series-axis-field" for="series-y-axis">縦軸<select id="series-y-axis"><option value="left">左軸</option><option value="right">右軸</option></select></label>
 </div></details>
 <div id="series-action">
   <p class="form-error" id="series-error" role="alert" hidden></p>

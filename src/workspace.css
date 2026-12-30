@@ -1,0 +1,208 @@
+/* The workspace palette stays outside the SVG and the slide. */
+:root {
+  --ink:#132d37; --muted:#506670; --accent:#135968; --bg:#f2f5f6;
+  --soft:#f0f5f6; --paper:#fff; --hair:#cfdade; --tint:#e1f0ef;
+}
+body {font-family:"Yu Gothic UI","Meiryo",sans-serif}
+.global {background:white; border-bottom:1px solid var(--hair)}
+.wordmark h1 {color:#102f3c}
+.wordmark rect {fill:var(--accent)}
+.global .header-chart,.global .header-csv,.global .export-btn,.action-primary {border-radius:7px}
+.global .header-chart,.global .header-csv {background:white;color:var(--ink);border-color:#c2d3d7}
+.global :is(.header-chart,.header-csv):hover {background:var(--tint);border-color:var(--accent)}
+.global .export-btn {background:#124a5a}
+.global .export-btn:hover {background:#103a49}
+.workspace .surface {border-radius:9px;border-color:var(--hair);box-shadow:none}
+.graph-tabs {background:transparent;border-color:transparent;border-radius:0;padding:2px 0 0}
+.graph-tab,.graph-tab.is-active {border-radius:6px 6px 0 0;border-bottom:2px solid transparent}
+.graph-tab.is-active {border-color:var(--hair);border-bottom-color:var(--accent)}
+.graph-tab:hover {background:#e4edee}
+.graph-tab.is-active:hover {background:white}
+.document-strip {margin-block:5px 6px}
+.preview .panel-head,.series-panel .panel-head,.target-bar {background:#fff;border-color:var(--hair)}
+.target-bar {background:var(--soft)}
+.target-bar select,.workspace select,.workspace input:not([type="range"]):not([type="checkbox"]),.mapping-options button {border-radius:6px}
+.workspace select {border-color:#c0d0d4}
+.preview-mode,.input-switch {border-radius:7px;background:var(--soft);border-color:var(--hair)}
+.input-switch button[aria-pressed=true] {background:#fff;color:var(--accent);box-shadow:0 0 0 1px #bfd2d7}
+#series-editor details>summary {font-weight:650;color:var(--ink)}
+#series-editor details {border-color:var(--hair)}
+#artboard {background:#e5ecef}
+.slide-mode #artboard {background:#dce5e9}
+.preview .sheet {box-shadow:0 0 0 1px #c2cfd3}
+.slide-mode .sheet {box-shadow:none}
+.series-panel .series-row.active,.series-panel .series-row:hover {background:#edf6f6}
+.series-panel .series-row.active::before {background:var(--accent)}
+.series-panel .series-row .row-expression {color:var(--muted)}
+.series-panel .series-row {border-color:#e1e8eb}
+.preview-foot {border-color:var(--hair)}
+#preview-meta {
+  display:flex; align-items:center; gap:10px; padding:2px 12px;
+  background:#f8fafb; border-block-start:1px solid var(--hair); flex:none;
+  font-size:13px; line-height:1.5; min-width:0; min-height:36px;
+}
+#size-shortcut,#try-formula button {
+  min-height:32px; padding:3px 6px; color:var(--accent); font-weight:650;
+  border-radius:4px; gap:6px; white-space:nowrap;
+}
+#size-shortcut {margin-inline-start:-5px}
+#size-shortcut .ico {width:14px;height:14px}
+#sheet-size {font:600 13px/1.3 "Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+#size-shortcut:hover,#try-formula button:hover {background:var(--tint)}
+#try-formula {display:flex;align-items:center;gap:5px;margin-left:auto;white-space:nowrap;color:var(--muted)}
+#try-formula button {font:italic 17px/1 Cambria,serif;min-width:44px;text-decoration:underline;text-underline-offset:3px}
+#work-note {margin-left:auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted)}
+#work-note:empty {display:none}
+#work-note.pointing {font-weight:650;color:var(--accent)}
+#work-note.pending {font-weight:650;color:#864514}
+.preview .panel-head #preview-meta {flex:1; background:transparent; min-height:0; padding:0; border:0}
+.preview .panel-head #size-shortcut {margin:0; background:var(--soft)}
+.preview .panel-head #size-shortcut:hover {background:var(--tint)}
+#preview-apply {margin-left:auto; color:#fff; background:var(--accent); min-height:36px; font-weight:650; padding:4px 12px; border-radius:6px; white-space:nowrap}
+#work-note:not(:empty) + #preview-apply {margin-left:4px}
+#zoom-fit {min-width:65px;width:auto;font:600 12px/1.2 "Yu Gothic UI","Meiryo",sans-serif;font-variant-numeric:tabular-nums}
+.preview .preview-mode button[aria-pressed=true] {background:var(--accent)}
+.has-preview-edit.is-preview-edit-target #slide-move {cursor:pointer}
+body[data-practice] #preview-meta,body:not([data-practice]) #series-preview-note {display:none}
+body:not([data-practice]) #toast {bottom:12px;pointer-events:none}
+@media (prefers-reduced-motion:no-preference){
+  .preview-mode button,.mapping-options button,#plot-submit,.series-row,#size-shortcut,.global .header-csv,.global .header-chart {
+    transition:color 120ms ease-out,background-color 140ms ease-out,border-color 140ms ease-out;
+  }
+  .preview-mode button:active,.mapping-options button:active,#size-shortcut:active {transform:translateY(1px)}
+  .swatches button[aria-pressed=true] .ico,#plot-submit.applied .ico {animation:confirm-change 160ms ease-out}
+  @keyframes confirm-change {from {opacity:.2;transform:scale(.78)} to {opacity:1;transform:scale(1)}}
+}
+@media(min-width:1061px) {
+  main,.global {padding-inline:clamp(20px,2.65vw,50px)}
+  .workspace {gap:14px;grid-template-columns:minmax(0,1fr) clamp(350px,28vw,414px)}
+  #series-editor {padding-inline:17px}
+}
+@media(min-width:881px) and (max-height:670px) {
+  #preview-meta {min-height:31px;padding-block:0}
+  .document-strip {margin-block:2px 4px}
+  .output-column .panel-head {min-height:36px;padding-block:2px}
+}
+@media(max-width:760px) {
+  .preview-mode button {min-height:35px}
+  #preview-meta {min-height:40px;padding:2px 9px;gap:5px;font-size:12px}
+  #size-shortcut {min-height:36px;gap:4px}
+  #sheet-size {font-size:12px}
+  #size-shortcut .ico {width:12px;height:12px}
+  #zoom-fit {min-width:53px;padding-inline:4px}
+  .zoom button.icon-button {width:29px;height:35px}
+  body:not([data-practice]) #toast {bottom:auto;top:max(6px,env(safe-area-inset-top));max-width:calc(100vw - 20px)}
+}
+@container(max-width:530px) {
+  #preview-meta .size-title span {display:none}
+  #preview-meta .size-title {font-weight:500}
+  #preview-meta #work-note {font-size:12px}
+}
+@container(max-width:350px) {
+  #try-formula {gap:1px}
+  #try-formula>span,#size-shortcut .ico {display:none}
+  #try-formula button {padding-inline:3px;min-width:36px}
+  .preview .font-info {font-size:11px;white-space:nowrap}
+  .zoom .control-hint {display:none}
+}
+
+/* Use the same disclosure and label hierarchy for data, lines and axes. */
+#leave-example {flex:none;padding:5px 4px;color:var(--accent);font-size:13px;font-weight:650;text-underline-offset:3px}
+.document-strip:has(#leave-example) #graph-tabs {min-width:0}
+.controls {--fi-muted:var(--muted)}
+.controls :is(input,select,button,summary):focus-visible {outline:2px solid var(--accent);outline-offset:2px}
+.controls input[type=range],.controls input[type=checkbox] {accent-color:var(--accent)}
+.controls :is(.fi-section,.fi-disclosure,.fi-target-panel) {border-color:var(--hair)}
+.controls .pf-inspector .fi-target-panel > .fi-disclosure > summary,.controls #series-editor details:not([open]) > summary {
+  color:#375761;font-size:13px;font-weight:550;min-height:39px
+}
+.controls #series-editor details:not([open]) > summary:hover,.controls .fi-disclosure > summary:hover {color:var(--accent);background:var(--soft)}
+.controls .pf-inspector .fi-target-panel > .fi-disclosure[open] > summary {font-weight:650;color:var(--accent)}
+.controls .fi-axis-label {margin-block:8px 14px}
+.controls .fi-axis-numeric {margin-bottom:14px}
+.controls .fi-axis-numeric .fi-subhead {margin:0 0 6px}
+.controls .fi-axis-numeric .fi-pair {gap:12px}
+.controls .fi-axis-numeric .fi-tick-row {margin-top:12px}
+.controls .fi-axis-label .fi-field>span,.controls .fi-subhead {font-size:14px;font-weight:650}
+.controls .fi-section .fi-caption {font-size:14px}
+.controls .fi-section:has(.fi-disclosure)>h3 {padding-right:102px}
+.controls .fi-axis-geometry {margin:0 0 4px}
+.controls .fi-detail-body {padding-bottom:12px}
+.controls .fi-field > input,.controls .fi-pair .fi-field > input {min-height:36px}
+#series-form.adding-series #series-input[open] > summary {display:none}
+#series-form.adding-series .series-input-body {padding-top:2px}
+#series-editor .input-switch {margin-bottom:12px}
+#series-editor .series-appearance {margin-top:7px;padding-top:1px}
+#series-editor .series-appearance[open] {padding-top:6px}
+#series-editor .series-appearance-fields {display:grid;gap:12px;padding:6px 0}
+#series-editor .series-appearance-fields :is(.field-heading,.swatches,.series-name-field) {margin:0}
+#series-editor .series-appearance-fields .swatches {margin-top:-8px;gap:5px}
+#series-editor .swatches :is(.swatch,.custom-color) {width:34px;height:34px}
+.stroke-fields {display:grid;grid-template-columns:minmax(0,1fr) minmax(97px,34%);gap:12px;align-items:end}
+#line-style {border:none;padding:0;margin:0;min-width:0}
+#line-style legend {padding:0;margin-bottom:4px;font-size:13px;line-height:1.5;font-weight:650}
+.stroke-patterns {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+.stroke-patterns label {position:relative;min-width:0}
+.stroke-patterns input {position:absolute;inset:0;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
+.stroke-patterns span {
+  display:grid;justify-items:center;align-content:center;gap:5px;
+  font-size:12px;line-height:1.2;color:var(--muted);border:1px solid #bccdd2;border-radius:6px;min-height:42px
+}
+.stroke-patterns span::before {content:"";width:62%;border-top:2px solid currentColor}
+.stroke-patterns input[value=dashed]+span::before {border-top-style:dashed}
+.stroke-patterns input[value=dotted]+span::before {border-top-style:dotted}
+.stroke-patterns input:hover+span {border-color:var(--accent)}
+.stroke-patterns input:checked+span {background:var(--tint);border-color:var(--accent);color:var(--accent);font-weight:700}
+.controls .stroke-patterns input:focus-visible+span {outline:2px solid var(--accent);outline-offset:2px}
+#series-editor .series-width-field {display:grid;gap:4px;min-width:0}
+#series-width {min-height:42px;padding-inline:8px}
+.stroke-fields:has(#line-style[hidden]) {grid-template-columns:1fr}
+.stroke-fields:has(#line-style[hidden]) .series-width-field {grid-template-columns:1fr 40%;align-items:center}
+#series-editor #series-plot-options {margin:7px 0 0;padding:0;border-top:1px solid var(--hair)}
+#series-plot-summary {font-weight:500;color:var(--muted);font-size:12px;margin-left:auto}
+#series-editor #series-plot-options > summary > i:last-child {margin-left:4px}
+#series-plot-options .two-fields {margin:4px 0 12px}
+#series-plot-options label {display:grid;gap:4px;min-width:0}
+#series-plot-options select {margin:0}
+#series-form.adding-series:not(:has(#series-appearance[open])) #series-plot-options {display:none}
+#plot-submit.applied {background:transparent;justify-content:flex-end;padding-inline:4px;min-height:32px;color:var(--muted);font-weight:500;font-size:13px;opacity:1}
+#series-editor #data-pane .data-chart-picker {grid-template-columns:auto minmax(0,1fr) auto;gap:8px;margin-block:3px 10px}
+#series-editor #data-pane .data-chart-picker select {grid-area:auto;min-height:36px;margin:0}
+#series-editor #data-pane .data-chart-picker .control-hint {grid-area:auto}
+#data-source-meta {display:flex;align-items:baseline;gap:7px;min-width:0;flex:1}
+#data-source-meta #data-source-name {overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;color:var(--ink);font-size:13px}
+#data-table-summary {white-space:nowrap;flex:none;font-size:12px}
+#series-editor #data-mode-label {display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;align-items:center}
+#series-editor #data-mode-label select {margin:0;min-height:36px}
+#series-editor #data-source-options {margin:3px 0 10px;border:0;border-bottom:1px solid var(--hair);border-radius:0}
+#series-editor #data-source-options > summary {padding:0;min-height:36px;border-radius:3px;font-size:12px;color:var(--accent)}
+#series-editor #data-source-options > summary > span:last-of-type {flex:none}
+#series-editor #data-source-options .data-source-options {padding:8px 0}
+#data-source-options > #data-entry {padding:0 0 6px}
+#series-editor #data-preview {margin-block:0 5px}
+#data-preview table {font-variant-numeric:tabular-nums}
+#data-drawing {display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;align-items:center}
+#data-drawing .mapping-options {margin:0}
+@media(forced-colors:active){
+  .stroke-patterns input:checked+span {outline:2px solid Highlight;outline-offset:-3px}
+}
+@media(min-width:881px) and (max-height:680px) {
+  #series-editor:has(#data-mapping:not([hidden])) {padding-block:6px}
+  #series-editor .input-switch {margin-bottom:6px}
+  #series-editor #data-pane .data-chart-picker {margin-bottom:0}
+  #series-editor #data-pane :is(.data-chart-picker select,#data-mode-label select,.data-columns select,#data-drawing button) {height:34px;min-height:34px}
+  #series-editor #data-source-options {margin:0 0 6px}
+  #series-editor #data-mapping {margin-top:6px}
+  #series-editor #data-pane :is(.data-columns,#data-drawing,.data-fit) {margin-top:6px}
+  #series-editor .series-submit-row {margin-top:5px}
+}
+@media(max-width:760px){
+  .controls #series-editor details > summary,.controls .pf-inspector .fi-target-panel > .fi-disclosure > summary {min-height:42px}
+  .controls .pf-inspector .fi-section > .fi-disclosure > summary {position:static}
+  .controls .fi-section:has(.fi-disclosure)>h3 {padding-right:0}
+}
+@media(max-width:375px){
+  #series-editor .swatches :is(.swatch,.custom-color) {width:30px;height:30px}
+  .stroke-fields {gap:6px;grid-template-columns:minmax(0,1fr) 94px}
+  #series-plot-summary {font-size:11px}
+}

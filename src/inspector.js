@@ -161,8 +161,10 @@ export function mountInspector(container, initialSettings, onChange) {
       + override("axisWidths",axis,"軸線の太さ")
       + (horizontal ? "" : select(axis+"LabelDirection","ラベルの向き",labelDirections));
     const appearanceLabel = horizontal ? "文字サイズと軸線" : "文字サイズ・軸線・向き";
-    return section("ラベルと寸法",label + axisGeometry,"dimensions")
-      + section("範囲と目盛",`<div class="fi-axis-numeric">${limits}${tick(axis+"Step",name,"目盛間隔")}</div>`,"axes",axis+"-range")
+    const geometryLabel = horizontal ? "ラベルの間隔と図の幅" : "ラベルの間隔と図の高さ";
+    return `<div class="fi-axis-label">${label}</div>
+      <div class="fi-axis-numeric" data-format-section="${axis}-range">${limits}${tick(axis+"Step",name,"目盛間隔")}</div>`
+      + disclosure(axis+"-dimensions",geometryLabel,axisGeometry,geometryLabel)
       + disclosure(axis+"-appearance",appearanceLabel,appearance,appearanceLabel);
   };
   const resetScopes = {
@@ -180,8 +182,8 @@ export function mountInspector(container, initialSettings, onChange) {
         <option value="type">文字と凡例</option><option value="basic">基本設定</option></select>
       <button type="button" class="fi-reset" data-reset>${icon("undo")}初期値に戻す</button></div>`;
   const paper = section("図のサイズ",presetSelect + dimensions
-    + disclosure("margins","縦横比と余白",dimensionOptions + subhead("外側の余白") + margins),"dimensions")
-    + section("共通の書体",fontFamily + fontSize + disclosure("text","文字サイズ変更時の配置",fontLayoutControls),"font")
+    + disclosure("margins","縦横比と余白",dimensionOptions + subhead("外側の余白") + margins,"縦横比と余白"),"dimensions")
+    + section("共通の書体",fontFamily + fontSize + disclosure("text","文字サイズ変更時の配置",fontLayoutControls,"文字の配置"),"font")
     + disclosure("axes","軸線と補助線",globalAxes,"軸線と補助線")
     + disclosure("style","スタイルとリセット",formatSettings,"スタイルとリセット");
   const panels = {
@@ -495,14 +497,10 @@ export function mountInspector(container, initialSettings, onChange) {
   sync();
   syncStyle();
 
-  function setTarget(role, {appearance = false} = {}) {
+  function setTarget(role) {
     if (!targetPanels.has(role)) role = "figure";
     if (role === "y2" && !hasSecondaryAxis()) role = "y";
     const panel = targetPanels.get(role);
-    if (appearance) {
-      const options = panel.querySelector(`[data-disclosure="${role}-appearance"]`);
-      if (options) options.open = true;
-    }
     if (role === target) return;
     target = role;
     for (const [key, group] of targetPanels) group.hidden = key !== role;
